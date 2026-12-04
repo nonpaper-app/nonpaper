@@ -1,0 +1,354 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { Bot, Cpu, Languages, Mic, Minus, Palette, PenLine, Plus, SpellCheck, X } from "lucide-react";
+import { agents } from "../data/sample";
+import { uiLanguages } from "../i18n";
+import { themePreview, themes, type Theme } from "../theme";
+import type { Settings, TextSize } from "../settings";
+import { LocalAiSection } from "./LocalAiSection";
+import { DictationSection } from "./DictationSection";
+
+type SectionId = "appearance" | "language" | "writing" | "dictation" | "agents" | "local" | "proof";
+
+const sections: { id: SectionId; icon: typeof Palette }[] = [
+  { id: "appearance", icon: Palette },
+  { id: "language", icon: Languages },
+  { id: "writing", icon: PenLine },
+  { id: "dictation", icon: Mic },
+  { id: "agents", icon: Bot },
+  { id: "local", icon: Cpu },
+  { id: "proof", icon: SpellCheck },
+];
+
+interface Props {
+  open: boolean;
+  startSection?: string;
+  onClose: () => void;
+  theme: Theme;
+  onTheme: (t: Theme) => void;
+  settings: Settings;
+  onChange: (patch: Partial<Settings>) => void;
+}
+
+/** All settings in one place, like the Preferences of Mac apps (⌘,). */
+export function SettingsDialog({ open, startSection, onClose, theme, onTheme, settings, onChange }: Props) {
+  const { t, i18n } = useTranslation();
+  const ref = useRef<HTMLDialogElement>(null);
+  const [section, setSection] = useState<SectionId>("appearance");
+
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && startSection) setSection(startSection as SectionId);
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open, startSection]);
+
+  return (
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      onClick={(e) => e.target === ref.current && onClose()}
+      aria-labelledby="settings-title"
+      className="settings m-auto h-[min(36rem,90vh)] w-[min(52rem,94vw)] overflow-hidden rounded-xl bg-paper p-0 text-ink shadow-[0_0_0_1px_var(--color-rule),0_30px_80px_-30px_rgb(0_0_0/0.6)]"
+    >
+      <div className="grid h-full grid-cols-[13rem_1fr]">
+        <nav className="flex flex-col gap-0.5 border-r border-rule bg-chrome p-3">
+          <h2 id="settings-title" className="px-2 pt-1 pb-3 font-display text-[20px] font-medium">
+            {t("settings.title")}
+          </h2>
+          {sections.map(({ id, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setSection(id)}
+              aria-current={section === id ? "page" : undefined}
+              className={`flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-[13.5px] ${
+                section === id ? "bg-paper font-medium shadow-[0_0_0_1px_var(--color-rule)]" : "hover:bg-desk-deep"
+              }`}
+            >
+              <Icon size={15} className="text-graphite" aria-hidden />
+              {t(`settings.sections.${id}`)}
+            </button>
+          ))}
+          <p className="mt-auto px-2 text-[11.5px] text-graphite">{t("settings.shortcut")}</p>
+        </nav>
+
+        <div className="relative min-h-0 overflow-y-auto p-7">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t("settings.close")}
+            className="absolute top-4 right-4 rounded-md p-1.5 text-graphite hover:bg-desk-deep hover:text-ink"
+          >
+            <X size={17} />
+          </button>
+
+          {section === "appearance" && (
+            <>
+              <Field label={t("settings.theme")}>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {themes.map((th) => {
+                    const p = themePreview[th];
+                    const on = th === theme;
+                    return (
+                      <button key={th} type="button" aria-pressed={on} onClick={() => onTheme(th)} className="text-left">
+                        <span
+                          aria-hidden
+                          className={`flex h-20 overflow-hidden rounded-md ${
+                            on ? "shadow-[0_0_0_2px_var(--color-pencil-blue)]" : "shadow-[0_0_0_1px_var(--color-rule)]"
+                          }`}
+                          style={{ background: p.desk }}
+                        >
+                          <span className="w-6" style={{ background: p.chrome, borderRight: `1px solid ${p.ink}22` }} />
+                          <span
+                            className="m-2.5 flex-1 px-2 pt-1.5 text-[17px] leading-none"
+                            style={{ background: p.paper, color: p.ink, fontFamily: p.font }}
+                          >
+                            Aa
+                          </span>
+                        </span>
+                        <span className={`mt-1.5 block text-[13.5px] ${on ? "font-medium" : ""}`}>{t(`theme.${th}`)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </Field>
+              <Field label={t("settings.textSize")} hint={t("settings.textSizeHint")}>
+                <Segmented<TextSize>
+                  value={settings.textSize}
+                  onChange={(textSize) => onChange({ textSize })}
+                  options={[
+                    { value: "s", label: t("settings.sizes.s") },
+                    { value: "m", label: t("settings.sizes.m") },
+                    { value: "l", label: t("settings.sizes.l") },
+                  ]}
+                />
+              </Field>
+            </>
+          )}
+
+          {section === "language" && (
+            <>
+              <Field label={t("app.language")} hint={t("settings.uiLanguageHint")}>
+                <Segmented
+                  value={i18n.language.slice(0, 2)}
+                  onChange={(code) => void i18n.changeLanguage(code)}
+                  options={uiLanguages.map((l) => ({ value: l.code, label: l.label }))}
+                />
+              </Field>
+              <Field label={t("settings.manuscriptLanguage")} hint={t("settings.manuscriptLanguageHint")}>
+                <Segmented
+                  value={settings.manuscriptLanguage}
+                  onChange={(manuscriptLanguage) => onChange({ manuscriptLanguage })}
+                  options={uiLanguages.map((l) => ({ value: l.code, label: l.label }))}
+                />
+              </Field>
+            </>
+          )}
+
+          {section === "writing" && (
+            <>
+              <Field label={t("settings.dailyGoal")} hint={t("settings.dailyGoalHint")}>
+                <Stepper
+                  value={settings.dailyGoal}
+                  step={250}
+                  min={0}
+                  label={t("settings.dailyGoal")}
+                  unit={t("settings.words")}
+                  onChange={(dailyGoal) => onChange({ dailyGoal })}
+                />
+              </Field>
+              <Field label={t("settings.storyYear")} hint={t("settings.storyYearHint")}>
+                <Stepper
+                  value={settings.storyYear}
+                  step={1}
+                  min={1}
+                  label={t("settings.storyYear")}
+                  onChange={(storyYear) => onChange({ storyYear })}
+                />
+              </Field>
+            </>
+          )}
+
+          {section === "dictation" && <DictationSection settings={settings} onChange={onChange} />}
+
+          {section === "agents" && (
+            <>
+              <p className="mb-5 max-w-[60ch] text-[13.5px] text-graphite">{t("settings.agentsIntro")}</p>
+              <ul className="divide-y divide-rule border-y border-rule">
+                {agents.map((a) => {
+                  const on = settings.enabledAgents.includes(a.id);
+                  return (
+                    <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
+                      <Switch
+                        checked={on}
+                        label={a.name}
+                        onChange={(v) =>
+                          onChange({
+                            enabledAgents: v
+                              ? [...settings.enabledAgents, a.id]
+                              : settings.enabledAgents.filter((x) => x !== a.id),
+                          })
+                        }
+                      />
+                      <span className="w-24 text-[14px] font-medium">{a.name}</span>
+                      {a.local ? (
+                        <input
+                          aria-label={t("settings.ollamaUrl")}
+                          value={settings.ollamaUrl}
+                          onChange={(e) => onChange({ ollamaUrl: e.target.value })}
+                          className="min-w-0 flex-1 rounded-md border border-rule bg-transparent px-2.5 py-1 font-mono text-[12.5px] focus:border-pencil-blue focus:outline-none"
+                        />
+                      ) : (
+                        <input
+                          type="password"
+                          autoComplete="off"
+                          aria-label={t("settings.apiKey", { agent: a.name })}
+                          placeholder={t("settings.apiKeyPlaceholder")}
+                          value={settings.apiKeys[a.id] ?? ""}
+                          onChange={(e) => onChange({ apiKeys: { ...settings.apiKeys, [a.id]: e.target.value } })}
+                          className="min-w-0 flex-1 rounded-md border border-rule bg-transparent px-2.5 py-1 font-mono text-[12.5px] focus:border-pencil-blue focus:outline-none"
+                        />
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="mt-3 text-[12.5px] text-graphite">{t("settings.keysNotice")}</p>
+            </>
+          )}
+
+          {section === "local" && (
+            <>
+              <p className="mb-5 max-w-[60ch] text-[13.5px] text-graphite">{t("localAi.intro")}</p>
+              <LocalAiSection
+                url={settings.ollamaUrl}
+                assigned={settings.localModels}
+                onAssign={(localModels) => onChange({ localModels })}
+              />
+            </>
+          )}
+
+          {section === "proof" && (
+            <Field label={t("settings.dictionary")} hint={t("settings.dictionaryHint")}>
+              <textarea
+                value={settings.dictionary}
+                onChange={(e) => onChange({ dictionary: e.target.value })}
+                rows={8}
+                aria-label={t("settings.dictionary")}
+                className="notebook w-full max-w-md resize-none rounded-md border border-rule bg-transparent px-3 font-book text-[15px] leading-[26px] focus:border-pencil-blue focus:outline-none"
+              />
+            </Field>
+          )}
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+  return (
+    <section className="mb-7">
+      <h3 className="text-[14px] font-semibold">{label}</h3>
+      {hint && <p className="mt-0.5 mb-2.5 max-w-[60ch] text-[13px] text-graphite">{hint}</p>}
+      <div className={hint ? "" : "mt-2.5"}>{children}</div>
+    </section>
+  );
+}
+
+export function Segmented<T extends string>({
+  value,
+  onChange,
+  options,
+}: {
+  value: T;
+  onChange: (v: T) => void;
+  options: { value: T; label: string }[];
+}) {
+  return (
+    <div role="radiogroup" className="inline-flex rounded-lg bg-desk-deep p-0.5">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={value === o.value}
+          onClick={() => onChange(o.value)}
+          className={`rounded-md px-3 py-1 text-[13.5px] ${
+            value === o.value ? "bg-paper font-medium shadow-[0_1px_2px_rgb(0_0_0/0.15)]" : "text-graphite hover:text-ink"
+          }`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Stepper({
+  value,
+  step,
+  min,
+  label,
+  unit,
+  onChange,
+}: {
+  value: number;
+  step: number;
+  min: number;
+  label: string;
+  unit?: string;
+  onChange: (v: number) => void;
+}) {
+  return (
+    <div className="inline-flex items-center gap-1 rounded-lg bg-desk-deep p-0.5">
+      <button
+        type="button"
+        aria-label={`${label} −${step}`}
+        onClick={() => onChange(Math.max(min, value - step))}
+        className="rounded-md p-1.5 hover:bg-paper"
+      >
+        <Minus size={14} />
+      </button>
+      <input
+        inputMode="numeric"
+        aria-label={label}
+        value={value}
+        onChange={(e) => {
+          const n = Number(e.target.value.replace(/\D/g, ""));
+          if (Number.isFinite(n)) onChange(Math.max(min, n));
+        }}
+        className="w-20 bg-transparent text-center text-[14px] tabular-nums focus:outline-none"
+      />
+      {unit && <span className="pr-1 text-[13px] text-graphite">{unit}</span>}
+      <button
+        type="button"
+        aria-label={`${label} +${step}`}
+        onClick={() => onChange(value + step)}
+        className="rounded-md p-1.5 hover:bg-paper"
+      >
+        <Plus size={14} />
+      </button>
+    </div>
+  );
+}
+
+function Switch({ checked, label, onChange }: { checked: boolean; label: string; onChange: (v: boolean) => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={() => onChange(!checked)}
+      className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${checked ? "bg-pencil-blue" : "bg-rule"}`}
+    >
+      <span
+        className={`absolute top-0.5 left-0.5 size-4 rounded-full bg-paper shadow transition-transform ${
+          checked ? "translate-x-4" : ""
+        }`}
+      />
+    </button>
+  );
+}

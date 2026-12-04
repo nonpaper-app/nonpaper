@@ -1,0 +1,337 @@
+{
+  "app": {
+    "toggleBinder": "Show or hide the binder",
+    "language": "Interface language",
+    "prototypeNotice": "Prototype: changes are not saved",
+    "togglePanel": "Show or hide the side panel"
+  },
+  "mode": {
+    "label": "Mode",
+    "writing": "Writing",
+    "revision": "Revision",
+    "hint": "Write with the door closed, rewrite with the door open (Stephen King). While you write, the AI stays out of the room."
+  },
+  "binder": {
+    "title": "Binder",
+    "manuscript": "Manuscript",
+    "research": "Research",
+    "characters": "Characters",
+    "places": "Places",
+    "words_one": "{{count}} word",
+    "words_other": "{{count}} words",
+    "drawings": "Drawings",
+    "addMedia": "Add photo or PDF",
+    "addDrawing": "New drawing",
+    "newDrawing": "Untitled drawing",
+    "dropHint": "Drop photos and PDFs here",
+    "expand": "Expand {{title}}",
+    "collapse": "Collapse {{title}}",
+    "maps": "Maps",
+    "addMap": "New map",
+    "newMap": "Untitled map"
+  },
+  "status": {
+    "todo": "To write",
+    "draft": "Draft",
+    "revision": "In revision",
+    "final": "Final"
+  },
+  "editor": {
+    "synopsis": "Synopsis",
+    "emptyScene": "The page is blank. Start here."
+  },
+  "panel": {
+    "label": "Side panel",
+    "research": "Research",
+    "advisor": "Advisor",
+    "proof": "Proofs",
+    "notes": "Notebook"
+  },
+  "research": {
+    "intro": "Ask several agents at once and compare their answers. Save to Research only what you need.",
+    "question": "Question",
+    "placeholder": "What do you want to check?",
+    "useSelection": "Use selected text",
+    "agents": "Agents",
+    "local": "local",
+    "ask": "Ask {{count}} agents",
+    "asking": "Waiting for answers…",
+    "sources": "Sources",
+    "save": "Save to Research",
+    "saved": "Saved to Research",
+    "sample": "Sample answers: no provider is connected yet.",
+    "noAgents": "Pick at least one agent.",
+    "savedNoteTitle": "{{agent}}: {{question}}"
+  },
+  "advisor": {
+    "intro": "The advisor comments and asks questions. It never rewrites your text.",
+    "persona": "Who reads you",
+    "personas": {
+      "editor": "Tough editor",
+      "beta": "Beta reader",
+      "continuity": "Continuity"
+    },
+    "placeholder": "Ask for feedback on this scene…",
+    "ask": "Ask for feedback",
+    "thinking": "Reading the scene…",
+    "you": "You",
+    "sample": "Sample feedback: no provider is connected yet."
+  },
+  "proof": {
+    "intro": "The proofreader marks, you decide. Nothing changes until you accept.",
+    "accept": "Accept",
+    "keep": "Let it be",
+    "keepHint": "Stet: your version stays",
+    "accepted": "Accepted",
+    "kept": "Left as is",
+    "gone": "The text changed: correction no longer applies",
+    "open_one": "{{count}} correction to review",
+    "open_other": "{{count}} corrections to review",
+    "none": "No open corrections in this scene.",
+    "kinds": {
+      "typo": "Typo",
+      "accent": "Accent",
+      "consistency": "Name consistency"
+    }
+  },
+  "footer": {
+    "scene_one": "{{count}} word in this scene",
+    "scene_other": "{{count}} words in this scene",
+    "manuscript": "Manuscript: {{count}} words",
+    "goal": "Today's goal: {{done}} of {{goal}}",
+    "folder_one": "{{count}} word in this folder",
+    "folder_other": "{{count}} words in this folder"
+  },
+  "board": {
+    "intro": "Drag cards to reorder. Double-click to open.",
+    "addPostit": "Add sticky note",
+    "postitPlaceholder": "Write a note…",
+    "removePostit": "Remove sticky note",
+    "open": "Open {{title}}",
+    "empty": "This folder is empty.",
+    "postits": "Sticky notes"
+  },
+  "drawing": {
+    "loading": "Opening the board…",
+    "hint": "Draw floor plans, maps and diagrams. Drawings stay in the project."
+  },
+  "media": {
+    "caption": "Caption",
+    "pdf": "PDF document"
+  },
+  "notes": {
+    "placeholder": "Notes on “{{title}}”: doubts, ideas, things to check.",
+    "hint": "The notebook is yours. The advisor reads it only if you allow it."
+  },
+  "atlas": {
+    "title": "Map of places",
+    "open": "Open the map of places",
+    "intro": "Every place in the project. Click a pin to open its sheet.",
+    "unplaced_one": "{{count}} place not on the map yet",
+    "unplaced_other": "{{count}} places not on the map yet",
+    "place": "Click the map to mark where “{{title}}” is.",
+    "move": "Click the map to move the pin.",
+    "attribution": "Map © OpenStreetMap contributors",
+    "offline": "The map needs a connection: the rest of the sheet works offline."
+  },
+  "travel": {
+    "title": "Travel to this place",
+    "panoramax": "Street-level photos from a free and open project",
+    "mapillary": "Street-level photos uploaded by users",
+    "streetview": "Google Street View",
+    "history": "Historical map",
+    "historyYear": "As it was in {{year}}",
+    "historyHint": "OpenHistoricalMap: the city in the years of the story, where the map has been rebuilt",
+    "today": "Today",
+    "then": "In {{year}}",
+    "thenNote": "OpenHistoricalMap is built by volunteers: some cities are still sparsely mapped for those years."
+  },
+  "concept": {
+    "addIdea": "Add idea",
+    "addItem": "Add from binder…",
+    "newIdea": "New idea",
+    "hint": "Drag from a card's edge to another card to link them. Double-click a thread to write on it, Delete to remove.",
+    "editLabel": "What links them?",
+    "open": "Double-click to open the sheet",
+    "ideaLabel": "Idea text",
+    "groups": {
+      "character": "Characters",
+      "place": "Places",
+      "scene": "Scenes"
+    }
+  },
+  "views": {
+    "label": "View",
+    "page": "Page",
+    "board": "Board",
+    "maps": "Maps",
+    "places": "Places"
+  },
+  "theme": {
+    "label": "Appearance",
+    "editoriale": "Editorial",
+    "scrivania": "Desk",
+    "minimale": "Minimal",
+    "notturno": "Night",
+    "menu": "Appearance and language"
+  },
+  "settings": {
+    "title": "Settings",
+    "open": "Settings",
+    "close": "Close settings",
+    "shortcut": "Shortcut: ⌘ ,",
+    "sections": {
+      "appearance": "Appearance",
+      "language": "Language",
+      "writing": "Writing",
+      "agents": "AI agents",
+      "proof": "Proofreader",
+      "local": "Local AI",
+      "dictation": "Dictation"
+    },
+    "theme": "Style",
+    "textSize": "Text size",
+    "textSizeHint": "Applies to the page, in every style.",
+    "sizes": {
+      "s": "Small",
+      "m": "Medium",
+      "l": "Large"
+    },
+    "uiLanguageHint": "The language of menus and buttons.",
+    "manuscriptLanguage": "Manuscript language",
+    "manuscriptLanguageHint": "The proofreader checks your text in this language, whatever the interface language.",
+    "dailyGoal": "Daily word goal",
+    "dailyGoalHint": "Shown at the bottom, in the status bar.",
+    "words": "words",
+    "storyYear": "Year the story is set in",
+    "storyYearHint": "Used by the historical maps of places (“As it was in…”).",
+    "agentsIntro": "Choose which agents to use in Research and enter your API keys. Nonpaper has no account of its own: you pay the provider you choose directly, or use Ollama on your computer for free.",
+    "apiKey": "{{agent}} API key",
+    "apiKeyPlaceholder": "API key",
+    "ollamaUrl": "Ollama address",
+    "keysNotice": "Prototype: keys stay in memory only and disappear on reload. In the desktop version they will go in the system keychain.",
+    "dictionary": "Personal dictionary",
+    "dictionaryHint": "One word per line: names, dialect, intended forms. The proofreader will never flag them."
+  },
+  "pdf": {
+    "loading": "Opening the PDF…",
+    "error": "I can't read this PDF.",
+    "search": "Search the PDF",
+    "hits": "{{current}} of {{count}} pages · p. {{page}}",
+    "noHits": "No results",
+    "prev": "Previous result",
+    "next": "Next result",
+    "highlights": "Highlights",
+    "noHighlights": "Select a passage in the PDF and press “Highlight”: it becomes a note with the page.",
+    "highlight": "Highlight and cite",
+    "page": "Page {{page}}",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "citation": "{{title}}, p. {{page}}",
+    "ask": "Ask the PDF",
+    "askIntro": "An agent reads “{{title}}” and answers citing the pages. It never writes in your text.",
+    "askPlaceholder": "E.g. When did the last tram run?",
+    "askButton": "Ask",
+    "askNone": "I found no passage close to the question.",
+    "goToPage": "Go to page {{page}}",
+    "askSimulated": "Prototype: the passage here is found by local search. In the real version the agent you choose answers, with your own API key or with Ollama on your computer."
+  },
+  "aiPlan": {
+    "badge": "With AI"
+  },
+  "import": {
+    "button": "Import a manuscript (PDF)",
+    "title": "Import “{{file}}”",
+    "intro": "Read on your computer. Check the preview: nothing enters the project until you confirm.",
+    "reading": "Reading page {{page}} of {{total}}…",
+    "willCreate": "Will be created in the manuscript",
+    "stats": {
+      "pages": "Pages",
+      "chapters": "Chapters",
+      "scenes": "Scenes",
+      "words": "Words"
+    },
+    "checks": "What I fixed",
+    "removed_one": "Removed {{count}} repeated line (running header or page number).",
+    "removed_other": "Removed {{count}} repeated lines (running headers and page numbers).",
+    "joined_one": "Rejoined {{count}} word hyphenated at line end",
+    "joined_other": "Rejoined {{count}} words hyphenated at line end",
+    "doubtful_one": "{{count}} heading recognised only by font size, please check",
+    "doubtful_other": "{{count}} headings recognised only by font size, please check",
+    "doubtHeading": "Heading to check",
+    "preview": "Scene preview",
+    "more_one": "…and one more paragraph",
+    "more_other": "…and {{count}} more paragraphs",
+    "attach": "Attach the original PDF to Research",
+    "ai": "AI reconstruction",
+    "aiHint": "An AI agent re-reads the layout and fixes headings, dialogue and footnotes. It uses your API key (Settings › AI agents) or Ollama locally.",
+    "cancel": "Cancel",
+    "confirm_one": "Import {{count}} scene",
+    "confirm_other": "Import {{count}} scenes",
+    "scanned": "This PDF looks like a scan: its pages are images and contain no text to import.",
+    "ocr": "Recognising the text of scans (OCR) needs an AI agent: add your key in Settings › AI agents, or use Ollama locally."
+  },
+  "localAi": {
+    "intro": "An AI that runs on your computer: free, no keys, and your text never leaves your machine. Just download the models below.",
+    "checking": "Looking for local AI…",
+    "missingTitle": "Ollama, the program that runs the models, is missing",
+    "missingText": "Download it and open it like any app: Nonpaper notices on its own, nothing to configure.",
+    "download": "Download Ollama",
+    "recheck": "Check again",
+    "waiting": "Waiting for Ollama to start…",
+    "desktopNote": "In the desktop version of Nonpaper this step won't be needed: the engine will be built in.",
+    "found": "Local AI ready (Ollama {{version}})",
+    "modelsTitle": "Models",
+    "catalog": {
+      "writer": "Proofreader and advisor",
+      "writerHint": "Proofs, advice and questions about PDFs. Recommended with 16 GB of memory or more",
+      "ocr": "Scan reader",
+      "ocrHint": "Recognises the text of scanned PDFs and photos of pages",
+      "light": "Light version",
+      "lightHint": "For computers with 8 GB: faster, less precise"
+    },
+    "size": "about {{size}} GB",
+    "starting": "Starting…",
+    "installed": "Installed",
+    "remove": "Remove {{name}}",
+    "cancel": "Cancel",
+    "get": "Download",
+    "error": "Download failed: {{error}}",
+    "tasksTitle": "Who does what",
+    "tasksHint": "Picked automatically as soon as you download a model. You can change it.",
+    "tasks": {
+      "proof": "Proofreader",
+      "advisor": "Advisor",
+      "pdf": "Ask the PDF",
+      "ocr": "Scans (OCR)"
+    },
+    "none": "No model",
+    "noModels": "No models installed.",
+    "try": "Try it",
+    "trying": "Reading…",
+    "tryTime": "Answered in {{s}} seconds, on your computer.",
+    "tryPrompt": "You are an English proofreader. Don't rewrite the style: list only spelling, accent and apostrophe errors, one per line, as “wrong → right”.\n\nText: “The wind came before dawn, like an other tenant. She wondered whats the point of opening the shop, becuase in Trieste noone goes out.”"
+  },
+  "dictation": {
+    "intro": "Dictate instead of typing: the text lands on the page at the cursor. The language is the manuscript's.",
+    "engine": "Engine",
+    "engines": {
+      "qwen": "Qwen3-ASR on this computer",
+      "system": "System dictation"
+    },
+    "qwenText": "Qwen's transcription model (Apache-2.0) runs on your computer: your voice never leaves it, and it adds punctuation by itself.",
+    "checking": "Looking for the dictation engine…",
+    "ready": "Qwen3-ASR ready",
+    "notReady": "No engine found at this address",
+    "server": "Engine address (OpenAI-compatible)",
+    "desktopNote": "In the desktop version Qwen3-ASR will be built in: one click to download (0.6B, fast, or 1.7B, more accurate) and this field disappears.",
+    "systemText": "Use macOS or Windows dictation, which already works in Nonpaper: on a Mac press the Fn (or 🌐) key twice while typing. Nothing to set up, but it is less accurate with punctuation.",
+    "shortcut": "Shortcut: ⌘⇧D to start and stop dictating, or the microphone next to the page.",
+    "start": "Dictate",
+    "stop": "Stop dictating",
+    "noServer": "The dictation engine isn't responding.",
+    "noMic": "I can't access the microphone: check the browser permissions.",
+    "systemHint": "You are using system dictation: press the Fn (or 🌐) key twice and speak.",
+    "settings": "Dictation settings"
+  }
+}

@@ -1,0 +1,187 @@
+# Nonpaper — vision document (draft)
+
+> Chosen name: **Nonpaper** (2026-12-03). The folder is still called `writener`.
+> Decisions made on 2026-12-03 in a brainstorming session.
+
+## What it is
+Open source, local-first writing software inspired by Scrivener, for novelists, screenwriters and creatives in general.
+Designed for the "old style" writer who needs to do research. In the future it will also be usable via the web and the cloud.
+
+## Guiding principle: the AI never writes in place of the author
+The AI has only three roles:
+
+1. **Researcher**
+   - One question sent to several selectable agents (Perplexity, Claude, GPT, Gemini, DeepSeek, Qwen, Kimi, local Ollama), with the answers side by side and their sources.
+   - One-click saving to the binder's "Research" folder, with source, date and the agent used.
+   - Fact-checking of a selected passage.
+2. **Advisor**
+   - Comments, critiques and asks questions in a side panel. It never rewrites.
+   - Configurable personas: strict editor, beta reader, dialogue expert, continuity checker, genre expert.
+   - Reads the project context (characters, places, timeline) only with the author's permission.
+3. **Proofreader**
+   - Typos, spelling, punctuation, agreement, consistency of names and spellings.
+   - Every correction is a **suggestion to accept or reject one by one** (like Word's tracked changes).
+   - Respects the author's style: personal dictionary and a list of deliberate choices (dialect, archaisms, unusual punctuation).
+
+**Excluded by choice:** "continue writing", "generate a scene", "rewrite in the style of X", text expansion.
+Manifesto: *the tool does not write for you.*
+
+**Resulting technical constraints:**
+- The AI never has direct write access to the editor: it only produces annotations and suggestions.
+- Every AI intervention is logged (what was suggested, by which agent, whether it was accepted), also for transparency towards publishers and competitions.
+- BYOK: users use their own API keys, stored in the system keychain.
+
+## Users and document types
+For everyone. The core is shared (binder, research, AI, snapshots, targets, export); every document has a **type** that determines the editor, proofreading and export. Different types can be mixed in one project.
+
+| Type | Editor | Export | Release |
+|---|---|---|---|
+| Prose | free text, scenes | DOCX, EPUB, manuscript PDF | v1 |
+| Screenplay | Fountain (scene, action, character, dialogue) | standard-format PDF, FDX | v1 |
+| Stage play | character, line, stage direction | script PDF | v1.x |
+| Essay | notes and bibliography | DOCX, PDF with citations | v1.x |
+| Poetry | line breaks and spacing preserved exactly | PDF | v2 |
+
+The AI adapts to the type too (e.g. the proofreader does not "fix" the punctuation of a poem).
+
+## Languages
+- Italian and English are official; other languages come from the community via **Weblate**.
+- i18n set up from the first commit: no text written in code, catalogs managed with i18next or Lingui in ICU format.
+- The UI language is separate from the manuscript language (per project or per scene).
+- Agent prompts are written in English, with the instruction to answer in the user's language.
+
+## License
+- **AGPL-3.0**, suitable since a cloud service is planned.
+- **DCO** (sign-off) on contributors' commits.
+
+## Proposed stack (to be confirmed)
+- Desktop shell: **Tauri** (alternative: Electron)
+- UI: React + TypeScript
+- Editor: TipTap / ProseMirror
+- Project format: a folder with Markdown + JSON/SQLite for metadata (readable, versionable with git)
+- Screenplay: Fountain
+- Export: Pandoc
+- AI: a single interface to the providers (Vercel AI SDK, OpenAI-compatible endpoints, OpenRouter, Ollama)
+- Future sync/cloud: Yjs (CRDT), planned in the architecture from the start
+
+## MVP (draft, to be defined)
+1. Tree binder (folders, scenes, research, characters) with one editor per scene
+2. Corkboard and outline with each scene's synopsis and status
+3. AI Research panel with 2–3 providers + Ollama, and saving of results to the binder
+4. Proofreader with suggestions to accept or reject
+5. Word targets, snapshots, export with Pandoc
+6. Prose and screenplay
+
+## The world of the story (beyond the text)
+Decided on 2026-12-04:
+- **Board**: opening a folder shows its items as index cards (red line, blue lines) that can be reordered by dragging, plus free-floating colored sticky notes.
+- **Drawings** (Italian: *Tavole*): drawings, house floor plans, maps and diagrams with **Excalidraw** (MIT, compatible with the AGPL, hand-sketched look). No real CAD: that is a different category of software. Excalidraw's fonts are served locally, not from a CDN.
+- **Photos and PDFs**: dragged in or added to Research, viewable next to the text.
+- **Notebook**: notes for every binder item, also available in Writing mode (door closed). The AI advisor reads it only with the author's permission.
+- tldraw rejected: its license is not purely open source.
+- **Concept maps** (React Flow, MIT): free ideas (yellow sticky notes) and binder items (characters, places, scenes) connected by threads with a label ("calls her Katerina", "suspicion"). Double-clicking a binder item opens it.
+- **View switcher** at the top: Page / Board / Maps / Places, as in Scrivener. Board opens the folder of the current scene.
+- **Places on the map** (OpenStreetMap with Leaflet, BSD-2): every place has a pin that can be moved with a click, and there is a map of all the project's places. No react-leaflet (Hippocratic license, not OSI).
+- **Traveling to places**: links without API keys to Panoramax (street-level photos, open), Mapillary and Google Street View; a **Today / In <year of the story>** comparison with integrated OpenHistoricalMap.
+- To resolve before release: tiles from tile.openstreetmap.org have a usage policy that forbids heavy traffic. The app will need a tile provider (or self-hosted tiles) and an offline cache of the project's areas. Later: address search (Nominatim, max 1 request/s) and the integrated Panoramax viewer (@panoramax/web-viewer, MIT).
+
+## UI prototype (2026-12-04)
+- Vite + React 19 + TypeScript + Tailwind v4 + TipTap 3 + i18next + Excalidraw. Start with `pnpm dev` at http://localhost:5199.
+- Two modes: **Writing** (door closed: no AI, no red marks) and **Revision** (door open: Research, Advisor, Proofs).
+- **Four appearances** to choose from ("Appearance" menu at the top, remembered between sessions): **Editorial** (default: ivory and Garamond, like an Adelphi book), **Desk** (oak desktop, manila folders, typewritten sheet in Courier Prime), **Minimal** (white, iA Writer Quattro), **Night** (dark, Literata). All colors are CSS variables: a new theme is just a block of variables.
+- First palette (superseded): grey-green desk, white page; blue pencil for the AI, red pencil only for corrections. Fonts: Literata for the text, Instrument Sans for the interface.
+- The data is sample data, no AI provider is connected and nothing is saved. The Tauri shell will come later (Rust is missing on the machine).
+
+## Risks
+- Editor performance on long texts: load one scene at a time.
+- Compile and export: it is the boring part, but it is what keeps users on Scrivener.
+- Wanting too many features: the MVP must stay small.
+
+## Competitors and similar projects to study
+- Scrivener, Storyist, Ulysses, NovelCrafter, Sudowrite (closed source)
+- Manuskript, novelWriter (GPLv3), bibisco, Skribisto (open source, no AI)
+- **Draftline**: open source (MIT), local-first, with continuity checking. It is the closest competitor, to be analyzed.
+- Red Stet: a tool with proofreading marks and authorship verification.
+- **Deckle**: commercial (one-time purchase), a Scrivener alternative for Mac, Windows and Linux, v1 released in August 2026. It is the direct competitor.
+- **Foolscap**: reads the manuscript without generating text. Same philosophy on AI, to be studied.
+
+## Name: Nonpaper (decided)
+Rejected by the owner (did not like them):
+- Monomyth, Threshold, Mentor, Itaca, Herald, Nostos, Cerca, Varco, Katabasis, Filo, Talisman
+- Scrivano, Prefer Not, Deleatur, Raimundo
+- Ideal Reader, Closed Door, Esattezza, Molteplicità
+- Galeotto/Galeottus, Selva, Duca
+
+Already used by others (to avoid): Bartleby (book layout app + the bartleby.com trademark), Stet (Red Stet), Fossil (Fossil SCM), Virgilio (Virgilio.it), Canto (digital asset management software), Elixir (programming language), Paperback (open source iOS manga reader), Deckle, Foolscap, Flyleaf, Quire (project management).
+
+**Chosen: Nonpaper** (2026-12-03)
+- Meaning according to the author: *"I write on paper but I don't write on paper, and the 'non' recalls Saramago"*.
+- "paper" + "non": the feel of paper without the paper. It sounds like a negation, consistent with "the AI does not write for you".
+- The "non" recalls Saramago's *The History of the Siege of Lisbon* (Italian: *Storia dell'assedio di Lisbona*), where the proofreader adds a "not" and changes History. Here the AI proofreads but does not rewrite.
+- Possible taglines: "Scrivi su carta. Senza carta." (Write on paper. Without paper.) / "La carta che non c'è." (The paper that isn't there.) / "Paper, without the paper."
+- In diplomacy a *non-paper* is an informal, unofficial and unsigned document: in other words, a draft.
+- Domains: nonpaper.io and nonpaper.org available; nonpaper.com registered; .app/.dev to be checked.
+- GitHub: the "nonpaper" account already exists; an alternative organization is needed (e.g. nonpaper-app).
+- Conflicts: "No Paper App" (iOS client for Paperless), a minor conflict. Trademarks on EUIPO/TMview/USPTO to be checked.
+
+Alternative: **Abulafia** (Belbo's computer in Eco's *Foucault's Pendulum*). Against: there is an old Mac app "Abulafia" for creating ebooks, abulafia.io/.org are registered, the GitHub account is taken, and the association with the kabbalist.
+
+Direction the owner likes: names like "Paperback", inspired by the Beatles' *Paperback Writer* (a concrete object from publishing, short, in English).
+- Under evaluation: **Paperwriter** (to be checked).
+- "Paperback Writer" is not recommended: legal risk with Apple Corps, and it is long.
+- Ideas to keep: "Dear Sir or Madam" as a tagline or welcome message; "Let it be" (= stet) as the label of the button that rejects an AI suggestion.
+
+To do: register nonpaper.io/.org, check trademarks (TMview, USPTO, classes 9 and 42), create the GitHub organization (e.g. nonpaper-app).
+
+## Next steps
+1. Define the MVP in detail
+2. Confirm the stack
+3. Write the implementation plan
+4. Scaffold the repo (AGPL, DCO, i18n, project structure)
+
+## Import
+
+Principle: import loses nothing. Whatever we cannot convert ends up in a «Da sistemare» ("To sort out") note with the original attached, and the binder preview is always shown before confirming.
+
+- **v1:** Scrivener (`.scriv`), Word/Google Docs (`.docx`, with mammoth.js), Markdown and plain text (folders too: Obsidian, Ulysses, iA Writer), Fountain, Final Draft (`.fdx`), **PDF** (done in the prototype, see below).
+- **v1.x:** ODT, RTF, EPUB, Plottr / Aeon Timeline / Campfire (characters and places), saved web pages with their source.
+
+## PDF
+
+Everything runs locally with pdf.js (Apache-2.0); no file leaves the computer.
+
+- **PDF as research** (done): reading with selectable text, zoom, text search (ignores case and accents), **yellow highlighter** — every highlight becomes a Research note with the quotation and page, placed right below the PDF.
+- **PDF as manuscript** (done, button next to «Manoscritto» / "Manuscript"): rebuilds lines and paragraphs, removes repeated running heads and page numbers, rejoins hyphenated words, recognizes chapters (keywords, Roman numerals, font size) and scene breaks (`* * *`, `⁂`). Headings recognized only by font size are flagged for checking. Imported words do not count toward the daily target.
+
+## AI: personal keys
+
+Decision (December 2026): **no subscription for now**. AI features use the API keys of the person using Nonpaper (Settings › AI agents) or Ollama locally, for free. A possible subscription will be evaluated later, without removing the option to use one's own keys or Ollama.
+
+Features that require an agent (blue «Con AI» / "With AI" label in the interface):
+- **Ask the PDF**: an agent reads the whole document and answers citing the pages (in the prototype: simulated local search);
+- **OCR of scans** (PDFs without text);
+- **AI reconstruction** of difficult manuscripts (complex layouts, dialogue, notes).
+
+The rules still apply: the AI never writes into the text, and anyone using Ollama locally must be able to do everything for free.
+
+## Brand
+
+Decided on 4 December 2026: a **folded N** symbol (a strip of paper folded twice; the diagonal, the back of the sheet, is at 45% transparency) and the name **"nonpaper"** in lowercase in **Fraunces** (weight 600, opsz 72, SOFT 100). The symbol alone serves as the favicon and app icon. Components: `src/components/Logo.tsx`, `public/favicon.svg`.
+
+## Project file format: `.non`
+
+Decided on 4 December 2026. A project is a **folder ending in `.non`** (e.g. `Il guardiano del faro.non/`), like Scrivener's `.scriv` but readable without Nonpaper:
+
+```
+Il guardiano del faro.non/
+  project.json                     binder structure, statuses, project settings
+  manuscript/01-part-one/01-chapter-1/01-the-pier.md
+  research/  characters/  places/  notes and cards in Markdown
+  boards/  maps/  drawings/        sticky notes, concept maps, drawings (JSON / .excalidraw)
+  media/                           photos and PDFs, with their highlights next to them
+```
+
+- On macOS it is registered as a document package: it shows as a single file with the N icon and opens on double-click (Show Package Contents reveals the folder).
+- On Windows and Linux it is a normal folder whose name ends in `.non`.
+- Text is plain Markdown, so the novel stays readable with any editor and works with Git, Dropbox, iCloud and future sync. Nobody is locked in.
+- `.non` is also used by two niche formats (nonogram puzzles, a 1994 *TIE Fighter* mouse settings file); neither is a practical conflict. `.nonpaper` was the unambiguous but longer alternative.

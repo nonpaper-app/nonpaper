@@ -1,0 +1,404 @@
+@import "tailwindcss";
+@import "@fontsource-variable/literata/opsz.css";
+@import "@fontsource-variable/literata/opsz-italic.css";
+@import "@fontsource-variable/instrument-sans/wght.css";
+@import "@fontsource-variable/fraunces/full.css";
+@import "@fontsource-variable/eb-garamond/wght.css";
+@import "@fontsource-variable/eb-garamond/wght-italic.css";
+@import "@fontsource/courier-prime/400.css";
+@import "@fontsource/courier-prime/400-italic.css";
+@import "@fontsource/courier-prime/700.css";
+@import "@fontsource/ia-writer-quattro/400.css";
+@import "@fontsource/ia-writer-quattro/400-italic.css";
+@import "@fontsource/ia-writer-quattro/700.css";
+
+/*
+  Nonpaper — base tokens. Four looks (data-theme on <html>):
+  editoriale (default), scrivania, minimale, notturno.
+  In all of them: blue pencil for the AI (research, advisor), red pencil only for proofs.
+  chrome = bars and panels; desk = the surface that pages and cards sit on.
+*/
+@theme {
+  --color-chrome: #e6e9e5;
+  --color-desk: #e6e9e5;
+  --color-desk-deep: #dce0db;
+  --color-paper: #fcfcfa;
+  --color-ink: #1f2622;
+  --color-graphite: #5b655f;
+  --color-rule: #d2d8d3;
+  --color-pencil-blue: #2e4c9e;
+  --color-blue-wash: #e5eaf6;
+  --color-pencil-red: #bc3a2f;
+  --color-red-wash: #f7e5e2;
+
+  --font-ui: "Instrument Sans Variable", system-ui, sans-serif;
+  --font-book: "Literata Variable", Georgia, serif;
+  --font-display: "Literata Variable", Georgia, serif;
+}
+
+/* ---------- Editoriale: an Adelphi book. Ivory, printer's black, Garamond. ---------- */
+html[data-theme="editoriale"] {
+  --color-chrome: #f1ede4;
+  --color-desk: #f1ede4;
+  --color-desk-deep: #e6e0d3;
+  --color-paper: #fcfaf5;
+  --color-ink: #1b1a17;
+  --color-graphite: #6a6458;
+  --color-rule: #ddd6c7;
+  --color-pencil-blue: #1f3a7a;
+  --color-blue-wash: #e3e7f0;
+  --color-pencil-red: #a3302a;
+  --color-red-wash: #f3e2dc;
+  --font-book: "EB Garamond Variable", Garamond, serif;
+  --font-display: "EB Garamond Variable", Garamond, serif;
+  --book-size: 21px;
+  --book-leading: 1.6;
+  --sheet-shadow: 0 0 0 1px var(--color-rule);
+  --title-align: center;
+}
+
+/* ---------- Scrivania: oak desktop, manila folders, typewritten sheet. ---------- */
+html[data-theme="scrivania"] {
+  --color-chrome: #ebdfc2;
+  --color-desk: #b68b5e;
+  --color-desk-deep: #ddcfac;
+  --color-paper: #fdfbf4;
+  --color-ink: #2a2420;
+  --color-graphite: #6c5f4f;
+  --color-rule: #cbbd9c;
+  --color-pencil-blue: #2c4a8c;
+  --color-blue-wash: #e2e6ef;
+  --color-pencil-red: #ad372b;
+  --color-red-wash: #f5e2db;
+  --font-book: "Courier Prime", "Courier New", monospace;
+  --font-display: "Courier Prime", "Courier New", monospace;
+  --book-size: 17px;
+  --book-leading: 1.75;
+  --sheet-shadow: 0 1px 0 #d9cfb8, 0 22px 40px -18px rgb(40 24 10 / 0.65);
+  --desk-texture:
+    repeating-linear-gradient(92deg, rgb(255 255 255 / 0.05) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(88deg, rgb(70 40 15 / 0.08) 0 1px, transparent 1px 23px),
+    linear-gradient(180deg, #bf966a, #a97f53);
+}
+
+/* On wood, grey text has to darken to stay readable. */
+html[data-theme="scrivania"] .desk-surface {
+  --color-graphite: #3b2f24;
+}
+
+/* ---------- Minimale: white, no borders, iA Writer Quattro. ---------- */
+html[data-theme="minimale"] {
+  --color-chrome: #ffffff;
+  --color-desk: #ffffff;
+  --color-desk-deep: #f2f2f2;
+  --color-paper: #ffffff;
+  --color-ink: #1d1d1d;
+  --color-graphite: #858585;
+  --color-rule: #ececec;
+  --color-pencil-blue: #1677c8;
+  --color-blue-wash: #e8f2fb;
+  --color-pencil-red: #d9473b;
+  --color-red-wash: #fbe9e7;
+  --font-book: "iA Writer Quattro", ui-monospace, monospace;
+  --font-display: "iA Writer Quattro", ui-monospace, monospace;
+  --book-size: 17px;
+  --book-leading: 1.75;
+  --sheet-shadow: none;
+}
+
+/* ---------- Notturno: light ink on midnight blue, warm light on the page. ---------- */
+html[data-theme="notturno"] {
+  color-scheme: dark;
+  --color-chrome: #14171d;
+  --color-desk: #0f1216;
+  --color-desk-deep: #222833;
+  --color-paper: #1a1e25;
+  --color-ink: #e8e3d8;
+  --color-graphite: #959ca6;
+  --color-rule: #2b313b;
+  --color-pencil-blue: #93aaea;
+  --color-blue-wash: #222b45;
+  --color-pencil-red: #e8806f;
+  --color-red-wash: #3b2420;
+  --sheet-shadow: 0 0 0 1px var(--color-rule), 0 24px 50px -30px rgb(0 0 0 / 0.9);
+}
+
+html[data-theme="notturno"] .np-tiles {
+  filter: invert(1) hue-rotate(180deg) grayscale(1) brightness(0.85) contrast(0.9);
+}
+
+.desk-surface {
+  background-color: var(--color-desk);
+  background-image: var(--desk-texture, none);
+}
+
+.sheet {
+  box-shadow: var(--sheet-shadow, 0 0 0 1px var(--color-rule), 0 18px 40px -28px rgb(31 38 34 / 0.45));
+}
+
+.sheet-title {
+  text-align: var(--title-align, left);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-chrome);
+  color: var(--color-ink);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-pencil-blue);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* ---------- Editor: the page ---------- */
+
+.manuscript .ProseMirror {
+  font-family: var(--font-book);
+  font-size: calc(var(--book-size, 19px) * var(--book-scale, 1));
+  line-height: var(--book-leading, 1.72);
+  outline: none;
+  /* pre-wrap: trailing spaces don't wrap to the next line (ProseMirror uses break-spaces). */
+  white-space: pre-wrap;
+  min-height: 60vh;
+}
+
+.manuscript .ProseMirror p {
+  margin: 0;
+  text-indent: 1.6em;
+}
+
+/* The first paragraph of a scene isn't indented, as in printed books. */
+.manuscript .ProseMirror p:first-child,
+.manuscript .ProseMirror hr + p {
+  text-indent: 0;
+}
+
+.manuscript .ProseMirror hr {
+  border: 0;
+  margin: 1.2em 0;
+  text-align: center;
+}
+
+.manuscript .ProseMirror hr::after {
+  content: "⁂";
+  color: var(--color-graphite);
+}
+
+.manuscript .ProseMirror h2 {
+  font-size: 1.15em;
+  font-weight: 600;
+  margin: 1.4em 0 0.4em;
+}
+
+.manuscript .ProseMirror ::selection {
+  background: var(--color-blue-wash);
+}
+
+/* Red pencil mark: the proposed correction. */
+.proof {
+  text-decoration: underline wavy var(--color-pencil-red);
+  text-decoration-thickness: 1.2px;
+  text-underline-offset: 5px;
+  text-decoration-skip-ink: none;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background-color 160ms ease;
+}
+
+.mode-revision .proof:hover {
+  background: var(--color-red-wash);
+}
+
+/* With the door closed the proofreader's marks are hidden: you just write. */
+.mode-writing .proof {
+  text-decoration: none;
+  cursor: text;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Agent replies appearing: the one intentional animation. */
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.arrive {
+  animation: arrive 220ms ease-out both;
+}
+
+/* Board cards: blue lines like real index cards. */
+.index-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 23px,
+    rgb(46 76 158 / 0.16) 23px,
+    rgb(46 76 158 / 0.16) 24px
+  );
+}
+
+/* The notebook: ruled paper. */
+.notebook {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 25px,
+    rgb(46 76 158 / 0.14) 25px,
+    rgb(46 76 158 / 0.14) 26px
+  );
+  background-attachment: local;
+}
+
+/* Excalidraw inside the page: picks up Nonpaper's colors. */
+.excalidraw {
+  --color-primary: var(--color-pencil-blue);
+  --color-primary-darker: #253f86;
+  --color-primary-darkest: #1d336d;
+  --color-primary-light: var(--color-blue-wash);
+}
+
+/* Maps: a printed map, not a satnav. */
+.np-map {
+  background: var(--color-desk-deep);
+  font-family: var(--font-ui);
+}
+
+.np-tiles {
+  filter: grayscale(1) contrast(0.92) brightness(1.04);
+}
+
+.np-pin {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: var(--color-pencil-blue);
+  border: 2px solid var(--color-paper);
+  box-shadow: 0 2px 4px rgb(31 38 34 / 0.35);
+}
+
+.np-pin.is-active {
+  background: var(--color-pencil-red);
+}
+
+.np-tooltip {
+  font-family: var(--font-book);
+  font-size: 14px;
+  border-radius: 3px;
+  border-color: var(--color-rule);
+}
+
+.leaflet-container a.leaflet-control-zoom-in,
+.leaflet-container a.leaflet-control-zoom-out {
+  color: var(--color-ink);
+}
+
+/* Concept maps: discreet handles, visible only when needed. */
+.np-flow .react-flow__handle.np-handle {
+  width: 9px;
+  height: 9px;
+  background: var(--color-paper);
+  border: 1.5px solid var(--color-pencil-blue);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.np-flow .react-flow__node:hover .np-handle,
+.np-flow .react-flow__node.selected .np-handle,
+.np-flow .react-flow__handle.connectingfrom,
+.np-flow.connecting .np-handle {
+  opacity: 1;
+}
+
+.np-flow .react-flow__controls {
+  box-shadow: 0 0 0 1px var(--color-rule);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+/* Settings: modal window over the app. */
+dialog.settings::backdrop {
+  background: rgb(15 18 22 / 0.35);
+  backdrop-filter: blur(2px);
+}
+
+/* PDF: selectable text layer over the rendered page (essential pdf.js rules). */
+.np-pdf-page .textLayer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  line-height: 1;
+  text-align: initial;
+  transform-origin: 0 0;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+.np-pdf-page .textLayer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+.np-pdf-page .textLayer > :not(.markedContent),
+.np-pdf-page .textLayer .markedContent span:not(.markedContent) {
+  --font-height: 0;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  --scale-x: 1;
+  --rotate: 0deg;
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+.np-pdf-page .textLayer .markedContent {
+  display: contents;
+}
+.np-pdf-page .textLayer ::selection {
+  background: rgb(46 76 158 / 0.25);
+}
+.np-pdf-page .textLayer .endOfContent {
+  display: block;
+  position: absolute;
+  inset: 100% 0 0;
+  z-index: 0;
+  cursor: default;
+  user-select: none;
+}
+/* Yellow highlighter: it belongs to the author, not the AI (blue) or the proofreader (red). */
+.np-mark {
+  background: #f2dc5d;
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+  border-radius: 1px;
+}
+.np-pdf-page .textLayer .np-hit {
+  background: rgb(46 76 158 / 0.22);
+  border-radius: 2px;
+}
+html[data-theme="notturno"] .np-pdf-page canvas {
+  filter: brightness(0.92);
+}

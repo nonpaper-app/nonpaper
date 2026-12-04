@@ -1,0 +1,23 @@
+# OS / editor
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Local agent configs (personal, not versioned)
+.claude/settings.local.json
+CLAUDE.local.md
+.opencode/
+.aider*
+.env
+.env.*
+!.env.example
+
+# Build / dependencies
+node_modules/
+dist/
+target/
+
+# Excalidraw fonts, copied by scripts/copy-excalidraw-fonts.mjs
+public/fonts/
+tsconfig.tsbuildinfo

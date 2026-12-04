@@ -1,0 +1,9 @@
+# Instructions for agents (Claude Code, OpenCode, others)
+
+- Project: **Nonpaper**, an open source writing environment for writers, inspired by Scrivener. Read `docs/VISION.md` first for the product vision and decisions.
+- Language: code, code comments, documentation, commit messages, PR descriptions and issues are written in English. The project owner talks with agents in Italian: reply to them in Italian.
+- Non-negotiable principle: the app's AI never writes into the author's text. It has only three roles: researcher, advisor and proofreader, with suggestions to accept or reject.
+- License AGPL-3.0; commits must be signed off (`git commit -s`), per the DCO.
+- i18n from the first commit: UI strings never go in code. They live in `src/i18n/locales/it.json` and `en.json` (Italian and English are official; other languages come from contributors).
+- Never use native `<select>` elements in the UI: use custom menus (`src/components/Menu.tsx`) or segmented controls.
+- Current status: clickable web prototype (Vite + React + TypeScript), no persistence yet. Next step: saving projects in the `.non` format (see docs/VISION.md).
