@@ -1,0 +1,337 @@
+{
+  "app": {
+    "toggleBinder": "Mostra o nascondi il binder",
+    "language": "Lingua dell'interfaccia",
+    "prototypeNotice": "Prototipo: le modifiche non vengono salvate",
+    "togglePanel": "Mostra o nascondi il pannello laterale"
+  },
+  "mode": {
+    "label": "Modalità",
+    "writing": "Scrittura",
+    "revision": "Revisione",
+    "hint": "Scrivi a porta chiusa, riscrivi a porta aperta (Stephen King). In scrittura l'AI resta fuori dalla stanza."
+  },
+  "binder": {
+    "title": "Binder",
+    "manuscript": "Manoscritto",
+    "research": "Ricerca",
+    "characters": "Personaggi",
+    "places": "Luoghi",
+    "words_one": "{{count}} parola",
+    "words_other": "{{count}} parole",
+    "drawings": "Tavole",
+    "addMedia": "Aggiungi foto o PDF",
+    "addDrawing": "Nuova tavola",
+    "newDrawing": "Tavola senza titolo",
+    "dropHint": "Trascina qui foto e PDF",
+    "expand": "Apri {{title}}",
+    "collapse": "Chiudi {{title}}",
+    "maps": "Mappe",
+    "addMap": "Nuova mappa",
+    "newMap": "Mappa senza titolo"
+  },
+  "status": {
+    "todo": "Da scrivere",
+    "draft": "Bozza",
+    "revision": "In revisione",
+    "final": "Definitiva"
+  },
+  "editor": {
+    "synopsis": "Sinossi",
+    "emptyScene": "La pagina è bianca. Comincia da qui."
+  },
+  "panel": {
+    "label": "Pannello laterale",
+    "research": "Ricerca",
+    "advisor": "Consulente",
+    "proof": "Bozze",
+    "notes": "Taccuino"
+  },
+  "research": {
+    "intro": "Fai una domanda a più agent insieme e confronta le risposte. Salva nella Ricerca solo ciò che ti serve.",
+    "question": "Domanda",
+    "placeholder": "Cosa vuoi verificare?",
+    "useSelection": "Usa il testo selezionato",
+    "agents": "Agent",
+    "local": "locale",
+    "ask": "Chiedi a {{count}} agent",
+    "asking": "In attesa delle risposte…",
+    "sources": "Fonti",
+    "save": "Salva nella Ricerca",
+    "saved": "Salvato nella Ricerca",
+    "sample": "Risposte di esempio: nessun provider è ancora collegato.",
+    "noAgents": "Scegli almeno un agent.",
+    "savedNoteTitle": "{{agent}}: {{question}}"
+  },
+  "advisor": {
+    "intro": "Il consulente commenta e fa domande. Non riscrive il tuo testo.",
+    "persona": "Chi ti legge",
+    "personas": {
+      "editor": "Editor severo",
+      "beta": "Lettore beta",
+      "continuity": "Continuità"
+    },
+    "placeholder": "Chiedi un parere su questa scena…",
+    "ask": "Chiedi un parere",
+    "thinking": "Sta leggendo la scena…",
+    "you": "Tu",
+    "sample": "Parere di esempio: nessun provider è ancora collegato."
+  },
+  "proof": {
+    "intro": "Il correttore segna, tu decidi. Niente cambia finché non accetti.",
+    "accept": "Accetta",
+    "keep": "Lascia com'è",
+    "keepHint": "Stet: la tua versione resta",
+    "accepted": "Accettata",
+    "kept": "Lasciata com'è",
+    "gone": "Il testo è cambiato: correzione superata",
+    "open_one": "{{count}} correzione da vedere",
+    "open_other": "{{count}} correzioni da vedere",
+    "none": "Nessuna correzione aperta in questa scena.",
+    "kinds": {
+      "typo": "Refuso",
+      "accent": "Accento",
+      "consistency": "Coerenza dei nomi"
+    }
+  },
+  "footer": {
+    "scene_one": "{{count}} parola nella scena",
+    "scene_other": "{{count}} parole nella scena",
+    "manuscript": "Manoscritto: {{count}} parole",
+    "goal": "Obiettivo di oggi: {{done}} di {{goal}}",
+    "folder_one": "{{count}} parola in questa cartella",
+    "folder_other": "{{count}} parole in questa cartella"
+  },
+  "board": {
+    "intro": "Trascina le schede per cambiare l'ordine. Doppio clic per aprire.",
+    "addPostit": "Aggiungi post-it",
+    "postitPlaceholder": "Scrivi un appunto…",
+    "removePostit": "Togli il post-it",
+    "open": "Apri {{title}}",
+    "empty": "Questa cartella è vuota.",
+    "postits": "Post-it"
+  },
+  "drawing": {
+    "loading": "Apro la tavola…",
+    "hint": "Disegna piante, mappe e schemi. Le tavole restano nel progetto."
+  },
+  "media": {
+    "caption": "Didascalia",
+    "pdf": "Documento PDF"
+  },
+  "notes": {
+    "placeholder": "Appunti su «{{title}}»: dubbi, idee, cose da verificare.",
+    "hint": "Il taccuino è tuo. Il consulente lo legge solo se glielo permetti."
+  },
+  "atlas": {
+    "title": "Mappa dei luoghi",
+    "open": "Apri la mappa dei luoghi",
+    "intro": "Tutti i luoghi del progetto. Clicca un segnaposto per aprire la scheda.",
+    "unplaced_one": "{{count}} luogo non ancora sulla mappa",
+    "unplaced_other": "{{count}} luoghi non ancora sulla mappa",
+    "place": "Clicca sulla mappa per segnare dove si trova «{{title}}».",
+    "move": "Clicca sulla mappa per spostare il segnaposto.",
+    "attribution": "Mappa © contributori OpenStreetMap",
+    "offline": "La mappa richiede la connessione: il resto della scheda funziona anche offline."
+  },
+  "travel": {
+    "title": "Viaggia nel luogo",
+    "panoramax": "Foto a livello strada, progetto libero e aperto",
+    "mapillary": "Foto a livello strada caricate dagli utenti",
+    "streetview": "Google Street View",
+    "history": "Mappa storica",
+    "historyYear": "Com'era nel {{year}}",
+    "historyHint": "OpenHistoricalMap: la città negli anni della storia, dove la mappa è stata ricostruita",
+    "today": "Oggi",
+    "then": "Nel {{year}}",
+    "thenNote": "OpenHistoricalMap è costruita dai volontari: alcune città sono ancora poco mappate per quegli anni."
+  },
+  "concept": {
+    "addIdea": "Aggiungi idea",
+    "addItem": "Aggiungi dal binder…",
+    "newIdea": "Nuova idea",
+    "hint": "Trascina dal bordo di una scheda a un'altra per collegarle. Doppio clic su un filo per scriverci sopra, Canc per togliere.",
+    "editLabel": "Cosa li lega?",
+    "open": "Doppio clic per aprire la scheda",
+    "ideaLabel": "Testo dell'idea",
+    "groups": {
+      "character": "Personaggi",
+      "place": "Luoghi",
+      "scene": "Scene"
+    }
+  },
+  "views": {
+    "label": "Vista",
+    "page": "Pagina",
+    "board": "Bacheca",
+    "maps": "Mappe",
+    "places": "Luoghi"
+  },
+  "theme": {
+    "label": "Aspetto",
+    "editoriale": "Editoriale",
+    "scrivania": "Scrivania",
+    "minimale": "Minimale",
+    "notturno": "Notturno",
+    "menu": "Aspetto e lingua"
+  },
+  "settings": {
+    "title": "Impostazioni",
+    "open": "Impostazioni",
+    "close": "Chiudi le impostazioni",
+    "shortcut": "Scorciatoia: ⌘ ,",
+    "sections": {
+      "appearance": "Aspetto",
+      "language": "Lingua",
+      "writing": "Scrittura",
+      "agents": "Agent AI",
+      "proof": "Correttore",
+      "local": "AI locale",
+      "dictation": "Dettatura"
+    },
+    "theme": "Stile",
+    "textSize": "Dimensione del testo",
+    "textSizeHint": "Vale per la pagina, in tutti gli stili.",
+    "sizes": {
+      "s": "Piccolo",
+      "m": "Medio",
+      "l": "Grande"
+    },
+    "uiLanguageHint": "La lingua di menu e pulsanti.",
+    "manuscriptLanguage": "Lingua del manoscritto",
+    "manuscriptLanguageHint": "Il correttore di bozze controlla il testo in questa lingua, indipendentemente dall'interfaccia.",
+    "dailyGoal": "Obiettivo di parole al giorno",
+    "dailyGoalHint": "Lo vedi in basso, nella barra di stato.",
+    "words": "parole",
+    "storyYear": "Anno in cui è ambientata la storia",
+    "storyYearHint": "Serve alle mappe storiche dei luoghi («Com'era nel…»).",
+    "agentsIntro": "Scegli quali agent usare nella Ricerca e inserisci le tue chiavi API. Nonpaper non ha un suo account: paghi direttamente il fornitore che scegli, oppure usi Ollama sul tuo computer, gratis.",
+    "apiKey": "Chiave API di {{agent}}",
+    "apiKeyPlaceholder": "Chiave API",
+    "ollamaUrl": "Indirizzo di Ollama",
+    "keysNotice": "Prototipo: le chiavi restano solo in memoria e spariscono ricaricando. Nella versione desktop andranno nel portachiavi di sistema.",
+    "dictionary": "Dizionario personale",
+    "dictionaryHint": "Una parola per riga: nomi, dialetto, forme volute. Il correttore non le segnerà mai."
+  },
+  "pdf": {
+    "loading": "Apro il PDF…",
+    "error": "Non riesco a leggere questo PDF.",
+    "search": "Cerca nel PDF",
+    "hits": "{{current}} di {{count}} pagine · p. {{page}}",
+    "noHits": "Nessun risultato",
+    "prev": "Risultato precedente",
+    "next": "Risultato successivo",
+    "highlights": "Evidenziazioni",
+    "noHighlights": "Seleziona un passaggio nel PDF e premi «Evidenzia»: diventa una nota con la pagina.",
+    "highlight": "Evidenzia e cita",
+    "page": "Pagina {{page}}",
+    "zoomIn": "Ingrandisci",
+    "zoomOut": "Rimpicciolisci",
+    "citation": "{{title}}, p. {{page}}",
+    "ask": "Chiedi al PDF",
+    "askIntro": "Un agent legge «{{title}}» e risponde citando le pagine. Non scrive nel tuo testo.",
+    "askPlaceholder": "Es. Quando passava l'ultimo tram?",
+    "askButton": "Chiedi",
+    "askNone": "Non ho trovato passaggi vicini alla domanda.",
+    "goToPage": "Vai a pagina {{page}}",
+    "askSimulated": "Prototipo: qui il passaggio è trovato con la ricerca locale. Nella versione vera risponde l'agent che scegli, con la tua chiave API o con Ollama sul tuo computer."
+  },
+  "aiPlan": {
+    "badge": "Con AI"
+  },
+  "import": {
+    "button": "Importa un manoscritto (PDF)",
+    "title": "Importa «{{file}}»",
+    "intro": "Letto sul tuo computer. Controlla l'anteprima: niente entra nel progetto finché non confermi.",
+    "reading": "Leggo la pagina {{page}} di {{total}}…",
+    "willCreate": "Nel manoscritto verrà creato",
+    "stats": {
+      "pages": "Pagine",
+      "chapters": "Capitoli",
+      "scenes": "Scene",
+      "words": "Parole"
+    },
+    "checks": "Cosa ho sistemato",
+    "removed_one": "Tolta {{count}} riga ripetuta (testatina o numero di pagina).",
+    "removed_other": "Tolte {{count}} righe ripetute (testatine e numeri di pagina).",
+    "joined_one": "Ricomposta {{count}} parola divisa a fine riga",
+    "joined_other": "Ricomposte {{count}} parole divise a fine riga",
+    "doubtful_one": "{{count}} titolo riconosciuto solo dalla dimensione del carattere, da controllare",
+    "doubtful_other": "{{count}} titoli riconosciuti solo dalla dimensione del carattere, da controllare",
+    "doubtHeading": "Titolo da controllare",
+    "preview": "Anteprima della scena",
+    "more_one": "…e un altro paragrafo",
+    "more_other": "…e altri {{count}} paragrafi",
+    "attach": "Allega il PDF originale alla Ricerca",
+    "ai": "Ricostruzione con AI",
+    "aiHint": "Un agent AI rilegge l'impaginazione e corregge titoli, dialoghi e note. Usa la tua chiave API (Impostazioni › Agent AI) o Ollama in locale.",
+    "cancel": "Annulla",
+    "confirm_one": "Importa {{count}} scena",
+    "confirm_other": "Importa {{count}} scene",
+    "scanned": "Questo PDF sembra una scansione: le pagine sono immagini e non contengono testo da importare.",
+    "ocr": "Per riconoscere il testo delle scansioni (OCR) serve un agent AI: aggiungi la tua chiave in Impostazioni › Agent AI, oppure usa Ollama in locale."
+  },
+  "localAi": {
+    "intro": "Un'AI che gira sul tuo computer: gratis, senza chiavi, e il testo non lascia mai il computer. Basta scaricare i modelli qui sotto.",
+    "checking": "Cerco l'AI locale…",
+    "missingTitle": "Manca Ollama, il programma che fa girare i modelli",
+    "missingText": "Scaricalo e aprilo come una qualsiasi app: Nonpaper se ne accorge da solo, senza configurare niente.",
+    "download": "Scarica Ollama",
+    "recheck": "Ricontrolla",
+    "waiting": "Aspetto che Ollama si avvii…",
+    "desktopNote": "Nella versione desktop di Nonpaper questo passaggio non servirà: il motore sarà già incluso.",
+    "found": "AI locale pronta (Ollama {{version}})",
+    "modelsTitle": "Modelli",
+    "catalog": {
+      "writer": "Correttore e consulente",
+      "writerHint": "Bozze, consigli e domande sui PDF. Consigliato con 16 GB di memoria o più",
+      "ocr": "Lettore di scansioni",
+      "ocrHint": "Riconosce il testo dei PDF scansionati e delle foto di pagine",
+      "light": "Versione leggera",
+      "lightHint": "Per computer con 8 GB: più veloce, meno preciso"
+    },
+    "size": "circa {{size}} GB",
+    "starting": "Avvio…",
+    "installed": "Installato",
+    "remove": "Rimuovi {{name}}",
+    "cancel": "Annulla",
+    "get": "Scarica",
+    "error": "Download non riuscito: {{error}}",
+    "tasksTitle": "Chi fa cosa",
+    "tasksHint": "Scelto da solo appena scarichi un modello. Puoi cambiarlo.",
+    "tasks": {
+      "proof": "Correttore di bozze",
+      "advisor": "Consulente",
+      "pdf": "Chiedi al PDF",
+      "ocr": "Scansioni (OCR)"
+    },
+    "none": "Nessun modello",
+    "noModels": "Nessun modello installato.",
+    "try": "Prova",
+    "trying": "Sta leggendo…",
+    "tryTime": "Risposto in {{s}} secondi, sul tuo computer.",
+    "tryPrompt": "Sei un correttore di bozze italiano. Non riscrivere lo stile: elenca solo gli errori di ortografia, accenti e apostrofi, uno per riga, nel formato «sbagliato → corretto».\n\nTesto: «La bora arrivò prima dell'alba, come un'altro inquilino. Si chiese qual'è il senso di aprire il negozio, perchè a Trieste nessuno esce.»"
+  },
+  "dictation": {
+    "intro": "Detta invece di scrivere: il testo arriva nella pagina dove c'è il cursore. La lingua è quella del manoscritto.",
+    "engine": "Motore",
+    "engines": {
+      "qwen": "Qwen3-ASR sul computer",
+      "system": "Dettatura del sistema"
+    },
+    "qwenText": "Il modello di trascrizione di Qwen (Apache-2.0) gira sul tuo computer: la voce non esce dal Mac e mette da solo la punteggiatura.",
+    "checking": "Cerco il motore di dettatura…",
+    "ready": "Qwen3-ASR pronto",
+    "notReady": "Motore non trovato a questo indirizzo",
+    "server": "Indirizzo del motore (compatibile OpenAI)",
+    "desktopNote": "Nella versione desktop Qwen3-ASR sarà incluso: si scarica con un clic (0,6B, veloce, o 1,7B, più preciso) e questo campo sparisce.",
+    "systemText": "Usa la dettatura di macOS o Windows, che funziona già in Nonpaper: sul Mac premi due volte il tasto Fn (o 🌐) mentre scrivi. Non serve configurare niente, ma è meno precisa con la punteggiatura.",
+    "shortcut": "Scorciatoia: ⌘⇧D per iniziare e finire la dettatura, oppure il microfono accanto alla pagina.",
+    "start": "Detta",
+    "stop": "Smetti di dettare",
+    "noServer": "Il motore di dettatura non risponde.",
+    "noMic": "Non riesco ad accedere al microfono: controlla i permessi del browser.",
+    "systemHint": "Stai usando la dettatura del sistema: premi due volte il tasto Fn (o 🌐) e parla.",
+    "settings": "Impostazioni della dettatura"
+  }
+}
