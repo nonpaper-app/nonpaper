@@ -12,6 +12,7 @@ The AI has only three roles:
 
 1. **Researcher**
    - One question sent to several selectable agents (Perplexity, Claude, GPT, Gemini, DeepSeek, Qwen, Kimi, local Ollama), with the answers side by side and their sources.
+   - Shown as a notebook: questions and answers stay in order, earlier questions fold to one line, you write at the bottom and pick the agents from a menu in the field. Ink on paper, no accent colour: the answers read like notes, not like a chat app.
    - One-click saving to the binder's "Research" folder, with source, date and the agent used.
    - Fact-checking of a selected passage.
 2. **Advisor**

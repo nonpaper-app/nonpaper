@@ -5,6 +5,8 @@ interface Props {
   trigger: ReactNode;
   label: string;
   align?: "left" | "right";
+  /** Opens upwards, for triggers at the bottom of a panel. */
+  above?: boolean;
   triggerClassName?: string;
   children: (close: () => void) => ReactNode;
 }
@@ -13,7 +15,7 @@ interface Props {
  * Our own pop-up menu (never native selects):
  * closes on Esc, on an outside click or when an item is chosen.
  */
-export function Menu({ trigger, label, align = "right", triggerClassName = "", children }: Props) {
+export function Menu({ trigger, label, align = "right", above = false, triggerClassName = "", children }: Props) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -72,7 +74,7 @@ export function Menu({ trigger, label, align = "right", triggerClassName = "", c
             const next = e.key === "ArrowDown" ? (i + 1) % items.length : (i - 1 + items.length) % items.length;
             items[next]?.focus();
           }}
-          className={`menu-pop absolute top-full z-50 mt-1.5 min-w-56 rounded-lg bg-paper p-1.5 text-ink shadow-[0_0_0_1px_var(--color-rule),0_16px_36px_-16px_rgb(0_0_0/0.45)] ${
+          className={`menu-pop absolute z-50 min-w-56 ${above ? "bottom-full mb-1.5" : "top-full mt-1.5"} rounded-lg bg-paper p-1.5 text-ink shadow-[0_0_0_1px_var(--color-rule),0_16px_36px_-16px_rgb(0_0_0/0.45)] ${
             align === "right" ? "right-0" : "left-0"
           }`}
         >

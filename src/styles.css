@@ -162,6 +162,11 @@ body {
   border-radius: 3px;
 }
 
+/* The research composer shows focus with its own frame. */
+.composer textarea:focus-visible {
+  outline: none;
+}
+
 /* ---------- Editor: the page ---------- */
 
 .manuscript .ProseMirror {
