@@ -2,7 +2,6 @@
   "app": {
     "toggleBinder": "Mostra o nascondi il binder",
     "language": "Lingua dell'interfaccia",
-    "prototypeNotice": "Prototipo: le modifiche non vengono salvate",
     "togglePanel": "Mostra o nascondi il pannello laterale"
   },
   "mode": {
@@ -165,7 +164,8 @@
     "page": "Pagina",
     "board": "Bacheca",
     "maps": "Mappe",
-    "places": "Luoghi"
+    "places": "Luoghi",
+    "storyboard": "Storyboard"
   },
   "theme": {
     "label": "Aspetto",
@@ -333,5 +333,110 @@
     "noMic": "Non riesco ad accedere al microfono: controlla i permessi del browser.",
     "systemHint": "Stai usando la dettatura del sistema: premi due volte il tasto Fn (o 🌐) e parla.",
     "settings": "Impostazioni della dettatura"
+  },
+  "project": {
+    "menu": "Progetto",
+    "title": "Titolo",
+    "sampleBadge": "esempio",
+    "firstScene": "Prima scena",
+    "untitled": "Senza titolo",
+    "reopen": "Riapri «{{name}}»",
+    "saveSample": "Salva questo progetto…",
+    "saveSampleHint": "Scegli dove: creo la cartella «{{name}}» e da lì salvo da solo.",
+    "open": "Apri un progetto…",
+    "new": "Nuovo progetto",
+    "newPlaceholder": "Titolo del nuovo progetto",
+    "create": "Crea",
+    "where": "Scegli la cartella che lo conterrà, ad esempio Documenti: Nonpaper crea «Titolo.non» e salva da solo a ogni modifica.",
+    "unsupported": "Questo browser non può salvare cartelle sul disco: usa Chrome, Edge o Arc. In Safari e Firefox arriverà con l'app desktop.",
+    "notAProject": "Questa cartella non è un progetto Nonpaper: scegli una cartella che finisce in .non.",
+    "failed": "Non sono riuscito ad aprire o salvare il progetto.",
+    "status": {
+      "sample": "Progetto di esempio: le modifiche non vengono salvate",
+      "pending": "Modifiche da salvare…",
+      "saving": "Salvo…",
+      "saved": "Salvato in «{{name}}»",
+      "error": "Salvataggio non riuscito: controlla la cartella"
+    },
+    "kind": "Tipo di progetto",
+    "kinds": {
+      "novel": "Romanzo",
+      "screenplay": "Sceneggiatura"
+    },
+    "samples": "Esempi"
+  },
+  "screenplay": {
+    "element": "Elemento",
+    "elements": {
+      "heading": "Scena",
+      "action": "Azione",
+      "character": "Personaggio",
+      "parenthetical": "Parentetica",
+      "dialogue": "Dialogo",
+      "transition": "Transizione"
+    },
+    "keys": "Tab cambia elemento · Invio passa al successivo · una nuova Scena apre una nuova scena nel binder",
+    "length": "≈ {{pages}} pagine in questa scena",
+    "empty": "Scrivi INT. o EST. per iniziare la scena",
+    "total_one": "Copione: ≈ {{count}} pagina, {{count}} minuto",
+    "total_other": "Copione: ≈ {{count}} pagine, {{count}} minuti"
+  },
+  "storyboard": {
+    "mode": "Vista dello storyboard",
+    "modes": {
+      "grid": "Inquadrature",
+      "animatic": "Animatic"
+    },
+    "summary_one": "{{count}} inquadratura · {{time}}",
+    "summary_other": "{{count}} inquadrature · {{time}}",
+    "add": "Aggiungi inquadratura",
+    "emptyTitle": "Nessuna inquadratura per questa scena.",
+    "emptyText": "Aggiungi la prima: la disegni a mano libera o ci metti una foto, poi scegli il taglio e le battute del copione.",
+    "shot": "Inq. {{n}}",
+    "earlier": "Sposta prima",
+    "later": "Sposta dopo",
+    "remove": "Elimina l'inquadratura {{n}}",
+    "undo": "Annulla l'ultimo tratto",
+    "clear": "Cancella disegno e foto",
+    "photo": "Metti una foto",
+    "drawHint": "Disegna nel riquadro",
+    "size": "Taglio",
+    "move": "Movimento di macchina",
+    "shorter": "Più breve",
+    "longer": "Più lunga",
+    "seconds_one": "{{count}} secondo",
+    "seconds_other": "{{count}} secondi",
+    "textPlaceholder": "Cosa si vede, cosa si sente",
+    "text": "Descrizione dell'inquadratura {{n}}",
+    "fromScript": "Prendi una riga dal copione",
+    "emptyFrame": "Riquadro vuoto",
+    "previous": "Inquadratura precedente",
+    "next": "Inquadratura successiva",
+    "play": "Riproduci",
+    "pause": "Pausa",
+    "sizes": {
+      "extremeLong": "Campo lunghissimo",
+      "long": "Campo lungo",
+      "full": "Figura intera",
+      "american": "Piano americano",
+      "medium": "Mezza figura",
+      "closeUp": "Primo piano",
+      "extremeCloseUp": "Primissimo piano",
+      "detail": "Dettaglio",
+      "overShoulder": "Di spalla",
+      "pov": "Soggettiva"
+    },
+    "moves": {
+      "static": "Fissa",
+      "pan": "Panoramica",
+      "tilt": "Panoramica verticale",
+      "dolly": "Carrello",
+      "zoom": "Zoom",
+      "handheld": "Camera a mano",
+      "crane": "Gru"
+    },
+    "footer_one": "Storyboard: {{count}} inquadratura, {{time}}",
+    "footer_other": "Storyboard: {{count}} inquadrature, {{time}}",
+    "pickScene": "Lo storyboard si fa per scena: scegline una nel binder."
   }
 }

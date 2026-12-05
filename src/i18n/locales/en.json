@@ -2,7 +2,6 @@
   "app": {
     "toggleBinder": "Show or hide the binder",
     "language": "Interface language",
-    "prototypeNotice": "Prototype: changes are not saved",
     "togglePanel": "Show or hide the side panel"
   },
   "mode": {
@@ -165,7 +164,8 @@
     "page": "Page",
     "board": "Board",
     "maps": "Maps",
-    "places": "Places"
+    "places": "Places",
+    "storyboard": "Storyboard"
   },
   "theme": {
     "label": "Appearance",
@@ -333,5 +333,110 @@
     "noMic": "I can't access the microphone: check the browser permissions.",
     "systemHint": "You are using system dictation: press the Fn (or 🌐) key twice and speak.",
     "settings": "Dictation settings"
+  },
+  "project": {
+    "menu": "Project",
+    "title": "Title",
+    "sampleBadge": "sample",
+    "firstScene": "First scene",
+    "untitled": "Untitled",
+    "reopen": "Reopen “{{name}}”",
+    "saveSample": "Save this project…",
+    "saveSampleHint": "Choose where: I create the “{{name}}” folder and keep saving there.",
+    "open": "Open a project…",
+    "new": "New project",
+    "newPlaceholder": "Title of the new project",
+    "create": "Create",
+    "where": "Choose the folder that will hold it, for example Documents: Nonpaper creates “Title.non” and saves on every change.",
+    "unsupported": "This browser can't save folders to disk: use Chrome, Edge or Arc. Safari and Firefox will get it with the desktop app.",
+    "notAProject": "This folder is not a Nonpaper project: choose a folder ending in .non.",
+    "failed": "I couldn't open or save the project.",
+    "status": {
+      "sample": "Sample project: changes are not saved",
+      "pending": "Unsaved changes…",
+      "saving": "Saving…",
+      "saved": "Saved in “{{name}}”",
+      "error": "Saving failed: check the folder"
+    },
+    "kind": "Project type",
+    "kinds": {
+      "novel": "Novel",
+      "screenplay": "Screenplay"
+    },
+    "samples": "Samples"
+  },
+  "screenplay": {
+    "element": "Element",
+    "elements": {
+      "heading": "Scene",
+      "action": "Action",
+      "character": "Character",
+      "parenthetical": "Parenthetical",
+      "dialogue": "Dialogue",
+      "transition": "Transition"
+    },
+    "keys": "Tab changes element · Enter moves to the next · a new Scene heading opens a new scene in the binder",
+    "length": "≈ {{pages}} pages in this scene",
+    "empty": "Type INT. or EXT. to start the scene",
+    "total_one": "Script: ≈ {{count}} page, {{count}} minute",
+    "total_other": "Script: ≈ {{count}} pages, {{count}} minutes"
+  },
+  "storyboard": {
+    "mode": "Storyboard view",
+    "modes": {
+      "grid": "Shots",
+      "animatic": "Animatic"
+    },
+    "summary_one": "{{count}} shot · {{time}}",
+    "summary_other": "{{count}} shots · {{time}}",
+    "add": "Add shot",
+    "emptyTitle": "No shots for this scene yet.",
+    "emptyText": "Add the first one: sketch it freehand or drop in a photo, then pick the framing and the lines from the script.",
+    "shot": "Shot {{n}}",
+    "earlier": "Move earlier",
+    "later": "Move later",
+    "remove": "Delete shot {{n}}",
+    "undo": "Undo last stroke",
+    "clear": "Clear drawing and photo",
+    "photo": "Add a photo",
+    "drawHint": "Draw in the frame",
+    "size": "Framing",
+    "move": "Camera move",
+    "shorter": "Shorter",
+    "longer": "Longer",
+    "seconds_one": "{{count}} second",
+    "seconds_other": "{{count}} seconds",
+    "textPlaceholder": "What we see, what we hear",
+    "text": "Description of shot {{n}}",
+    "fromScript": "Take a line from the script",
+    "emptyFrame": "Empty frame",
+    "previous": "Previous shot",
+    "next": "Next shot",
+    "play": "Play",
+    "pause": "Pause",
+    "sizes": {
+      "extremeLong": "Extreme long shot",
+      "long": "Long shot",
+      "full": "Full shot",
+      "american": "American shot",
+      "medium": "Medium shot",
+      "closeUp": "Close-up",
+      "extremeCloseUp": "Extreme close-up",
+      "detail": "Insert",
+      "overShoulder": "Over the shoulder",
+      "pov": "Point of view"
+    },
+    "moves": {
+      "static": "Static",
+      "pan": "Pan",
+      "tilt": "Tilt",
+      "dolly": "Dolly",
+      "zoom": "Zoom",
+      "handheld": "Handheld",
+      "crane": "Crane"
+    },
+    "footer_one": "Storyboard: {{count}} shot, {{time}}",
+    "footer_other": "Storyboard: {{count}} shots, {{time}}",
+    "pickScene": "Storyboards are made per scene: pick one in the binder."
   }
 }

@@ -402,3 +402,60 @@ dialog.settings::backdrop {
 html[data-theme="notturno"] .np-pdf-page canvas {
   filter: brightness(0.92);
 }
+
+/* Screenplay: Courier Prime 12pt and the industry layout (a 6-inch text column, cues at 2.2 in). */
+.manuscript.screenplay .ProseMirror {
+  font-family: "Courier Prime", "Courier New", monospace;
+  font-size: calc(16px * var(--book-scale, 1));
+  line-height: 1.25;
+  max-width: 38em;
+  margin-inline: auto;
+}
+.manuscript.screenplay .ProseMirror p {
+  text-indent: 0 !important;
+  margin: 0;
+}
+.manuscript.screenplay .sp-heading {
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-top: 2em !important;
+  margin-bottom: 1em !important;
+}
+.manuscript.screenplay .sp-heading:first-child {
+  margin-top: 0 !important;
+}
+.manuscript.screenplay .sp-action {
+  margin-bottom: 1em !important;
+}
+.manuscript.screenplay .sp-character {
+  text-transform: uppercase;
+  margin-left: 37% !important;
+  margin-top: 0.25em !important;
+}
+.manuscript.screenplay .sp-parenthetical {
+  margin-left: 30% !important;
+  max-width: 40%;
+}
+.manuscript.screenplay .sp-parenthetical::before {
+  content: "(";
+}
+.manuscript.screenplay .sp-parenthetical::after {
+  content: ")";
+}
+.manuscript.screenplay .sp-dialogue {
+  margin-left: 17% !important;
+  max-width: 62%;
+  margin-bottom: 1em !important;
+}
+.manuscript.screenplay .sp-transition {
+  text-transform: uppercase;
+  text-align: right;
+  margin: 1em 0 !important;
+}
+/* An empty element shows what it is, so the author knows where the cursor is. */
+.manuscript.screenplay .ProseMirror p:empty::before,
+.manuscript.screenplay .ProseMirror p:has(> br.ProseMirror-trailingBreak:only-child)::before {
+  color: var(--color-graphite);
+  opacity: 0.55;
+  pointer-events: none;
+}
