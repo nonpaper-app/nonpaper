@@ -4,6 +4,7 @@ import type { BinderNode, ConceptMap, Postit, Section } from "../data/sample";
 import type { PdfHighlight } from "../components/PdfView";
 import { fountainToHtml, htmlToFountain } from "../screenplay/fountain";
 import type { Shot } from "../storyboard/types";
+import { asHandle, isDesktop, pathOf, pickDesktopFolder } from "../desktop/tauriFs";
 import type { EpubLayout, PrintLayout } from "../export/layout";
 
 /**
@@ -20,6 +21,7 @@ import type { EpubLayout, PrintLayout } from "../export/layout";
  *     drawings/<slug>.excalidraw      drawings (opens in excalidraw.com too)
  *     media/<slug>.<ext>              photos and PDFs
  *     media/<slug>.highlights.json    PDF highlights, next to their PDF
+ *     media/storyboard/<shot>.<ext>   storyboard photos, referenced by path from the .storyboard.json
  */
 
 export const FORMAT = "nonpaper";
@@ -108,6 +110,23 @@ const pad = (i: number) => String(i + 1).padStart(2, "0");
 const extFor = (mime?: string) =>
   mime === "application/pdf" ? "pdf" : mime?.startsWith("image/") ? mime.slice(6).replace("jpeg", "jpg").replace("svg+xml", "svg") : "bin";
 
+function dataUrlToBlob(url: string): Blob {
+  const [head, body] = url.split(",", 2);
+  const type = /^data:([^;,]+)/.exec(head)?.[1] ?? "application/octet-stream";
+  const bin = head.includes(";base64") ? atob(body) : decodeURIComponent(body);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type });
+}
+
+const blobToDataUrl = (b: Blob) =>
+  new Promise<string>((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result));
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(b);
+  });
+
 /** Gives every node a human-readable path, following the binder order. */
 function assignFiles(nodes: BinderNode[], dir: string, sectionId: Section["id"], kind: ProjectKind): { stored: StoredNode[]; files: Map<string, BinderNode> } {
   const files = new Map<string, BinderNode>();
@@ -194,7 +213,24 @@ export async function saveProject(root: FileSystemDirectoryHandle, p: ProjectDat
         const shots = p.storyboards[node.id];
         if (shots?.length) {
           const sbPath = path.replace(/\.fountain$/, ".storyboard.json");
-          await writeFile(root, sbPath, JSON.stringify({ shots }, null, 1));
+          const stored: Shot[] = [];
+          for (const shot of shots) {
+            if (!shot.photo?.startsWith("data:")) {
+              stored.push(shot);
+              continue;
+            }
+            // Photos are real image files in media/storyboard/, the JSON keeps only the path.
+            const blob = dataUrlToBlob(shot.photo);
+            const photoPath = `media/storyboard/${shot.id}.${extFor(blob.type)}`;
+            const mark = `${shot.photo.length}:${shot.photo.slice(-48)}`;
+            if (state.mediaOnDisk.get(`${shot.id}:${photoPath}`) !== mark) {
+              await writeFile(root, photoPath, blob);
+              state.mediaOnDisk.set(`${shot.id}:${photoPath}`, mark);
+            }
+            written.add(photoPath);
+            stored.push({ ...shot, photo: photoPath });
+          }
+          await writeFile(root, sbPath, JSON.stringify({ shots: stored }, null, 1));
           written.add(sbPath);
         }
       } else if (TEXT_KINDS.has(node.kind)) {
@@ -286,7 +322,19 @@ export async function loadProject(root: FileSystemDirectoryHandle): Promise<{ da
           const sbPath = file.replace(/\.fountain$/, ".storyboard.json");
           const sb = await readFile(root, sbPath);
           if (sb) {
-            data.storyboards[node.id] = JSON.parse(await sb.text()).shots ?? [];
+            const shots: Shot[] = JSON.parse(await sb.text()).shots ?? [];
+            for (const shot of shots) {
+              if (!shot.photo || shot.photo.startsWith("data:")) continue;
+              const photoPath = shot.photo;
+              const img = await readFile(root, photoPath);
+              const ext = photoPath.split(".").pop() ?? "";
+              const typed = img && !img.type ? new Blob([img], { type: ext === "svg" ? "image/svg+xml" : `image/${ext.replace("jpg", "jpeg")}` }) : img;
+              shot.photo = typed ? await blobToDataUrl(typed) : undefined;
+              if (!shot.photo) continue;
+              state.written.add(photoPath);
+              state.mediaOnDisk.set(`${shot.id}:${photoPath}`, `${shot.photo.length}:${shot.photo.slice(-48)}`);
+            }
+            data.storyboards[node.id] = shots;
             state.written.add(sbPath);
           }
         }
@@ -315,7 +363,7 @@ export async function loadProject(root: FileSystemDirectoryHandle): Promise<{ da
 
 /* ---------- Choosing folders ---------- */
 
-export const canUseFolders = () => "showDirectoryPicker" in window;
+export const canUseFolders = () => isDesktop() || "showDirectoryPicker" in window;
 
 declare global {
   interface Window {
@@ -329,12 +377,13 @@ declare global {
 
 /** Creates `<title>.non` inside a folder the author chooses. */
 export async function createProjectFolder(title: string) {
-  const parent = await window.showDirectoryPicker({ mode: "readwrite", id: "nonpaper-projects" });
+  const parent = isDesktop() ? await pickDesktopFolder() : await window.showDirectoryPicker({ mode: "readwrite", id: "nonpaper-projects" });
   const name = `${title.replace(/[/\\:*?"<>|]/g, "-").trim() || "Untitled"}.non`;
   return parent.getDirectoryHandle(name, { create: true });
 }
 
 export async function pickProjectFolder() {
+  if (isDesktop()) return pickDesktopFolder();
   return window.showDirectoryPicker({ mode: "readwrite", id: "nonpaper-projects" });
 }
 
@@ -353,9 +402,23 @@ function idb<T>(run: (store: IDBObjectStore) => IDBRequest<T>, mode: IDBTransact
   });
 }
 
-export const rememberProject = (h: FileSystemDirectoryHandle) => idb((s) => s.put(h, "last"), "readwrite");
-export const forgetProject = () => idb((s) => s.delete("last"), "readwrite");
-export const lastProject = () =>
-  idb<FileSystemDirectoryHandle | undefined>((s) => s.get("last") as IDBRequest<FileSystemDirectoryHandle | undefined>).catch(
+// In the desktop app a folder is just a path, kept in localStorage.
+const LAST = "nonpaper:lastProject";
+
+export const rememberProject = async (h: FileSystemDirectoryHandle) => {
+  if (isDesktop()) return localStorage.setItem(LAST, pathOf(h));
+  await idb((s) => s.put(h, "last"), "readwrite");
+};
+export const forgetProject = async () => {
+  if (isDesktop()) return localStorage.removeItem(LAST);
+  await idb((s) => s.delete("last"), "readwrite");
+};
+export const lastProject = async (): Promise<FileSystemDirectoryHandle | undefined> => {
+  if (isDesktop()) {
+    const path = localStorage.getItem(LAST);
+    return path ? asHandle(path) : undefined;
+  }
+  return idb<FileSystemDirectoryHandle | undefined>((s) => s.get("last") as IDBRequest<FileSystemDirectoryHandle | undefined>).catch(
     () => undefined,
   );
+};

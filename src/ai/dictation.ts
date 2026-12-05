@@ -1,9 +1,43 @@
 /**
- * Dictation: the voice is recorded in the browser and transcribed with Qwen3-ASR (Apache-2.0).
- * The engine speaks OpenAI's transcription protocol (/audio/transcriptions):
- * in the desktop version Nonpaper itself will provide it (Qwen3-ASR via MLX on the Mac),
- * in the prototype any compatible local server.
+ * Dictation with Qwen3-ASR (Apache-2.0), only if the writer asks for it.
+ * - Desktop app: the model is downloaded on request and runs inside the app
+ *   (antirez/qwen-asr, C, see src-tauri/src/dictation.rs). Not on Windows yet.
+ * - Browser prototype: any local server that speaks OpenAI's /audio/transcriptions.
  */
+import { invoke } from "@tauri-apps/api/core";
+import { isDesktop } from "../desktop/tauriFs";
+
+export const dictationModels = [
+  { id: "qwen3-asr-0.6b", approxGb: 1.9 },
+  { id: "qwen3-asr-1.7b", approxGb: 4.7 },
+] as const;
+export type DictationModel = (typeof dictationModels)[number]["id"];
+
+export type ModelState = { id: DictationModel; installed: boolean; bytes: number };
+
+export const desktopDictation = {
+  available: () => invoke<boolean>("dictation_available"),
+  models: () => invoke<ModelState[]>("dictation_models"),
+  download: (id: DictationModel) => invoke<void>("dictation_download", { id }),
+  cancel: () => invoke<void>("dictation_cancel"),
+  remove: (id: DictationModel) => invoke<void>("dictation_remove", { id }),
+};
+
+const languageNames: Record<string, string> = { it: "Italian", en: "English" };
+
+/** The recording, decoded and resampled to what the model wants: mono float32 at 16 kHz. */
+async function to16k(audio: Blob): Promise<Float32Array> {
+  const ctx = new AudioContext();
+  const decoded = await ctx.decodeAudioData(await audio.arrayBuffer());
+  void ctx.close();
+  const frames = Math.ceil(decoded.duration * 16000);
+  const off = new OfflineAudioContext(1, frames, 16000);
+  const src = off.createBufferSource();
+  src.buffer = decoded;
+  src.connect(off.destination);
+  src.start();
+  return (await off.startRendering()).getChannelData(0);
+}
 
 export async function dictationServerOk(url: string): Promise<boolean> {
   try {
@@ -14,7 +48,14 @@ export async function dictationServerOk(url: string): Promise<boolean> {
   }
 }
 
-export async function transcribe(url: string, audio: Blob, language: string): Promise<string> {
+export async function transcribe(url: string, audio: Blob, language: string, model: DictationModel): Promise<string> {
+  if (isDesktop()) {
+    const samples = await to16k(audio);
+    const text = await invoke<string>("dictation_transcribe", new Uint8Array(samples.buffer, samples.byteOffset, samples.byteLength), {
+      headers: { "x-model": model, "x-language": languageNames[language] ?? "" },
+    });
+    return text.trim();
+  }
   const form = new FormData();
   form.append("file", audio, "dettatura.webm");
   form.append("model", "qwen3-asr");

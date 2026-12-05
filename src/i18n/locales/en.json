@@ -216,7 +216,18 @@
     "ollamaUrl": "Ollama address",
     "keysNotice": "Prototype: keys stay in memory only and disappear on reload. In the desktop version they will go in the system keychain.",
     "dictionary": "Personal dictionary",
-    "dictionaryHint": "One word per line: names, dialect, intended forms. The proofreader will never flag them."
+    "dictionaryHint": "One word per line: names, dialect, intended forms. The proofreader will never flag them.",
+    "night": {
+      "title": "Night on a timer",
+      "hint": "In the evening the app switches to the Night theme on its own, and in the morning it goes back to the one you chose above.",
+      "from": "from",
+      "to": "to",
+      "fromLabel": "Night starts",
+      "toLabel": "Night ends",
+      "activeNow": "It's night now: {{theme}} comes back at {{time}}.",
+      "later": "Night starts at {{time}}.",
+      "always": "You chose Night: it stays on at all hours."
+    }
   },
   "pdf": {
     "loading": "Opening the PDF…",
@@ -329,15 +340,28 @@
     "ready": "Qwen3-ASR ready",
     "notReady": "No engine found at this address",
     "server": "Engine address (OpenAI-compatible)",
-    "desktopNote": "In the desktop version Qwen3-ASR will be built in: one click to download (0.6B, fast, or 1.7B, more accurate) and this field disappears.",
-    "systemText": "Use macOS or Windows dictation, which already works in Nonpaper: on a Mac press the Fn (or 🌐) key twice while typing. Nothing to set up, but it is less accurate with punctuation.",
+    "desktopNote": "Qwen3-ASR is not bundled with the app: in the desktop version it is downloaded only if you choose it here (0.6B, about 1.9 GB, or 1.7B, more accurate) and can be removed at any time.",
+    "systemText": "The system's dictation, ready with nothing to download: on the Mac press Fn (or 🌐) twice, on Windows Win+H, on ChromeOS Search+D. It is less accurate with punctuation. Linux has none: there you need Qwen3-ASR.",
     "shortcut": "Shortcut: ⌘⇧D to start and stop dictating, or the microphone next to the page.",
     "start": "Dictate",
     "stop": "Stop dictating",
     "noServer": "The dictation engine isn't responding.",
     "noMic": "I can't access the microphone: check the browser permissions.",
     "systemHint": "You are using system dictation: press the Fn (or 🌐) key twice and speak.",
-    "settings": "Dictation settings"
+    "settings": "Dictation settings",
+    "notOnThisSystem": "Qwen3-ASR is not available on Windows yet: use the system's dictation (Win+H).",
+    "models": {
+      "qwen3-asr-0.6b": "Qwen3-ASR 0.6B",
+      "qwen3-asr-1.7b": "Qwen3-ASR 1.7B"
+    },
+    "modelHints": {
+      "qwen3-asr-0.6b": "Fast, fine for dictation",
+      "qwen3-asr-1.7b": "More accurate, slower and heavier"
+    },
+    "use": "Use",
+    "inUse": "In use",
+    "noModel": "Download a Qwen3-ASR model first, or switch to the system's dictation.",
+    "where": "Models live in the app's folder, not in your projects. Your voice never leaves the computer."
   },
   "project": {
     "menu": "Project",

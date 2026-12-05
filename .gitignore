@@ -21,3 +21,6 @@ target/
 # Excalidraw fonts, copied by scripts/copy-excalidraw-fonts.mjs
 public/fonts/
 tsconfig.tsbuildinfo
+
+# Tauri
+src-tauri/gen/

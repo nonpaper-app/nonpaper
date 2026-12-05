@@ -1,3 +1,6 @@
+import { save } from "@tauri-apps/plugin-dialog";
+import { writeFile } from "@tauri-apps/plugin-fs";
+import { isDesktop } from "../desktop/tauriFs";
 import type { BinderNode } from "../data/sample";
 import type { Element } from "../screenplay/elements";
 import type { Shot } from "../storyboard/types";
@@ -99,11 +102,19 @@ export const allScenes = (src: ExportSource) => src.chapters.flatMap((c) => c.sc
 export const fileName = (title: string, ext: string) =>
   `${title.replace(/[\\/:*?"<>|]+/g, "").trim() || "nonpaper"}.${ext}`;
 
-export function download(blob: Blob, name: string) {
+/** Saves the file: a save dialog in the desktop app, a download in the browser. Resolves false if cancelled. */
+export async function download(blob: Blob, name: string): Promise<boolean> {
+  if (isDesktop()) {
+    const path = await save({ defaultPath: name });
+    if (!path) return false;
+    await writeFile(path, new Uint8Array(await blob.arrayBuffer()));
+    return true;
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
   a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  return true;
 }

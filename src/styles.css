@@ -162,6 +162,16 @@ body {
   border-radius: 3px;
 }
 
+/* The night timer changes theme gently, without a flash. */
+html.theme-shift,
+html.theme-shift * {
+  transition:
+    background-color 1.2s ease,
+    color 1.2s ease,
+    border-color 1.2s ease,
+    fill 1.2s ease !important;
+}
+
 /* The research composer shows focus with its own frame. */
 .composer textarea:focus-visible {
   outline: none;

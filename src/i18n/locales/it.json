@@ -216,7 +216,18 @@
     "ollamaUrl": "Indirizzo di Ollama",
     "keysNotice": "Prototipo: le chiavi restano solo in memoria e spariscono ricaricando. Nella versione desktop andranno nel portachiavi di sistema.",
     "dictionary": "Dizionario personale",
-    "dictionaryHint": "Una parola per riga: nomi, dialetto, forme volute. Il correttore non le segnerà mai."
+    "dictionaryHint": "Una parola per riga: nomi, dialetto, forme volute. Il correttore non le segnerà mai.",
+    "night": {
+      "title": "Notturno a orario",
+      "hint": "La sera l'app passa da sola al tema Notturno e la mattina torna a quello che hai scelto qui sopra.",
+      "from": "dalle",
+      "to": "alle",
+      "fromLabel": "Inizio del Notturno",
+      "toLabel": "Fine del Notturno",
+      "activeNow": "Adesso è notte: alle {{time}} torna {{theme}}.",
+      "later": "Il Notturno parte alle {{time}}.",
+      "always": "Hai scelto Notturno: resta acceso a ogni ora."
+    }
   },
   "pdf": {
     "loading": "Apro il PDF…",
@@ -329,15 +340,28 @@
     "ready": "Qwen3-ASR pronto",
     "notReady": "Motore non trovato a questo indirizzo",
     "server": "Indirizzo del motore (compatibile OpenAI)",
-    "desktopNote": "Nella versione desktop Qwen3-ASR sarà incluso: si scarica con un clic (0,6B, veloce, o 1,7B, più preciso) e questo campo sparisce.",
-    "systemText": "Usa la dettatura di macOS o Windows, che funziona già in Nonpaper: sul Mac premi due volte il tasto Fn (o 🌐) mentre scrivi. Non serve configurare niente, ma è meno precisa con la punteggiatura.",
+    "desktopNote": "Qwen3-ASR non è incluso nell'app: nella versione desktop si scarica solo se lo scegli qui (0,6B, circa 1,9 GB, o 1,7B, più preciso) e si può togliere quando vuoi.",
+    "systemText": "La dettatura del sistema, già pronta e senza scaricare niente: sul Mac premi due volte il tasto Fn (o 🌐), su Windows Win+H, su ChromeOS Ricerca+D. È meno precisa con la punteggiatura. Su Linux non c'è: lì serve Qwen3-ASR.",
     "shortcut": "Scorciatoia: ⌘⇧D per iniziare e finire la dettatura, oppure il microfono accanto alla pagina.",
     "start": "Detta",
     "stop": "Smetti di dettare",
     "noServer": "Il motore di dettatura non risponde.",
     "noMic": "Non riesco ad accedere al microfono: controlla i permessi del browser.",
     "systemHint": "Stai usando la dettatura del sistema: premi due volte il tasto Fn (o 🌐) e parla.",
-    "settings": "Impostazioni della dettatura"
+    "settings": "Impostazioni della dettatura",
+    "notOnThisSystem": "Su Windows Qwen3-ASR non è ancora disponibile: usa la dettatura del sistema (Win+H).",
+    "models": {
+      "qwen3-asr-0.6b": "Qwen3-ASR 0,6B",
+      "qwen3-asr-1.7b": "Qwen3-ASR 1,7B"
+    },
+    "modelHints": {
+      "qwen3-asr-0.6b": "Veloce, va bene per dettare",
+      "qwen3-asr-1.7b": "Più preciso, più lento e più pesante"
+    },
+    "use": "Usa",
+    "inUse": "In uso",
+    "noModel": "Scarica prima un modello di Qwen3-ASR, o passa alla dettatura del sistema.",
+    "where": "I modelli stanno nella cartella dell'app, non nei progetti. La voce non esce dal computer."
   },
   "project": {
     "menu": "Progetto",

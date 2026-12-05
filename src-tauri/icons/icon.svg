@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- App icon: the Nonpaper N on a sheet of paper, macOS grid (824 px tile, 100 px margin). -->
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fdfbf6"/>
+      <stop offset="1" stop-color="#efe9dc"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#paper)"/>
+  <rect x="100.5" y="100.5" width="823" height="823" rx="184.5" fill="none" stroke="#d9d1bf" stroke-width="1"/>
+  <g transform="translate(347 347) scale(7.5) translate(-10 -10)">
+    <path d="M10 10h12v44H10z" fill="#1b1a17"/>
+    <path d="M22 10 54 54H42L10 10z" fill="#1b1a17" opacity=".45"/>
+    <path d="M42 10h12v44H42z" fill="#1b1a17"/>
+  </g>
+</svg>

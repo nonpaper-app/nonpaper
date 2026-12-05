@@ -90,8 +90,14 @@ Decided on 2026-12-04:
 - Vite + React 19 + TypeScript + Tailwind v4 + TipTap 3 + i18next + Excalidraw. Start with `pnpm dev` at http://localhost:5199.
 - Two modes: **Writing** (door closed: no AI, no red marks) and **Revision** (door open: Research, Advisor, Proofs).
 - **Four appearances** to choose from ("Appearance" menu at the top, remembered between sessions): **Editorial** (default: ivory and Garamond, like an Adelphi book), **Desk** (oak desktop, manila folders, typewritten sheet in Courier Prime), **Minimal** (white, iA Writer Quattro), **Night** (dark, Literata). All colors are CSS variables: a new theme is just a block of variables.
+- **Night on a timer** (on by default, 21:00 → 07:00, both editable): in the evening the app turns to Night on its own and in the morning goes back to the chosen theme, with a slow fade instead of a flash. Checked every half minute and when the window comes back, so it also follows a Mac waking from sleep.
 - First palette (superseded): grey-green desk, white page; blue pencil for the AI, red pencil only for corrections. Fonts: Literata for the text, Instrument Sans for the interface.
-- The data is sample data, no AI provider is connected and nothing is saved. The Tauri shell will come later (Rust is missing on the machine).
+- The data is sample data and no AI provider is connected.
+- **Desktop app (Tauri 2)** in `src-tauri/`: `pnpm desktop` runs it, `pnpm tauri build` makes `Nonpaper.app` (30 MB installed, 22 MB zipped). WebKit has no File System Access API, so `src/desktop/tauriFs.ts` gives `format.ts` the same handles backed by real paths (plugin-fs, scope limited to the home folder and external drives); folders are chosen with the system dialog, the last project is remembered by path, exports open a Save dialog.
+- **Dictation is on demand**: the system's dictation by default; Qwen3-ASR is never bundled and is downloaded only if the writer picks it in Settings → Dictation (0.6B ≈ 1.9 GB or 1.7B ≈ 4.7 GB, into the app's data folder, removable). It runs inside the app: antirez/qwen-asr (C, MIT) is vendored in `src-tauri/vendor/qwen-asr` and compiled by `build.rs`; audio goes to Rust as raw 16 kHz float32 (`src-tauri/src/dictation.rs`).
+  - macOS: Apple Accelerate. Linux: OpenBLAS if present at build time, otherwise the engine's own NEON/AVX kernels.
+  - Windows: the engine uses mmap, pthreads and sys/time, so it is not built there yet; Settings say so and offer Win+H. Porting needs a small POSIX shim (MapViewOfFile, winpthreads) or an upstream patch.
+  - ChromeOS: the web version works fully in Chrome (File System Access API) with the system's dictation (Search+D); the Linux .deb also runs in the Linux environment, CPU only.
 
 ## Risks
 - Editor performance on long texts: load one scene at a time.
@@ -185,6 +191,7 @@ Il guardiano del faro.non/
 - On macOS it is registered as a document package: it shows as a single file with the N icon and opens on double-click (Show Package Contents reveals the folder).
 - On Windows and Linux it is a normal folder whose name ends in `.non`.
 - Text is plain Markdown, so the novel stays readable with any editor and works with Git, Dropbox, iCloud and future sync. Nobody is locked in.
+- Storyboard photos are image files in `media/storyboard/<shot>.<ext>`; the `.storyboard.json` keeps only their path.
 - Implemented in the web prototype (`src/project/format.ts`): autosave about a second after each change, reopening of the last project on start, “Save this project…” for the sample. Text is converted HTML ⇄ Markdown with turndown and marked (both MIT). Photos and PDFs are written once; files of renamed or deleted items are removed. Safari and Firefox lack the File System Access API: they get saving with the desktop app (Tauri).
 - **Screenplays** (`"kind": "screenplay"` in `project.json`): each scene is a `.fountain` file instead of `.md`, the shots of a scene sit next to it as `<scene>.storyboard.json` (sketches stored as vector strokes in a 160×90 frame, photos inline), and `script.fountain` holds the whole script with a title page, rebuilt on every save, so it opens directly in Highland, Fade In, Slugline or Final Draft.
 - `.non` is also used by two niche formats (nonogram puzzles, a 1994 *TIE Fighter* mouse settings file); neither is a practical conflict. `.nonpaper` was the unambiguous but longer alternative.
