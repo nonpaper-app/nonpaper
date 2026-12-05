@@ -17,7 +17,7 @@ import { PlaceMap } from "./components/PlaceMap";
 import { Atlas } from "./components/Atlas";
 import { ConceptMapView } from "./components/ConceptMapView";
 import { ProofMark, acceptProof, findProofRange, keepOriginal, revealProof } from "./editor/proofMark";
-import { applyTheme, loadTheme, type Theme } from "./theme";
+import { applyTheme, loadNight, loadTheme, saveNight, saveTheme, themeNow, type NightSchedule, type Theme } from "./theme";
 import { Logo } from "./components/Logo";
 import { DictationButton } from "./components/DictationButton";
 import { SettingsDialog } from "./components/SettingsDialog";
@@ -116,7 +116,26 @@ export default function App() {
   const [tab, setTab] = useState<Tab>("proof");
   const [binderOpen, setBinderOpen] = useState(true);
   const [panelOpen, setPanelOpen] = useState(true);
+  // `theme` is the writer's choice; `shown` is what is on screen (Notturno while the night timer runs).
   const [theme, setTheme] = useState<Theme>(loadTheme);
+  const [night, setNight] = useState<NightSchedule>(loadNight);
+  const [shown, setShown] = useState<Theme>(() => themeNow(loadTheme(), loadNight()));
+  useEffect(() => {
+    const check = (fade: boolean) => {
+      const next = themeNow(theme, night);
+      applyTheme(next, fade);
+      setShown(next);
+    };
+    check(false);
+    // Every half minute, and when the Mac wakes up or the window comes back.
+    const id = window.setInterval(() => check(true), 30_000);
+    const onVisible = () => document.visibilityState === "visible" && check(true);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [theme, night]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [settingsSection, setSettingsSection] = useState<string | undefined>(undefined);
@@ -897,6 +916,7 @@ export default function App() {
             <DictationButton
               engine={settings.dictationEngine}
               url={settings.dictationUrl}
+              model={settings.dictationModel}
               language={settings.manuscriptLanguage}
               onText={(text) => editor?.chain().focus().insertContent(text + " ").run()}
               onOpenSettings={() => {
@@ -932,7 +952,7 @@ export default function App() {
           {view === "drawing" && node && (
             <Suspense fallback={<p className="p-6 text-graphite">{t("drawing.loading")}</p>}>
               <DrawingView
-                key={`${node.id}-${theme}`}
+                key={`${node.id}-${shown}`}
                 id={node.id}
                 title={node.title}
                 saved={drawings.current[node.id]}
@@ -959,7 +979,7 @@ export default function App() {
 
           {view === "map" && node && (
             <ConceptMapView
-              key={`${node.id}-${theme}`}
+              key={`${node.id}-${shown}`}
               id={node.id}
               title={node.title}
               map={conceptMaps.current[node.id] ?? { nodes: [], edges: [] }}
@@ -1055,8 +1075,14 @@ export default function App() {
         }}
         theme={theme}
         onTheme={(th) => {
-          applyTheme(th);
+          saveTheme(th);
           setTheme(th);
+        }}
+        night={night}
+        nightNow={shown === "notturno" && theme !== "notturno"}
+        onNight={(n) => {
+          saveNight(n);
+          setNight(n);
         }}
         settings={settings}
         onChange={changeSettings}

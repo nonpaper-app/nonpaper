@@ -1,18 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LoaderCircle, Mic, Square } from "lucide-react";
-import { startRecording, transcribe } from "../ai/dictation";
+import { isDesktop } from "../desktop/tauriFs";
+import { startRecording, transcribe, type DictationModel } from "../ai/dictation";
 
 interface Props {
   engine: "qwen-local" | "system";
   url: string;
+  model: DictationModel;
   language: string;
   onText: (text: string) => void;
   onOpenSettings: () => void;
 }
 
 /** The microphone beside the page. ⌘⇧D to start and stop. */
-export function DictationButton({ engine, url, language, onText, onOpenSettings }: Props) {
+export function DictationButton({ engine, url, model, language, onText, onOpenSettings }: Props) {
   const { t } = useTranslation();
   const [state, setState] = useState<"idle" | "rec" | "busy">("idle");
   const [level, setLevel] = useState(0);
@@ -30,10 +32,10 @@ export function DictationButton({ engine, url, language, onText, onOpenSettings 
       stopRef.current = null;
       setState("busy");
       try {
-        const text = await transcribe(url, audio, language);
+        const text = await transcribe(url, audio, language, model);
         if (text) onText(text);
       } catch {
-        setMessage(t("dictation.noServer"));
+        setMessage(t(isDesktop() ? "dictation.noModel" : "dictation.noServer"));
       }
       setState("idle");
       return;

@@ -16,7 +16,54 @@ export function loadTheme(): Theme {
   return (themes as readonly string[]).includes(saved ?? "") ? (saved as Theme) : "editoriale";
 }
 
-export function applyTheme(theme: Theme) {
-  document.documentElement.dataset.theme = theme;
-  localStorage.setItem(KEY, theme);
+export const saveTheme = (theme: Theme) => localStorage.setItem(KEY, theme);
+
+/** Puts a theme on the page. `fade` eases the change when the clock switches it, not when the writer clicks. */
+export function applyTheme(theme: Theme, fade = false) {
+  const root = document.documentElement;
+  if (root.dataset.theme === theme) return;
+  if (fade && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    root.classList.add("theme-shift");
+    window.setTimeout(() => root.classList.remove("theme-shift"), 1600);
+  }
+  root.dataset.theme = theme;
 }
+
+/* ---------- Night on a timer: Notturno in the evening, back to the chosen theme in the morning ---------- */
+
+export interface NightSchedule {
+  on: boolean;
+  /** "HH:MM", local time. */
+  from: string;
+  to: string;
+}
+
+const NIGHT_KEY = "nonpaper.night";
+export const defaultNight: NightSchedule = { on: true, from: "21:00", to: "07:00" };
+
+export function loadNight(): NightSchedule {
+  try {
+    return { ...defaultNight, ...JSON.parse(localStorage.getItem(NIGHT_KEY) ?? "{}") };
+  } catch {
+    return defaultNight;
+  }
+}
+export const saveNight = (n: NightSchedule) => localStorage.setItem(NIGHT_KEY, JSON.stringify(n));
+
+const minutes = (hhmm: string) => {
+  const [h, m] = hhmm.split(":").map(Number);
+  return (h || 0) * 60 + (m || 0);
+};
+
+/** True between `from` and `to`, also across midnight (21:00 → 07:00). */
+export function isNight(n: NightSchedule, now = new Date()) {
+  if (!n.on) return false;
+  const t = now.getHours() * 60 + now.getMinutes();
+  const a = minutes(n.from);
+  const b = minutes(n.to);
+  if (a === b) return false;
+  return a < b ? t >= a && t < b : t >= a || t < b;
+}
+
+/** The theme to show now: the chosen one, or Notturno while the night timer runs. */
+export const themeNow = (chosen: Theme, n: NightSchedule, now = new Date()): Theme => (isNight(n, now) ? "notturno" : chosen);

@@ -18,6 +18,8 @@ export interface Settings {
   /** Which local model does which job. */
   localModels: Partial<Record<LocalTask, string>>;
   dictationEngine: "qwen-local" | "system";
+  /** Which Qwen3-ASR model the desktop app uses, once downloaded. */
+  dictationModel: "qwen3-asr-0.6b" | "qwen3-asr-1.7b";
   /** OpenAI-compatible transcription server (on desktop: bundled Qwen3-ASR). */
   dictationUrl: string;
   /** The writer's name, for title pages and headers of exports. */
@@ -37,7 +39,8 @@ export const defaultSettings: Settings = {
   ollamaUrl: "http://localhost:11434",
   dictionary: "Katerina\nMuggia\nSacchetta",
   localModels: {},
-  dictationEngine: "qwen-local",
+  dictationEngine: "system",
+  dictationModel: "qwen3-asr-0.6b",
   dictationUrl: "http://localhost:8000/v1",
   author: "",
 };

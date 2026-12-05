@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Bot, Cpu, Languages, Mic, Minus, Palette, PenLine, Plus, SpellCheck, X } from "lucide-react";
 import { agents } from "../data/sample";
 import { uiLanguages } from "../i18n";
-import { themePreview, themes, type Theme } from "../theme";
+import { themePreview, themes, type NightSchedule, type Theme } from "../theme";
 import type { Settings, TextSize } from "../settings";
 import { LocalAiSection } from "./LocalAiSection";
 import { DictationSection } from "./DictationSection";
@@ -26,12 +26,16 @@ interface Props {
   onClose: () => void;
   theme: Theme;
   onTheme: (t: Theme) => void;
+  night: NightSchedule;
+  /** The timer is showing Notturno right now. */
+  nightNow: boolean;
+  onNight: (n: NightSchedule) => void;
   settings: Settings;
   onChange: (patch: Partial<Settings>) => void;
 }
 
 /** All settings in one place, like the Preferences of Mac apps (⌘,). */
-export function SettingsDialog({ open, startSection, onClose, theme, onTheme, settings, onChange }: Props) {
+export function SettingsDialog({ open, startSection, onClose, theme, onTheme, night, nightNow, onNight, settings, onChange }: Props) {
   const { t, i18n } = useTranslation();
   const ref = useRef<HTMLDialogElement>(null);
   const [section, setSection] = useState<SectionId>("appearance");
@@ -113,6 +117,37 @@ export function SettingsDialog({ open, startSection, onClose, theme, onTheme, se
                     );
                   })}
                 </div>
+              </Field>
+              <Field label={t("settings.night.title")} hint={t("settings.night.hint")}>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[13.5px]">
+                  <Switch checked={night.on} label={t("settings.night.title")} onChange={(on) => onNight({ ...night, on })} />
+                  <span className={night.on ? "" : "text-graphite"}>{t("settings.night.from")}</span>
+                  <input
+                    type="time"
+                    value={night.from}
+                    disabled={!night.on}
+                    aria-label={t("settings.night.fromLabel")}
+                    onChange={(e) => e.target.value && onNight({ ...night, from: e.target.value })}
+                    className="rounded-md bg-desk-deep px-2 py-1 text-[13.5px] tabular-nums disabled:opacity-40"
+                  />
+                  <span className={night.on ? "" : "text-graphite"}>{t("settings.night.to")}</span>
+                  <input
+                    type="time"
+                    value={night.to}
+                    disabled={!night.on}
+                    aria-label={t("settings.night.toLabel")}
+                    onChange={(e) => e.target.value && onNight({ ...night, to: e.target.value })}
+                    className="rounded-md bg-desk-deep px-2 py-1 text-[13.5px] tabular-nums disabled:opacity-40"
+                  />
+                </div>
+                {night.on && theme !== "notturno" && (
+                  <p className="mt-2 text-[12.5px] text-graphite" aria-live="polite">
+                    {nightNow
+                      ? t("settings.night.activeNow", { time: night.to, theme: t(`theme.${theme}`) })
+                      : t("settings.night.later", { time: night.from })}
+                  </p>
+                )}
+                {theme === "notturno" && <p className="mt-2 text-[12.5px] text-graphite">{t("settings.night.always")}</p>}
               </Field>
               <Field label={t("settings.textSize")} hint={t("settings.textSizeHint")}>
                 <Segmented<TextSize>
