@@ -1,15 +1,11 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BookmarkPlus, Check, LoaderCircle, TextSelect } from "lucide-react";
-import {
-  agents,
-  defaultAgents,
-  sampleAnswers,
-  sampleQuestion,
-  type SampleAnswer,
-} from "../data/sample";
+import { ArrowUp, Check, ChevronDown, LoaderCircle, TextSelect } from "lucide-react";
+import { agents, defaultAgents, sampleAnswers, sampleQuestion, type SampleAnswer } from "../data/sample";
+import { Menu } from "./Menu";
 
-type Result = { agentId: string; answer: SampleAnswer | null; saved: boolean };
+type Answer = { agentId: string; answer: SampleAnswer | null; saved: boolean };
+type Exchange = { id: number; question: string; answers: Answer[] };
 
 interface Props {
   getSelection: () => string;
@@ -18,164 +14,235 @@ interface Props {
   enabledAgents: string[];
 }
 
-export function ResearchPanel({ getSelection, onSave, enabledAgents }: Props) {
-  const available = agents.filter((a) => enabledAgents.includes(a.id));
-  const { t } = useTranslation();
-  const [question, setQuestion] = useState(sampleQuestion);
-  const [chosen, setChosen] = useState<string[]>(defaultAgents.filter((id) => enabledAgents.includes(id)));
-  const [results, setResults] = useState<Result[]>([]);
-  const [asked, setAsked] = useState("");
-  const timers = useRef<number[]>([]);
+// The conversation outlives the tab: switching to Notebook and back keeps it.
+let kept: { thread: Exchange[]; draft: string; chosen: string[] | null } = { thread: [], draft: sampleQuestion, chosen: null };
 
-  const toggle = (id: string) =>
-    setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
+/** Research as a notebook: questions and answers stay in order, you write at the bottom. */
+export function ResearchPanel({ getSelection, onSave, enabledAgents }: Props) {
+  const { t } = useTranslation();
+  const available = agents.filter((a) => enabledAgents.includes(a.id));
+  const [thread, setThread] = useState<Exchange[]>(kept.thread);
+  const [draft, setDraft] = useState(kept.draft);
+  const [chosen, setChosen] = useState<string[]>(kept.chosen ?? defaultAgents.filter((id) => enabledAgents.includes(id)));
+  const [openOld, setOpenOld] = useState<number[]>([]);
+  const timers = useRef<number[]>([]);
+  const end = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    kept = { thread, draft, chosen };
+  }, [thread, draft, chosen]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  // Grow the field with the text, up to a few lines.
+  useEffect(() => {
+    const el = input.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
+  }, [draft]);
+
+  const picked = available.filter((a) => chosen.includes(a.id));
+  const toggle = (id: string) => setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
 
   const ask = () => {
-    if (!question.trim() || chosen.length === 0) return;
-    timers.current.forEach(clearTimeout);
-    const q = question.trim();
-    setAsked(q);
-    const order = available.filter((a) => chosen.includes(a.id)).map((a) => a.id);
-    setResults(order.map((agentId) => ({ agentId, answer: null, saved: false })));
+    const question = draft.trim();
+    if (!question || picked.length === 0) return;
+    const id = Date.now();
+    setThread((th) => [...th, { id, question, answers: picked.map((a) => ({ agentId: a.id, answer: null, saved: false })) }]);
+    setDraft("");
+    setOpenOld([]);
     // Simulates agents answering at different times, in parallel.
-    timers.current = order.map((agentId, i) =>
-      window.setTimeout(
-        () =>
-          setResults((rs) =>
-            rs.map((r) => (r.agentId === agentId ? { ...r, answer: sampleAnswers[agentId] } : r)),
-          ),
-        700 + i * 450 + Math.random() * 300,
+    picked.forEach((a, i) =>
+      timers.current.push(
+        window.setTimeout(
+          () =>
+            setThread((th) =>
+              th.map((x) =>
+                x.id !== id ? x : { ...x, answers: x.answers.map((r) => (r.agentId === a.id ? { ...r, answer: sampleAnswers[a.id] } : r)) },
+              ),
+            ),
+          700 + i * 450 + Math.random() * 300,
+        ),
       ),
+    );
+    requestAnimationFrame(() => end.current?.scrollIntoView({ block: "end" }));
+  };
+
+  const save = (ex: Exchange, r: Answer) => {
+    if (!r.answer || r.saved) return;
+    onSave(agents.find((a) => a.id === r.agentId)!.name, ex.question, r.answer);
+    setThread((th) =>
+      th.map((x) => (x.id !== ex.id ? x : { ...x, answers: x.answers.map((y) => (y.agentId === r.agentId ? { ...y, saved: true } : y)) })),
     );
   };
 
-  const save = (r: Result) => {
-    if (!r.answer) return;
-    const agent = agents.find((a) => a.id === r.agentId)!;
-    onSave(agent.name, asked, r.answer);
-    setResults((rs) => rs.map((x) => (x.agentId === r.agentId ? { ...x, saved: true } : x)));
-  };
+  const last = thread.length - 1;
 
   return (
     <div className="flex h-full flex-col">
-      <div className="space-y-3 border-b border-rule p-4">
-        <p className="text-[13px] text-graphite">{t("research.intro")}</p>
-        <div>
-          <div className="mb-1 flex items-baseline justify-between">
-            <label htmlFor="research-q" className="text-[12.5px] font-semibold">
-              {t("research.question")}
-            </label>
-            <button
-              type="button"
-              onClick={() => {
-                const s = getSelection();
-                if (s) setQuestion(s);
-              }}
-              className="inline-flex items-center gap-1 text-[12.5px] text-pencil-blue hover:underline"
-            >
-              <TextSelect size={13} aria-hidden />
-              {t("research.useSelection")}
-            </button>
-          </div>
-          <textarea
-            id="research-q"
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-            placeholder={t("research.placeholder")}
-            rows={3}
-            className="w-full resize-none rounded-md border border-rule bg-paper px-3 py-2 text-[14px] leading-snug focus:border-pencil-blue focus:outline-none"
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) ask();
-            }}
-          />
-        </div>
-        <fieldset>
-          <legend className="mb-1.5 text-[12.5px] font-semibold">{t("research.agents")}</legend>
-          <div className="flex flex-wrap gap-1.5">
-            {available.map((a) => {
-              const on = chosen.includes(a.id);
-              return (
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-4">
+        {thread.length === 0 ? (
+          <p className="max-w-[34ch] pt-2 font-book text-[15.5px] leading-snug text-graphite italic">{t("research.intro")}</p>
+        ) : (
+          <p className="mb-3 text-[12px] text-graphite">{t("research.sample")}</p>
+        )}
+
+        {thread.map((ex, i) => {
+          const old = i < last && !openOld.includes(ex.id);
+          if (old)
+            return (
+              <button
+                key={ex.id}
+                type="button"
+                aria-expanded={false}
+                onClick={() => setOpenOld((o) => [...o, ex.id])}
+                className="block w-full border-b border-rule py-2 text-left font-book text-[15px] leading-snug text-graphite italic hover:text-ink"
+              >
+                {ex.question}
+              </button>
+            );
+          const done = ex.answers.filter((r) => r.answer).length;
+          return (
+            <section key={ex.id} aria-label={ex.question} className="pt-2">
+              <h3 className="font-book text-[19px] leading-tight font-normal italic">{ex.question}</h3>
+              <p className="mt-1.5 mb-3 flex items-center gap-1.5 text-[12px] text-graphite" aria-live="polite">
+                {done < ex.answers.length && <LoaderCircle size={12} className="animate-spin" aria-hidden />}
+                {done < ex.answers.length
+                  ? t("research.answering", { done, count: ex.answers.length })
+                  : t("research.answered", { count: done })}
+              </p>
+              <ol>
+                {ex.answers.map((r) => (
+                  <li key={r.agentId} className="mb-3.5 border-b border-rule pb-3.5">
+                    <div className="mb-0.5 flex items-center justify-between">
+                      <span className="text-[12.5px] font-semibold">{agents.find((a) => a.id === r.agentId)!.name}</span>
+                      {r.answer ? (
+                        <button
+                          type="button"
+                          onClick={() => save(ex, r)}
+                          disabled={r.saved}
+                          title={t("research.saveHint")}
+                          className="inline-flex items-center gap-1 rounded px-1 text-[12px] text-graphite hover:text-ink disabled:hover:text-graphite"
+                        >
+                          {r.saved && <Check size={12} aria-hidden />}
+                          {r.saved ? t("research.saved") : t("research.save")}
+                        </button>
+                      ) : (
+                        <LoaderCircle size={13} className="animate-spin text-graphite" aria-label={t("research.asking")} />
+                      )}
+                    </div>
+                    {r.answer && (
+                      <div className="arrive">
+                        <p className="font-book text-[15.5px] leading-[1.45]">{r.answer.text}</p>
+                        {r.answer.sources.length > 0 && (
+                          <p className="mt-1.5 text-[12px] text-graphite">
+                            <span className="sr-only">{t("research.sources")}: </span>
+                            {r.answer.sources.map((s, si) => (
+                              <span key={s.url}>
+                                {si > 0 && ", "}
+                                <a
+                                  href={s.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="underline decoration-rule underline-offset-2 hover:text-ink hover:decoration-graphite"
+                                >
+                                  {s.title}
+                                </a>
+                              </span>
+                            ))}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          );
+        })}
+        <div ref={end} />
+      </div>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          ask();
+        }}
+        className="composer m-3 rounded-[10px] bg-paper px-3 pt-2.5 pb-2 shadow-[0_0_0_1px_var(--color-rule)] focus-within:shadow-[0_0_0_1.5px_var(--color-ink)]"
+      >
+        <label htmlFor="research-q" className="sr-only">
+          {t("research.question")}
+        </label>
+        <textarea
+          id="research-q"
+          ref={input}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder={t("research.placeholder")}
+          rows={2}
+          className="block w-full resize-none bg-transparent font-book text-[15.5px] leading-snug placeholder:text-graphite focus:outline-none"
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              ask();
+            }
+          }}
+        />
+        <div className="mt-1.5 flex items-center gap-1">
+          <Menu
+            label={t("research.agents")}
+            align="left"
+            above
+            triggerClassName="inline-flex max-w-52 items-center gap-1 rounded-md bg-desk-deep px-2 py-0.5 text-[12.5px] hover:bg-rule aria-expanded:bg-rule"
+            trigger={
+              <>
+                <span className="truncate">{picked.length ? picked.map((a) => a.name).join(", ") : t("research.noAgents")}</span>
+                <ChevronDown size={12} className="shrink-0" aria-hidden />
+              </>
+            }
+          >
+            {() =>
+              available.map((a) => (
                 <button
                   key={a.id}
                   type="button"
-                  aria-pressed={on}
+                  role="menuitemcheckbox"
+                  aria-checked={chosen.includes(a.id)}
                   onClick={() => toggle(a.id)}
-                  className={`rounded-full border px-2.5 py-0.5 text-[13px] ${
-                    on
-                      ? "border-pencil-blue bg-blue-wash text-pencil-blue"
-                      : "border-rule text-graphite hover:border-graphite"
-                  }`}
+                  className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-[13.5px] hover:bg-desk-deep focus-visible:bg-desk-deep"
                 >
+                  <Check size={13} className={chosen.includes(a.id) ? "" : "invisible"} aria-hidden />
                   {a.name}
-                  {a.local && <span className="ml-1 text-[11.5px] opacity-75">{t("research.local")}</span>}
+                  {a.local && <span className="ml-auto pl-3 text-[12px] text-graphite">{t("research.local")}</span>}
                 </button>
-              );
-            })}
-          </div>
-        </fieldset>
-        <button
-          type="button"
-          onClick={ask}
-          disabled={chosen.length === 0 || !question.trim()}
-          className="w-full rounded-md bg-pencil-blue px-3 py-1.5 text-[13.5px] font-medium text-paper hover:bg-pencil-blue/90 disabled:opacity-40"
-        >
-          {chosen.length === 0 ? t("research.noAgents") : t("research.ask", { count: chosen.length })}
-        </button>
-      </div>
-
-      <div className="flex-1 overflow-y-auto">
-        {results.length > 0 && (
-          <p className="px-4 pt-3 text-[12px] text-graphite">{t("research.sample")}</p>
-        )}
-        <ol aria-live="polite">
-          {results.map((r) => {
-            const agent = agents.find((a) => a.id === r.agentId)!;
-            return (
-              <li key={r.agentId} className="border-b border-rule px-4 py-3 last:border-b-0">
-                <div className="mb-1 flex items-center justify-between">
-                  <span className="text-[13px] font-semibold text-pencil-blue">{agent.name}</span>
-                  {!r.answer && (
-                    <LoaderCircle size={14} className="animate-spin text-graphite" aria-label={t("research.asking")} />
-                  )}
-                </div>
-                {r.answer && (
-                  <div className="arrive">
-                    <p className="font-book text-[14.5px] leading-relaxed">{r.answer.text}</p>
-                    {r.answer.sources.length > 0 && (
-                      <div className="mt-2">
-                        <span className="text-[12px] font-semibold text-graphite">{t("research.sources")}</span>
-                        <ul className="mt-0.5 space-y-0.5">
-                          {r.answer.sources.map((s) => (
-                            <li key={s.url}>
-                              <a
-                                href={s.url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="text-[12.5px] text-pencil-blue underline decoration-pencil-blue/30 underline-offset-2 hover:decoration-pencil-blue"
-                              >
-                                {s.title}
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => save(r)}
-                      disabled={r.saved}
-                      className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-rule px-2 py-1 text-[12.5px] hover:border-graphite disabled:border-transparent disabled:text-graphite"
-                    >
-                      {r.saved ? <Check size={13} aria-hidden /> : <BookmarkPlus size={13} aria-hidden />}
-                      {r.saved ? t("research.saved") : t("research.save")}
-                    </button>
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      </div>
+              ))
+            }
+          </Menu>
+          <button
+            type="button"
+            onClick={() => {
+              const s = getSelection();
+              if (s) setDraft(s);
+              input.current?.focus();
+            }}
+            aria-label={t("research.useSelection")}
+            title={t("research.useSelection")}
+            className="rounded-md p-1 text-graphite hover:bg-desk-deep hover:text-ink"
+          >
+            <TextSelect size={15} aria-hidden />
+          </button>
+          <button
+            type="submit"
+            disabled={!draft.trim() || picked.length === 0}
+            aria-label={t("research.ask", { count: picked.length })}
+            title={t("research.ask", { count: picked.length })}
+            className="ml-auto grid size-7 place-items-center rounded-full bg-ink text-paper disabled:opacity-30"
+          >
+            <ArrowUp size={15} aria-hidden />
+          </button>
+        </div>
+      </form>
     </div>
   );
 }
