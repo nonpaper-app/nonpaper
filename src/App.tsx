@@ -2,7 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useTranslation } from "react-i18next";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { DoorClosed, DoorOpen, FileText, LayoutGrid, MapPin, Network, PanelLeft, PanelRight, Settings2 } from "lucide-react";
+import { Clapperboard, DoorClosed, DoorOpen, FileText, LayoutGrid, MapPin, Network, PanelLeft, PanelRight, Settings2 } from "lucide-react";
 import { Binder } from "./components/Binder";
 import { ResearchPanel } from "./components/ResearchPanel";
 import { AdvisorPanel } from "./components/AdvisorPanel";
@@ -22,6 +22,27 @@ import { Logo } from "./components/Logo";
 import { DictationButton } from "./components/DictationButton";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { defaultSettings, textScale, type Settings } from "./settings";
+import { ProjectMenu, type SaveStatus } from "./components/ProjectMenu";
+import { Screenplay } from "./screenplay/elements";
+import { estimatePages } from "./screenplay/fountain";
+import { ScreenplayBar } from "./components/ScreenplayBar";
+import { screenplayAllDocs, screenplaySections } from "./data/sampleScreenplay";
+import { sampleStoryboards } from "./data/sampleStoryboard";
+import { StoryboardView } from "./components/StoryboardView";
+import type { Shot } from "./storyboard/types";
+import {
+  createProjectFolder,
+  lastProject,
+  loadProject,
+  newSaveState,
+  pickProjectFolder,
+  rememberProject,
+  forgetProject,
+  saveProject,
+  NotAProjectError,
+  type ProjectData,
+  type ProjectKind,
+} from "./project/format";
 import {
   initialConceptMaps,
   initialDocs,
@@ -29,7 +50,7 @@ import {
   initialPostits,
   initialProofs,
   initialSections,
-  projectTitle,
+  projectTitle as sampleTitle,
   sampleDrawings,
   textKinds,
   type BinderNode,
@@ -97,6 +118,24 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsSection, setSettingsSection] = useState<string | undefined>(undefined);
   const [settings, setSettings] = useState<Settings>(defaultSettings);
+  const [projectTitle, setProjectTitle] = useState(sampleTitle);
+  // The sample project lives only in memory; a real project lives in a `.non` folder.
+  const folder = useRef<FileSystemDirectoryHandle | null>(null);
+  const saveState = useRef(newSaveState());
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>("sample");
+  const [reopen, setReopen] = useState<FileSystemDirectoryHandle | null>(null);
+  const [isSample, setIsSample] = useState(true);
+  const [projectKind, setProjectKind] = useState<ProjectKind>("novel");
+  const projectKindRef = useRef(projectKind);
+  projectKindRef.current = projectKind;
+  // The editor is created once: these refs let its screenplay keys reach the latest app state.
+  const splitRef = useRef<(html: string, heading: string) => void>(() => undefined);
+  const charactersRef = useRef<string[]>([]);
+  const headingRef = useRef<Record<string, string>>({});
+  const [storyboards, setStoryboards] = useState<Record<string, Shot[]>>({});
+  const [sceneView, setSceneView] = useState<"script" | "storyboard">("script");
+  const [edits, setEdits] = useState(0);
+  const markDirty = useCallback(() => setEdits((n) => n + 1), []);
   const changeSettings = (patch: Partial<Settings>) => setSettings((s) => ({ ...s, ...patch }));
 
   // ⌘, (or Ctrl+,) opens settings, as in Mac apps.
@@ -141,7 +180,15 @@ export default function App() {
   );
 
   const editor = useEditor({
-    extensions: [StarterKit, ProofMark],
+    extensions: [
+      // No forced empty paragraph at the end: in a screenplay every line must be a screenplay element.
+      StarterKit.configure({ trailingNode: false }),
+      ProofMark,
+      Screenplay.configure({
+        onSplit: (html, heading) => splitRef.current(html, heading),
+        characters: () => charactersRef.current,
+      }),
+    ],
     content: docs.current[selectedId],
     editorProps: {
       attributes: { spellcheck: "false", "aria-label": projectTitle },
@@ -159,6 +206,15 @@ export default function App() {
       const id = docIdRef.current;
       docs.current[id] = editor.getHTML();
       setWordCounts((w) => ({ ...w, [id]: countWords(editor.getText()) }));
+      setEdits((n) => n + 1);
+      // In a screenplay the scene takes its name from its heading («EST. MOLO – ALBA»).
+      if (projectKindRef.current === "screenplay") {
+        const heading = editor.state.doc.firstChild?.type.name === "sp_heading" ? editor.state.doc.firstChild.textContent.trim() : "";
+        if (heading && headingRef.current[id] !== heading) {
+          headingRef.current[id] = heading;
+          setSections((secs) => secs.map((s) => ({ ...s, nodes: updateNode(s.nodes, id, { title: heading.toUpperCase() }) })));
+        }
+      }
       // If the author rewrites the marked spot, the correction lapses on its own.
       setProofStates((states) => {
         let changed = false;
@@ -292,9 +348,232 @@ export default function App() {
     setSelectedId(id);
   };
 
-  const sceneProofs = initialProofs.filter((p) => p.sceneId === docIdRef.current);
+  // The proofreading suggestions are sample data: they only belong to the sample project.
+  const sceneProofs = isSample ? initialProofs.filter((p) => p.sceneId === docIdRef.current) : [];
+
+  /* ---------- Saving and opening `.non` projects ---------- */
+
+  const collect = async (): Promise<ProjectData> => {
+    if (editor) docs.current[docIdRef.current] = editor.getHTML();
+    const media: Record<string, Blob> = {};
+    for (const n of allNodes)
+      if (n.kind === "media" && n.src && !saveState.current.mediaOnDisk.has(n.id)) media[n.id] = await (await fetch(n.src)).blob();
+    return {
+      title: projectTitle,
+      kind: projectKind,
+      settings: {
+        storyYear: settings.storyYear,
+        dailyGoal: settings.dailyGoal,
+        manuscriptLanguage: settings.manuscriptLanguage,
+        dictionary: settings.dictionary,
+      },
+      sections,
+      docs: docs.current,
+      notes,
+      postits,
+      drawings: drawings.current,
+      conceptMaps: conceptMaps.current,
+      highlights,
+      storyboards,
+      media,
+    };
+  };
+
+  const save = async () => {
+    if (!folder.current) return;
+    setSaveStatus("saving");
+    try {
+      await saveProject(folder.current, await collect(), saveState.current);
+      setSaveStatus("saved");
+    } catch {
+      setSaveStatus("error");
+    }
+  };
+  const saveRef = useRef(save);
+  saveRef.current = save;
+
+  // Autosave: a moment after the last change, the whole project is written to its folder.
+  useEffect(() => {
+    if (!folder.current) return;
+    setSaveStatus("pending");
+    const id = window.setTimeout(() => void saveRef.current(), 1200);
+    return () => window.clearTimeout(id);
+  }, [edits, sections, postits, notes, highlights, storyboards, settings.storyYear, settings.dailyGoal, settings.dictionary, settings.manuscriptLanguage, projectTitle]);
+
+  const applyProject = (data: ProjectData, sample = false) => {
+    setProjectKind(data.kind);
+    projectKindRef.current = data.kind;
+    headingRef.current = {};
+    docs.current = { ...data.docs };
+    drawings.current = { ...data.drawings };
+    conceptMaps.current = { ...data.conceptMaps };
+    setSections(data.sections);
+    setNotes(data.notes);
+    setPostits(data.postits);
+    setHighlights(data.highlights);
+    setStoryboards(data.storyboards);
+    if (data.kind !== "screenplay") setSceneView("script");
+    setProjectTitle(data.title);
+    setSettings((s) => ({ ...s, ...data.settings }));
+    const counts = Object.fromEntries(Object.entries(data.docs).map(([id, html]) => [id, countWords(htmlToText(html))]));
+    setWordCounts(counts);
+    const scenes = data.sections.find((s) => s.id === "manuscript")?.nodes ?? [];
+    const sceneIds = flatten(scenes).filter((n) => n.kind === "scene").map((n) => n.id);
+    initialManuscriptWords.current = sceneIds.reduce((sum, id) => sum + (counts[id] ?? 0), 0);
+    const first = sceneIds[0] ?? flatten(data.sections.flatMap((s) => s.nodes))[0]?.id ?? "";
+    docIdRef.current = first;
+    editor?.commands.setContent(docs.current[first] ?? "", { emitUpdate: false });
+    setSelectedId(first);
+    setIsSample(sample);
+  };
+
+  const openFolder = async (handle: FileSystemDirectoryHandle) => {
+    const { data, state } = await loadProject(handle);
+    folder.current = handle;
+    saveState.current = state;
+    applyProject(data);
+    setSaveStatus("saved");
+    setReopen(null);
+    await rememberProject(handle);
+  };
+
+  const projectActions = {
+    // Saves what is on screen (the sample too) into a new `.non` folder, then keeps saving there.
+    saveAs: async (title: string) => {
+      const handle = await createProjectFolder(title);
+      folder.current = handle;
+      saveState.current = newSaveState();
+      setProjectTitle(title);
+      setIsSample(false);
+      await rememberProject(handle);
+      await save();
+    },
+    create: async (title: string, kind: ProjectKind) => {
+      const handle = await createProjectFolder(title);
+      folder.current = handle;
+      saveState.current = newSaveState();
+      const sceneId = `sc-${Date.now()}`;
+      const empty: ProjectData = {
+        title,
+        kind,
+        settings: { storyYear: new Date().getFullYear(), dailyGoal: settings.dailyGoal, manuscriptLanguage: settings.manuscriptLanguage, dictionary: "" },
+        sections: [
+          { id: "manuscript", nodes: [{ id: sceneId, kind: "scene", title: t("project.firstScene"), status: "todo" }] },
+          { id: "research", nodes: [] },
+          { id: "characters", nodes: [] },
+          { id: "places", nodes: [] },
+          { id: "maps", nodes: [] },
+          { id: "drawings", nodes: [] },
+        ],
+        docs: { [sceneId]: kind === "screenplay" ? `<p data-sp="heading"></p>` : "" },
+        notes: {},
+        postits: {},
+        drawings: {},
+        conceptMaps: {},
+        highlights: {},
+        storyboards: {},
+        media: {},
+      };
+      applyProject(empty);
+      await rememberProject(handle);
+      await saveProject(handle, empty, saveState.current);
+      setSaveStatus("saved");
+    },
+    open: async () => {
+      const handle = await pickProjectFolder();
+      await openFolder(handle);
+    },
+    // The two samples live in memory only, to see the difference between a novel and a screenplay.
+    sample: (kind: ProjectKind) => {
+      folder.current = null;
+      saveState.current = newSaveState();
+      setSaveStatus("sample");
+      applyProject(
+        {
+          title: sampleTitle,
+          kind,
+          settings: { storyYear: 1923, dailyGoal: settings.dailyGoal, manuscriptLanguage: "it", dictionary: settings.dictionary },
+          sections: kind === "screenplay" ? screenplaySections : initialSections,
+          docs: kind === "screenplay" ? screenplayAllDocs : initialDocs,
+          notes: initialNotes,
+          postits: initialPostits,
+          drawings: {},
+          conceptMaps: initialConceptMaps,
+          highlights: {},
+          storyboards: kind === "screenplay" ? sampleStoryboards : {},
+          media: {},
+        },
+        true,
+      );
+      void forgetProject();
+    },
+    reopen: async () => {
+      if (!reopen) return;
+      if ((await reopen.requestPermission({ mode: "readwrite" })) === "granted") await openFolder(reopen);
+    },
+  };
+
+  // On start, reopen the last project if the browser still lets us in; otherwise offer to.
+  useEffect(() => {
+    if (!editor) return;
+    void (async () => {
+      const handle = await lastProject();
+      if (!handle) return;
+      if ((await handle.queryPermission({ mode: "readwrite" })) === "granted") await openFolder(handle).catch(() => undefined);
+      else setReopen(handle);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editor]);
+
+  // Development only: lets automated tests save and open a project in the browser's private storage (OPFS).
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    (window as unknown as Record<string, unknown>).__nonpaper = {
+      saveToOpfs: async (name: string) => {
+        const root = await navigator.storage.getDirectory();
+        const handle = await root.getDirectoryHandle(`${name}.non`, { create: true });
+        folder.current = handle;
+        saveState.current = newSaveState();
+        setIsSample(false);
+        await save();
+        return "ok";
+      },
+      openFromOpfs: async (name: string) => {
+        const root = await navigator.storage.getDirectory();
+        await openFolder(await root.getDirectoryHandle(`${name}.non`));
+        return "ok";
+      },
+    };
+  });
   const node = allNodes.find((n) => n.id === selectedId);
   const docNode = allNodes.find((n) => n.id === docIdRef.current);
+  const isScript = projectKind === "screenplay" && docNode?.kind === "scene";
+  const shots = storyboards[docIdRef.current] ?? [];
+  charactersRef.current = flatten(sections.find((s) => s.id === "characters")?.nodes ?? [])
+    .filter((n) => n.kind === "character")
+    .map((n) => n.title.split(/\s+/)[0].toUpperCase());
+  // A second scene heading opens a new scene right after the current one in the binder.
+  splitRef.current = (html, heading) => {
+    const id = `sc-${Date.now()}`;
+    const current = docIdRef.current;
+    const insertAfter = (nodes: BinderNode[]): BinderNode[] =>
+      nodes.flatMap((n) =>
+        n.id === current
+          ? [n, { id, kind: "scene" as const, title: heading.toUpperCase() || t("project.firstScene"), status: "todo" as const }]
+          : n.children
+            ? [{ ...n, children: insertAfter(n.children) }]
+            : [n],
+      );
+    if (editor) docs.current[current] = editor.getHTML();
+    docs.current[id] = html;
+    headingRef.current[id] = heading;
+    setSections((secs) => secs.map((s) => ({ ...s, nodes: insertAfter(s.nodes) })));
+    docIdRef.current = id;
+    setSelectedId(id);
+    editor?.commands.setContent(html, { emitUpdate: true });
+    requestAnimationFrame(() => editor?.commands.focus("end"));
+  };
+  const scriptPages = (ids: string[]) => ids.reduce((n, id) => n + estimatePages(docs.current[id] ?? ""), 0);
   const places = flatten(sections.find((s) => s.id === "places")!.nodes).filter((n) => n.kind === "place");
   const movePlace = (id: string, lat: number, lng: number) =>
     setSections((secs) => secs.map((s) => ({ ...s, nodes: updateNode(s.nodes, id, { lat, lng }) })));
@@ -310,6 +589,12 @@ export default function App() {
           ? "map"
           : "media";
   if (view === "map") lastMap.current = selectedId;
+  // Only while a scene is on screen: on the board, maps or places the storyboard is not the active view.
+  const storyboardOn = view === "text" && isScript && sceneView === "storyboard";
+  // Leaving the scene (board, maps, places…) forgets the storyboard: a scene opened from there opens on the page.
+  useEffect(() => {
+    if (view !== "text") setSceneView("script");
+  }, [view]);
 
   // Characters, places and scenes: what can be put on a concept map.
   const linkable = allNodes.filter((n) => n.kind === "character" || n.kind === "place" || n.kind === "scene");
@@ -327,7 +612,30 @@ export default function App() {
   };
   const firstFolder = sections.find((s) => s.id === "manuscript")!.nodes.find((n) => n.kind === "folder")?.id;
   const views = [
-    { id: "page", icon: FileText, active: view === "text", go: () => select(docIdRef.current) },
+    {
+      id: "page",
+      icon: FileText,
+      active: view === "text" && !storyboardOn,
+      go: () => {
+        setSceneView("script");
+        select(docIdRef.current);
+      },
+    },
+    // Only screenplays have shots: the storyboard follows the scene you are writing.
+    ...(projectKind === "screenplay"
+      ? [
+          {
+            id: "storyboard",
+            icon: Clapperboard,
+            active: storyboardOn,
+            go: () => {
+              setSceneView("storyboard");
+              const scene = isScript ? docIdRef.current : manuscriptIds[0];
+              if (scene) select(scene);
+            },
+          },
+        ]
+      : []),
     {
       id: "board",
       icon: LayoutGrid,
@@ -339,7 +647,7 @@ export default function App() {
     },
     { id: "maps", icon: Network, active: view === "map", go: () => setSelectedId(lastMap.current) },
     { id: "places", icon: MapPin, active: view === "atlas", go: () => setSelectedId(ATLAS) },
-  ] as const;
+  ];
   const folderWords = (n?: BinderNode): number =>
     !n ? 0 : n.kind === "folder" ? (n.children ?? []).reduce((s, c) => s + folderWords(c), 0) : (wordCounts[n.id] ?? 0);
   const tabs: Tab[] = mode === "revision" ? ["notes", "research", "advisor", "proof"] : ["notes"];
@@ -422,7 +730,15 @@ export default function App() {
         </button>
         <Logo className="text-[21px]" />
         <span className="h-4 w-px bg-rule" aria-hidden />
-        <span className="truncate text-[13.5px] text-graphite">{projectTitle}</span>
+        <ProjectMenu
+          title={projectTitle}
+          isSample={isSample}
+          kind={projectKind}
+          reopenName={reopen?.name}
+          onRename={setProjectTitle}
+          actions={projectActions}
+          notAProject={(e) => e instanceof NotAProjectError}
+        />
 
         <nav aria-label={t("views.label")} className="ml-auto flex rounded-lg bg-desk-deep p-0.5">
           {views.map(({ id, icon: Icon, active, go }) => (
@@ -518,13 +834,13 @@ export default function App() {
         >
           {/* The page stays mounted even when you look at something else: the editor keeps its state. */}
           <article
-            hidden={view !== "text"}
-            className="manuscript sheet relative mx-auto max-w-[46rem] rounded-[2px] bg-paper px-[clamp(1.5rem,6vw,5rem)] pt-14 pb-24"
+            hidden={view !== "text" || storyboardOn}
+            className={`manuscript sheet relative mx-auto max-w-[46rem] rounded-[2px] bg-paper px-[clamp(1.5rem,6vw,5rem)] pt-14 pb-24 ${isScript ? "screenplay" : ""}`}
           >
-            <header className="sheet-title mb-8">
-              <h1 className="font-display text-[30px] leading-tight font-medium" >
-                {docNode?.title}
-              </h1>
+            {isScript && editor && <ScreenplayBar editor={editor} />}
+            <header className={`sheet-title ${isScript ? "mb-6" : "mb-8"}`}>
+              {/* In a screenplay the heading is already the first line of the scene. */}
+              {!isScript && <h1 className="font-display text-[30px] leading-tight font-medium">{docNode?.title}</h1>}
               {docNode?.synopsis && (
                 <p className="mt-2 font-book text-[15px] text-graphite italic">
                   <span className="sr-only">{t("editor.synopsis")}: </span>
@@ -553,7 +869,7 @@ export default function App() {
             )}
             <EditorContent editor={editor} />
           </article>
-          {view === "text" && (
+          {view === "text" && !storyboardOn && (
             <DictationButton
               engine={settings.dictationEngine}
               url={settings.dictationUrl}
@@ -563,6 +879,16 @@ export default function App() {
                 setSettingsSection("dictation");
                 setSettingsOpen(true);
               }}
+            />
+          )}
+
+          {view === "text" && storyboardOn && docNode && (
+            <StoryboardView
+              key={docNode.id}
+              heading={docNode.title}
+              sceneHtml={docs.current[docNode.id] ?? ""}
+              shots={shots}
+              onChange={(list) => setStoryboards((b) => ({ ...b, [docNode.id]: list }))}
             />
           )}
 
@@ -589,6 +915,7 @@ export default function App() {
                 skeleton={sampleDrawings[node.id]}
                 onChange={(id, els) => {
                   drawings.current[id] = els;
+                  markDirty();
                 }}
               />
             </Suspense>
@@ -615,6 +942,7 @@ export default function App() {
               linkable={linkable}
               onChange={(id, map) => {
                 conceptMaps.current[id] = map;
+                markDirty();
               }}
               onOpen={select}
             />
@@ -699,8 +1027,22 @@ export default function App() {
 
       {/* Status bar */}
       <footer className="flex items-center gap-5 border-t border-rule px-4 text-[12.5px] text-graphite tabular-nums">
-        {view === "text" && docNode?.kind === "scene" && (
+        {view === "text" && docNode?.kind === "scene" && !isScript && (
           <span>{t("footer.scene", { count: wordCounts[docIdRef.current] ?? 0 })}</span>
+        )}
+        {storyboardOn && (
+          <span>
+            {t("storyboard.footer", {
+              count: shots.length,
+              time: `${Math.floor(shots.reduce((n, x) => n + x.seconds, 0) / 60)}:${String(shots.reduce((n, x) => n + x.seconds, 0) % 60).padStart(2, "0")}`,
+            })}
+          </span>
+        )}
+        {view === "text" && isScript && !storyboardOn && (
+          <span>{t("screenplay.length", { pages: nf.format(Math.round(scriptPages([docIdRef.current]) * 10) / 10) })}</span>
+        )}
+        {projectKind === "screenplay" && (
+          <span>{t("screenplay.total", { count: Math.max(1, Math.round(scriptPages(manuscriptIds))) })}</span>
         )}
         {view === "text" && docNode?.kind !== "scene" && (
           <span>{t("binder.words", { count: wordCounts[docIdRef.current] ?? 0 })}</span>
@@ -713,7 +1055,9 @@ export default function App() {
             <span className="block h-full bg-ink" style={{ width: `${Math.min(100, (written / Math.max(1, settings.dailyGoal)) * 100)}%` }} />
           </span>
         </span>
-        <span className="ml-auto">{t("app.prototypeNotice")}</span>
+        <span className="ml-auto">
+          {t(`project.status.${saveStatus}`, { name: folder.current?.name ?? "" })}
+        </span>
       </footer>
     </div>
   );

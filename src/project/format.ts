@@ -1,0 +1,357 @@
+import TurndownService from "turndown";
+import { marked } from "marked";
+import type { BinderNode, ConceptMap, Postit, Section } from "../data/sample";
+import type { PdfHighlight } from "../components/PdfView";
+import { fountainToHtml, htmlToFountain } from "../screenplay/fountain";
+import type { Shot } from "../storyboard/types";
+
+/**
+ * The `.non` project format: a folder that stays readable without Nonpaper.
+ *
+ *   My novel.non/
+ *     project.json                    binder tree, statuses, project settings
+ *     manuscript/01-part-one/01-the-pier.md   (.fountain in a screenplay)
+ *     manuscript/…/01-the-pier.storyboard.json   the shots of that scene (sketches as vector strokes)
+ *     script.fountain                 a screenplay as one file, rebuilt on every save
+ *     research/ characters/ places/   Markdown with a small front matter
+ *     notebook.json  boards.json      notebook pages and sticky notes
+ *     maps/<slug>.json                concept maps
+ *     drawings/<slug>.excalidraw      drawings (opens in excalidraw.com too)
+ *     media/<slug>.<ext>              photos and PDFs
+ *     media/<slug>.highlights.json    PDF highlights, next to their PDF
+ */
+
+export const FORMAT = "nonpaper";
+export const FORMAT_VERSION = 1;
+
+export interface ProjectSettings {
+  storyYear: number;
+  dailyGoal: number;
+  manuscriptLanguage: "it" | "en";
+  dictionary: string;
+}
+
+export type ProjectKind = "novel" | "screenplay";
+
+export interface ProjectData {
+  title: string;
+  kind: ProjectKind;
+  settings: ProjectSettings;
+  sections: Section[];
+  /** HTML of every text document, by node id. */
+  docs: Record<string, string>;
+  notes: Record<string, string>;
+  postits: Record<string, Postit[]>;
+  drawings: Record<string, readonly unknown[]>;
+  conceptMaps: Record<string, ConceptMap>;
+  highlights: Record<string, PdfHighlight[]>;
+  /** Shots by scene id (screenplays only). */
+  storyboards: Record<string, Shot[]>;
+  /** Photos and PDFs, by node id. */
+  media: Record<string, Blob>;
+}
+
+/** What project.json stores for each node: content lives in its own file. */
+type StoredNode = Omit<BinderNode, "src" | "children"> & { file?: string; children?: StoredNode[] };
+
+interface ProjectJson {
+  format: typeof FORMAT;
+  version: number;
+  title: string;
+  kind?: ProjectKind;
+  settings: ProjectSettings;
+  sections: { id: Section["id"]; nodes: StoredNode[] }[];
+}
+
+const TEXT_KINDS = new Set(["scene", "note", "character", "place"]);
+
+/* ---------- Markdown ---------- */
+
+const turndown = new TurndownService({ headingStyle: "atx", emDelimiter: "*", hr: "* * *", bulletListMarker: "-" });
+// Proofreading marks are not part of the text: keep only their content.
+turndown.addRule("proof", { filter: (n) => n.nodeName === "SPAN", replacement: (content) => content });
+
+export const htmlToMarkdown = (html: string) => turndown.turndown(html).trim() + "\n";
+export const markdownToHtml = (md: string) => marked.parse(md, { async: false, gfm: true, breaks: false }) as string;
+
+function frontMatter(node: BinderNode) {
+  const lines = [`title: ${JSON.stringify(node.title)}`];
+  if (node.status) lines.push(`status: ${node.status}`);
+  if (node.synopsis) lines.push(`synopsis: ${JSON.stringify(node.synopsis)}`);
+  return `---\n${lines.join("\n")}\n---\n\n`;
+}
+
+function stripFrontMatter(md: string) {
+  return md.replace(/^---\n[\s\S]*?\n---\n+/, "");
+}
+
+/* ---------- Paths ---------- */
+
+export function slug(s: string) {
+  return (
+    s
+      .normalize("NFD")
+      .replace(/\p{M}/gu, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 48) || "untitled"
+  );
+}
+
+const pad = (i: number) => String(i + 1).padStart(2, "0");
+
+const extFor = (mime?: string) =>
+  mime === "application/pdf" ? "pdf" : mime?.startsWith("image/") ? mime.slice(6).replace("jpeg", "jpg").replace("svg+xml", "svg") : "bin";
+
+/** Gives every node a human-readable path, following the binder order. */
+function assignFiles(nodes: BinderNode[], dir: string, sectionId: Section["id"], kind: ProjectKind): { stored: StoredNode[]; files: Map<string, BinderNode> } {
+  const files = new Map<string, BinderNode>();
+  const walk = (list: BinderNode[], base: string): StoredNode[] =>
+    list.map((n, i) => {
+      const name = `${pad(i)}-${slug(n.title)}`;
+      const { src: _src, children, ...meta } = n;
+      void _src;
+      if (n.kind === "folder") {
+        return { ...meta, children: walk(children ?? [], `${base}/${name}`) };
+      }
+      let file: string | undefined;
+      if (TEXT_KINDS.has(n.kind))
+        file = `${base}/${name}.${kind === "screenplay" && n.kind === "scene" ? "fountain" : "md"}`;
+      else if (n.kind === "map") file = `maps/${name}.json`;
+      else if (n.kind === "drawing") file = `drawings/${name}.excalidraw`;
+      else if (n.kind === "media") file = `media/${name}.${extFor(n.mime)}`;
+      if (file) files.set(file, n);
+      return { ...meta, file };
+    });
+  return { stored: walk(nodes, sectionId === "maps" || sectionId === "drawings" ? "" : dir), files };
+}
+
+/* ---------- File system helpers (File System Access API, also OPFS) ---------- */
+
+async function dirAt(root: FileSystemDirectoryHandle, path: string[], create: boolean) {
+  let d = root;
+  for (const part of path) d = await d.getDirectoryHandle(part, { create });
+  return d;
+}
+
+async function writeFile(root: FileSystemDirectoryHandle, path: string, data: string | Blob) {
+  const parts = path.split("/").filter(Boolean);
+  const name = parts.pop()!;
+  const dir = await dirAt(root, parts, true);
+  const fh = await dir.getFileHandle(name, { create: true });
+  const w = await fh.createWritable();
+  await w.write(data);
+  await w.close();
+}
+
+async function readFile(root: FileSystemDirectoryHandle, path: string): Promise<File | null> {
+  try {
+    const parts = path.split("/").filter(Boolean);
+    const name = parts.pop()!;
+    const dir = await dirAt(root, parts, false);
+    return await (await dir.getFileHandle(name)).getFile();
+  } catch {
+    return null;
+  }
+}
+
+async function removeFile(root: FileSystemDirectoryHandle, path: string) {
+  try {
+    const parts = path.split("/").filter(Boolean);
+    const name = parts.pop()!;
+    await (await dirAt(root, parts, false)).removeEntry(name);
+  } catch {
+    /* already gone */
+  }
+}
+
+/* ---------- Save ---------- */
+
+export interface SaveState {
+  /** Files written by the previous save: used to remove the ones that no longer exist (renamed or deleted). */
+  written: Set<string>;
+  /** Media already on disk, by node id (photos and PDFs never change, no need to rewrite them). */
+  mediaOnDisk: Map<string, string>;
+}
+
+export const newSaveState = (): SaveState => ({ written: new Set(), mediaOnDisk: new Map() });
+
+export async function saveProject(root: FileSystemDirectoryHandle, p: ProjectData, state: SaveState) {
+  const written = new Set<string>();
+  const sections: ProjectJson["sections"] = [];
+
+  for (const s of p.sections) {
+    const { stored, files } = assignFiles(s.nodes, s.id, s.id, p.kind);
+    sections.push({ id: s.id, nodes: stored });
+    for (const [path, node] of files) {
+      if (path.endsWith(".fountain")) {
+        await writeFile(root, path, htmlToFountain(p.docs[node.id] ?? ""));
+        const shots = p.storyboards[node.id];
+        if (shots?.length) {
+          const sbPath = path.replace(/\.fountain$/, ".storyboard.json");
+          await writeFile(root, sbPath, JSON.stringify({ shots }, null, 1));
+          written.add(sbPath);
+        }
+      } else if (TEXT_KINDS.has(node.kind)) {
+        await writeFile(root, path, frontMatter(node) + htmlToMarkdown(p.docs[node.id] ?? ""));
+      } else if (node.kind === "map") {
+        await writeFile(root, path, JSON.stringify(p.conceptMaps[node.id] ?? { nodes: [], edges: [] }, null, 2));
+      } else if (node.kind === "drawing") {
+        const elements = p.drawings[node.id];
+        if (!elements) continue; // never opened: nothing to save yet
+        await writeFile(
+          root,
+          path,
+          JSON.stringify({ type: "excalidraw", version: 2, source: "nonpaper", elements, appState: {}, files: {} }, null, 2),
+        );
+      } else if (node.kind === "media") {
+        const blob = p.media[node.id];
+        if (blob && state.mediaOnDisk.get(node.id) !== path) {
+          await writeFile(root, path, blob);
+          state.mediaOnDisk.set(node.id, path);
+        }
+        const hl = p.highlights[node.id];
+        if (hl?.length) {
+          const hlPath = path.replace(/\.[^.]+$/, ".highlights.json");
+          await writeFile(root, hlPath, JSON.stringify(hl, null, 2));
+          written.add(hlPath);
+        }
+      }
+      written.add(path);
+    }
+  }
+
+  if (p.kind === "screenplay") {
+    // The whole script in one Fountain file, with a title page: opens in Highland, Slugline, Fade In, Final Draft…
+    const scenes: BinderNode[] = [];
+    const walk = (list: BinderNode[]) => list.forEach((n) => (n.kind === "scene" ? scenes.push(n) : walk(n.children ?? [])));
+    walk(p.sections.find((s) => s.id === "manuscript")?.nodes ?? []);
+    const body = scenes.map((n) => htmlToFountain(p.docs[n.id] ?? "")).join("\n");
+    await writeFile(root, "script.fountain", `Title: ${p.title}\n\n${body}`);
+    written.add("script.fountain");
+  }
+
+  const json: ProjectJson = { format: FORMAT, version: FORMAT_VERSION, title: p.title, kind: p.kind, settings: p.settings, sections };
+  await writeFile(root, "project.json", JSON.stringify(json, null, 2) + "\n");
+  await writeFile(root, "notebook.json", JSON.stringify(p.notes, null, 2) + "\n");
+  await writeFile(root, "boards.json", JSON.stringify(p.postits, null, 2) + "\n");
+
+  // Remove files that belonged to renamed, moved or deleted items.
+  for (const old of state.written) if (!written.has(old)) await removeFile(root, old);
+  state.written = written;
+}
+
+/* ---------- Open ---------- */
+
+export class NotAProjectError extends Error {}
+
+export async function loadProject(root: FileSystemDirectoryHandle): Promise<{ data: ProjectData; state: SaveState }> {
+  const pj = await readFile(root, "project.json");
+  if (!pj) throw new NotAProjectError();
+  const json = JSON.parse(await pj.text()) as ProjectJson;
+  if (json.format !== FORMAT) throw new NotAProjectError();
+
+  const data: ProjectData = {
+    title: json.title,
+    kind: json.kind ?? "novel",
+    settings: json.settings,
+    sections: [],
+    docs: {},
+    notes: JSON.parse((await (await readFile(root, "notebook.json"))?.text()) ?? "{}"),
+    postits: JSON.parse((await (await readFile(root, "boards.json"))?.text()) ?? "{}"),
+    drawings: {},
+    conceptMaps: {},
+    highlights: {},
+    storyboards: {},
+    media: {},
+  };
+  const state = newSaveState();
+
+  const restore = async (list: StoredNode[]): Promise<BinderNode[]> =>
+    Promise.all(
+      list.map(async ({ file, children, ...meta }) => {
+        const node: BinderNode = { ...meta };
+        if (children) node.children = await restore(children);
+        if (!file) return node;
+        state.written.add(file);
+        const f = await readFile(root, file);
+        if (!f) return node;
+        if (file.endsWith(".fountain")) {
+          data.docs[node.id] = fountainToHtml(await f.text());
+          const sbPath = file.replace(/\.fountain$/, ".storyboard.json");
+          const sb = await readFile(root, sbPath);
+          if (sb) {
+            data.storyboards[node.id] = JSON.parse(await sb.text()).shots ?? [];
+            state.written.add(sbPath);
+          }
+        }
+        else if (TEXT_KINDS.has(node.kind)) data.docs[node.id] = markdownToHtml(stripFrontMatter(await f.text()));
+        else if (node.kind === "map") data.conceptMaps[node.id] = JSON.parse(await f.text());
+        else if (node.kind === "drawing") data.drawings[node.id] = JSON.parse(await f.text()).elements ?? [];
+        else if (node.kind === "media") {
+          data.media[node.id] = f;
+          node.src = URL.createObjectURL(f);
+          state.mediaOnDisk.set(node.id, file);
+          const hlPath = file.replace(/\.[^.]+$/, ".highlights.json");
+          const hl = await readFile(root, hlPath);
+          if (hl) {
+            data.highlights[node.id] = JSON.parse(await hl.text());
+            state.written.add(hlPath);
+          }
+        }
+        return node;
+      }),
+    );
+
+  for (const s of json.sections) data.sections.push({ id: s.id, nodes: await restore(s.nodes) });
+  if (json.kind === "screenplay") state.written.add("script.fountain");
+  return { data, state };
+}
+
+/* ---------- Choosing folders ---------- */
+
+export const canUseFolders = () => "showDirectoryPicker" in window;
+
+declare global {
+  interface Window {
+    showDirectoryPicker(options?: { mode?: "read" | "readwrite"; id?: string }): Promise<FileSystemDirectoryHandle>;
+  }
+  interface FileSystemHandle {
+    queryPermission(d?: { mode?: "read" | "readwrite" }): Promise<PermissionState>;
+    requestPermission(d?: { mode?: "read" | "readwrite" }): Promise<PermissionState>;
+  }
+}
+
+/** Creates `<title>.non` inside a folder the author chooses. */
+export async function createProjectFolder(title: string) {
+  const parent = await window.showDirectoryPicker({ mode: "readwrite", id: "nonpaper-projects" });
+  const name = `${title.replace(/[/\\:*?"<>|]/g, "-").trim() || "Untitled"}.non`;
+  return parent.getDirectoryHandle(name, { create: true });
+}
+
+export async function pickProjectFolder() {
+  return window.showDirectoryPicker({ mode: "readwrite", id: "nonpaper-projects" });
+}
+
+/* ---------- Remembering the last project (IndexedDB keeps folder handles) ---------- */
+
+function idb<T>(run: (store: IDBObjectStore) => IDBRequest<T>, mode: IDBTransactionMode = "readonly"): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open("nonpaper", 1);
+    open.onupgradeneeded = () => open.result.createObjectStore("handles");
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const req = run(open.result.transaction("handles", mode).objectStore("handles"));
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    };
+  });
+}
+
+export const rememberProject = (h: FileSystemDirectoryHandle) => idb((s) => s.put(h, "last"), "readwrite");
+export const forgetProject = () => idb((s) => s.delete("last"), "readwrite");
+export const lastProject = () =>
+  idb<FileSystemDirectoryHandle | undefined>((s) => s.get("last") as IDBRequest<FileSystemDirectoryHandle | undefined>).catch(
+    () => undefined,
+  );

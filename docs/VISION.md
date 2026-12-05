@@ -184,4 +184,13 @@ Il guardiano del faro.non/
 - On macOS it is registered as a document package: it shows as a single file with the N icon and opens on double-click (Show Package Contents reveals the folder).
 - On Windows and Linux it is a normal folder whose name ends in `.non`.
 - Text is plain Markdown, so the novel stays readable with any editor and works with Git, Dropbox, iCloud and future sync. Nobody is locked in.
+- Implemented in the web prototype (`src/project/format.ts`): autosave about a second after each change, reopening of the last project on start, “Save this project…” for the sample. Text is converted HTML ⇄ Markdown with turndown and marked (both MIT). Photos and PDFs are written once; files of renamed or deleted items are removed. Safari and Firefox lack the File System Access API: they get saving with the desktop app (Tauri).
+- **Screenplays** (`"kind": "screenplay"` in `project.json`): each scene is a `.fountain` file instead of `.md`, the shots of a scene sit next to it as `<scene>.storyboard.json` (sketches stored as vector strokes in a 160×90 frame, photos inline), and `script.fountain` holds the whole script with a title page, rebuilt on every save, so it opens directly in Highland, Fade In, Slugline or Final Draft.
 - `.non` is also used by two niche formats (nonogram puzzles, a 1994 *TIE Fighter* mouse settings file); neither is a practical conflict. `.nonpaper` was the unambiguous but longer alternative.
+
+## Screenplay and storyboard (prototype, 4 December 2026)
+
+- A project is a **Novel** or a **Screenplay**, chosen in New project; both samples can be opened from the project menu to see the difference.
+- Screenplay editor: Courier Prime, industry layout; elements Scene heading, Action, Character, Parenthetical, Dialogue, Transition. Enter moves to the element that usually follows, Tab / Shift-Tab cycle the element, typing `INT. ` / `EXT. ` / `EST. ` makes a scene heading and an all-caps line ending in `:` a transition. Character cues complete from the Characters section (`bru` + Enter → `BRUNO`). A new scene heading inside a scene splits it: a new scene appears in the binder, named after its heading. The status bar estimates pages and minutes (≈ 55 lines a page, a page a minute).
+- Storyboard: a view next to Page, per scene. Each shot has a 16:9 frame to sketch in freehand (mouse, pen or finger) or a photo, framing (extreme long … POV), camera move, duration in seconds and a description, which can be taken from a line of the script. Shots can be reordered. The Animatic plays the shots for their duration with a proportional timeline.
+- Still to do: FDX and standard PDF export, dual dialogue, revision colours, scene numbers, storyboard print/PDF, Excalidraw as an alternative frame editor.

@@ -6,4 +6,4 @@
 - License AGPL-3.0; commits must be signed off (`git commit -s`), per the DCO.
 - i18n from the first commit: UI strings never go in code. They live in `src/i18n/locales/it.json` and `en.json` (Italian and English are official; other languages come from contributors).
 - Never use native `<select>` elements in the UI: use custom menus (`src/components/Menu.tsx`) or segmented controls.
-- Current status: clickable web prototype (Vite + React + TypeScript), no persistence yet. Next step: saving projects in the `.non` format (see docs/VISION.md).
+- Current status: web prototype (Vite + React + TypeScript). Projects are saved as `.non` folders through the File System Access API (Chrome, Edge, Arc); see `src/project/format.ts` and docs/VISION.md.
