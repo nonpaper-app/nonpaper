@@ -20,8 +20,8 @@ export function ScreenplayBar({ editor }: { editor: Editor }) {
   }, [editor]);
 
   return (
-    <div className="-mx-[clamp(1.5rem,6vw,5rem)] -mt-14 mb-8 flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-rule px-[clamp(1.5rem,6vw,5rem)] py-2">
-      <div role="radiogroup" aria-label={t("screenplay.element")} className="flex flex-wrap rounded-lg bg-desk-deep p-0.5">
+    <div className="-mx-[clamp(1.5rem,6vw,5rem)] -mt-14 mb-8 flex flex-col items-center gap-1 border-b border-rule px-4 py-2.5">
+      <div role="radiogroup" aria-label={t("screenplay.element")} className="flex flex-wrap justify-center rounded-lg bg-desk-deep p-0.5">
         {elements.map((e) => (
           <button
             key={e}
@@ -38,7 +38,7 @@ export function ScreenplayBar({ editor }: { editor: Editor }) {
           </button>
         ))}
       </div>
-      <p className="text-[12px] text-graphite">{t("screenplay.keys")}</p>
+      <p className="text-center text-[12px] text-graphite" title={t("screenplay.splitHint")}>{t("screenplay.keys")}</p>
     </div>
   );
 }

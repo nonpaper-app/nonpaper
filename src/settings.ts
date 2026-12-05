@@ -1,5 +1,6 @@
 import { agents } from "./data/sample";
 import type { LocalTask } from "./ai/ollama";
+import type { EpubLayout, PrintLayout } from "./export/layout";
 
 export type TextSize = "s" | "m" | "l";
 
@@ -19,6 +20,11 @@ export interface Settings {
   dictationEngine: "qwen-local" | "system";
   /** OpenAI-compatible transcription server (on desktop: bundled Qwen3-ASR). */
   dictationUrl: string;
+  /** The writer's name, for title pages and headers of exports. */
+  author: string;
+  /** The book's layout, saved with the project; unset until the writer chooses one. */
+  printLayout?: PrintLayout;
+  epubLayout?: EpubLayout;
 }
 
 export const defaultSettings: Settings = {
@@ -33,6 +39,7 @@ export const defaultSettings: Settings = {
   localModels: {},
   dictationEngine: "qwen-local",
   dictationUrl: "http://localhost:8000/v1",
+  author: "",
 };
 
 export const textScale: Record<TextSize, number> = { s: 0.9, m: 1, l: 1.14 };
