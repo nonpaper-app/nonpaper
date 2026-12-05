@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BookOpen, Clapperboard, ChevronDown, FilePlus2, FolderOpen, History, Save } from "lucide-react";
+import { BookOpen, Clapperboard, ChevronDown, FileDown, FilePlus2, FolderOpen, History, Save } from "lucide-react";
 import type { ProjectKind } from "../project/format";
 import { canUseFolders } from "../project/format";
 import { Menu } from "./Menu";
@@ -11,6 +11,7 @@ interface Props {
   title: string;
   isSample: boolean;
   kind: ProjectKind;
+  onExport: () => void;
   reopenName?: string;
   onRename: (title: string) => void;
   actions: {
@@ -24,7 +25,7 @@ interface Props {
 }
 
 /** The project title in the header: click it to rename, create, open or save a `.non` project. */
-export function ProjectMenu({ title, isSample, kind, reopenName, onRename, actions, notAProject }: Props) {
+export function ProjectMenu({ title, isSample, kind, onExport, reopenName, onRename, actions, notAProject }: Props) {
   const { t } = useTranslation();
   const [newTitle, setNewTitle] = useState("");
   const [newKind, setNewKind] = useState<ProjectKind>("novel");
@@ -93,6 +94,19 @@ export function ProjectMenu({ title, isSample, kind, reopenName, onRename, actio
           <button type="button" role="menuitem" disabled={!supported} onClick={run(actions.open, close)} className={item}>
             <FolderOpen size={15} className="text-graphite" aria-hidden />
             {t("project.open")}
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              close();
+              onExport();
+            }}
+            className={item}
+          >
+            <FileDown size={15} className="text-graphite" aria-hidden />
+            {t("export.menu")}
+            <kbd className="ml-auto font-sans text-[12px] text-graphite">⌘E</kbd>
           </button>
 
           <div className="mt-1.5 border-t border-rule px-2 pt-2 pb-1">

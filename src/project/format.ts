@@ -4,6 +4,7 @@ import type { BinderNode, ConceptMap, Postit, Section } from "../data/sample";
 import type { PdfHighlight } from "../components/PdfView";
 import { fountainToHtml, htmlToFountain } from "../screenplay/fountain";
 import type { Shot } from "../storyboard/types";
+import type { EpubLayout, PrintLayout } from "../export/layout";
 
 /**
  * The `.non` project format: a folder that stays readable without Nonpaper.
@@ -29,6 +30,9 @@ export interface ProjectSettings {
   dailyGoal: number;
   manuscriptLanguage: "it" | "en";
   dictionary: string;
+  /** How the writer laid out the book for print and for ebook (export). */
+  printLayout?: PrintLayout;
+  epubLayout?: EpubLayout;
 }
 
 export type ProjectKind = "novel" | "screenplay";

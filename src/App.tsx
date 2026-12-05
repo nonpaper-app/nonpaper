@@ -29,6 +29,8 @@ import { ScreenplayBar } from "./components/ScreenplayBar";
 import { screenplayAllDocs, screenplaySections } from "./data/sampleScreenplay";
 import { sampleStoryboards } from "./data/sampleStoryboard";
 import { StoryboardView } from "./components/StoryboardView";
+import { ExportDialog } from "./components/ExportDialog";
+import { chaptersOf, type ExportSource } from "./export/source";
 import type { Shot } from "./storyboard/types";
 import {
   createProjectFolder,
@@ -116,6 +118,7 @@ export default function App() {
   const [panelOpen, setPanelOpen] = useState(true);
   const [theme, setTheme] = useState<Theme>(loadTheme);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const [settingsSection, setSettingsSection] = useState<string | undefined>(undefined);
   const [settings, setSettings] = useState<Settings>(defaultSettings);
   const [projectTitle, setProjectTitle] = useState(sampleTitle);
@@ -144,6 +147,11 @@ export default function App() {
       if ((e.metaKey || e.ctrlKey) && e.key === ",") {
         e.preventDefault();
         setSettingsOpen(true);
+      }
+      // ⌘E exports, as in Scrivener's Compile and most writing apps.
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === "e") {
+        e.preventDefault();
+        setExportOpen(true);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -366,6 +374,8 @@ export default function App() {
         dailyGoal: settings.dailyGoal,
         manuscriptLanguage: settings.manuscriptLanguage,
         dictionary: settings.dictionary,
+        ...(settings.printLayout && { printLayout: settings.printLayout }),
+        ...(settings.epubLayout && { epubLayout: settings.epubLayout }),
       },
       sections,
       docs: docs.current,
@@ -398,7 +408,7 @@ export default function App() {
     setSaveStatus("pending");
     const id = window.setTimeout(() => void saveRef.current(), 1200);
     return () => window.clearTimeout(id);
-  }, [edits, sections, postits, notes, highlights, storyboards, settings.storyYear, settings.dailyGoal, settings.dictionary, settings.manuscriptLanguage, projectTitle]);
+  }, [edits, sections, postits, notes, highlights, storyboards, settings.storyYear, settings.dailyGoal, settings.dictionary, settings.manuscriptLanguage, settings.printLayout, settings.epubLayout, projectTitle]);
 
   const applyProject = (data: ProjectData, sample = false) => {
     setProjectKind(data.kind);
@@ -414,7 +424,7 @@ export default function App() {
     setStoryboards(data.storyboards);
     if (data.kind !== "screenplay") setSceneView("script");
     setProjectTitle(data.title);
-    setSettings((s) => ({ ...s, ...data.settings }));
+    setSettings((s) => ({ ...s, printLayout: undefined, epubLayout: undefined, ...data.settings }));
     const counts = Object.fromEntries(Object.entries(data.docs).map(([id, html]) => [id, countWords(htmlToText(html))]));
     setWordCounts(counts);
     const scenes = data.sections.find((s) => s.id === "manuscript")?.nodes ?? [];
@@ -703,6 +713,19 @@ export default function App() {
   };
 
   const manuscriptWords = manuscriptIds.reduce((sum, id) => sum + (wordCounts[id] ?? 0), 0);
+  // What exports start from: the latest text, in binder order.
+  const exportSource = (): ExportSource => {
+    if (editor) docs.current[docIdRef.current] = editor.getHTML();
+    return {
+      title: projectTitle,
+      author: settings.author,
+      language: settings.manuscriptLanguage,
+      kind: projectKind,
+      chapters: chaptersOf(sections.find((s) => s.id === "manuscript")?.nodes ?? [], docs.current),
+      storyboards,
+      words: manuscriptWords,
+    };
+  };
   const written = Math.max(0, manuscriptWords - initialManuscriptWords.current);
   const openProofs = sceneProofs.filter((p) => proofStates[p.id] === "open").length;
   const nf = new Intl.NumberFormat(i18n.language);
@@ -734,6 +757,7 @@ export default function App() {
           title={projectTitle}
           isSample={isSample}
           kind={projectKind}
+          onExport={() => setExportOpen(true)}
           reopenName={reopen?.name}
           onRename={setProjectTitle}
           actions={projectActions}
@@ -1006,6 +1030,19 @@ export default function App() {
           </aside>
         )}
       </div>
+
+      <ExportDialog
+        open={exportOpen}
+        onClose={() => setExportOpen(false)}
+        source={exportSource}
+        docs={() => docs.current}
+        author={settings.author}
+        onAuthor={(author) => changeSettings({ author })}
+        printLayout={settings.printLayout}
+        onPrintLayout={(printLayout) => changeSettings({ printLayout })}
+        epubLayout={settings.epubLayout}
+        onEpubLayout={(epubLayout) => changeSettings({ epubLayout })}
+      />
 
       <ImportDialog file={importFile} onClose={() => setImportFile(null)} onImport={doImport} />
 

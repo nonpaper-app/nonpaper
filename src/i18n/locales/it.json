@@ -375,11 +375,12 @@
       "dialogue": "Dialogo",
       "transition": "Transizione"
     },
-    "keys": "Tab cambia elemento · Invio passa al successivo · una nuova Scena apre una nuova scena nel binder",
+    "keys": "Tab cambia elemento, Invio passa al successivo",
     "length": "≈ {{pages}} pagine in questa scena",
     "empty": "Scrivi INT. o EST. per iniziare la scena",
     "total_one": "Copione: ≈ {{count}} pagina, {{count}} minuto",
-    "total_other": "Copione: ≈ {{count}} pagine, {{count}} minuti"
+    "total_other": "Copione: ≈ {{count}} pagine, {{count}} minuti",
+    "splitHint": "Una nuova intestazione di scena apre una nuova scena nel binder"
   },
   "storyboard": {
     "mode": "Vista dello storyboard",
@@ -438,5 +439,202 @@
     "footer_one": "Storyboard: {{count}} inquadratura, {{time}}",
     "footer_other": "Storyboard: {{count}} inquadrature, {{time}}",
     "pickScene": "Lo storyboard si fa per scena: scegline una nel binder."
+  },
+  "export": {
+    "title": "Esporta",
+    "intro": {
+      "novel": "Scegli il formato e come impaginarlo: l'anteprima è il file che salverai, e l'impaginazione resta salvata nel progetto.",
+      "screenplay": "Scegli il formato: l'anteprima è il file che salverai."
+    },
+    "close": "Chiudi",
+    "format": "Formato",
+    "cancel": "Annulla",
+    "save": "Salva il file",
+    "building": "Preparo il file…",
+    "failed": "Non sono riuscito a preparare il file. Riprova; se succede ancora, segnalalo.",
+    "preview": "Anteprima",
+    "formats": {
+      "novel": {
+        "pdf": {
+          "name": "PDF",
+          "hint": "Da stampare o inviare a editori e concorsi"
+        },
+        "docx": {
+          "name": "Word (DOCX)",
+          "hint": "Per editor, agenzie e chi corregge in Word"
+        },
+        "epub": {
+          "name": "Ebook (EPUB 3)",
+          "hint": "Per lettori di ebook e store; accessibile"
+        },
+        "md": {
+          "name": "Markdown",
+          "hint": "Testo semplice, leggibile ovunque"
+        }
+      },
+      "screenplay": {
+        "pdf": {
+          "name": "PDF",
+          "hint": "Formato standard: Courier 12, una pagina al minuto"
+        },
+        "fdx": {
+          "name": "Final Draft (FDX)",
+          "hint": "Si apre in Final Draft, Fade In, WriterDuet, Highland"
+        },
+        "fountain": {
+          "name": "Fountain",
+          "hint": "Testo semplice per sceneggiature, aperto e leggibile"
+        },
+        "storyboard": {
+          "name": "Storyboard (PDF)",
+          "hint": "Le inquadrature di ogni scena, sei per pagina"
+        }
+      }
+    },
+    "author": "Autore",
+    "authorPlaceholder": "Nome e cognome",
+    "paper": "Carta",
+    "papers": {
+      "a4": "A4",
+      "letter": "Letter (USA)"
+    },
+    "titlePage": "Frontespizio",
+    "sceneNumbers": "Numeri di scena",
+    "epubNote": "EPUB 3.3 con indice, punti di riferimento e metadati di accessibilità (European Accessibility Act).",
+    "ready": {
+      "docx": "Il documento Word è pronto ({{size}} KB). Segue lo stesso standard del PDF: righe a altezza esatta, così Word non sposta la griglia.",
+      "epub": "L'ebook è pronto ({{size}} KB): un capitolo per file, indice e metadati di accessibilità."
+    },
+    "labels": {
+      "writtenBy": "scritto da",
+      "more": "CONTINUA",
+      "contd": "CONT.",
+      "by": "di",
+      "aboutWords": "circa {{n}} parole",
+      "charsAndCartelle_one": "{{chars}} battute, {{count}} cartella",
+      "charsAndCartelle_other": "{{chars}} battute, {{count}} cartelle",
+      "contents": "Indice",
+      "start": "Inizio",
+      "landmarks": "Punti di riferimento",
+      "titlePage": "Frontespizio",
+      "a11ySummary": "Testo interamente navigabile per titoli e indice, ordine di lettura logico, nessun contenuto solo visivo."
+    },
+    "menu": "Esporta…"
+  },
+  "layout": {
+    "model": "Modello di partenza",
+    "custom": "Personalizzato",
+    "customHint": "Hai cambiato il modello: il file segue esattamente le tue scelte.",
+    "presets": {
+      "cartella": {
+        "name": "Cartella editoriale",
+        "rules": "A4, 30 righe × 60 battute (1800 a pagina), Courier 12, pagine numerate"
+      },
+      "shunn": {
+        "name": "Standard Manuscript Format",
+        "rules": "Lo standard anglosassone: Letter, Courier 12, interlinea doppia, margini 1″, Cognome / TITOLO / pagina"
+      },
+      "book-14x21": {
+        "name": "Libro 14 × 21",
+        "rules": "Il formato della narrativa italiana: EB Garamond 11/14,5, giustificato e sillabato, margini speculari, capitoli su pagina dispari"
+      },
+      "pocket": {
+        "name": "Tascabile 12 × 19",
+        "rules": "EB Garamond 10/13, giustificato e sillabato, margini speculari"
+      },
+      "a5": {
+        "name": "A5",
+        "rules": "14,8 × 21: comodo per stampare in proprio o in tipografia digitale"
+      },
+      "reading": {
+        "name": "Copia di lettura",
+        "rules": "A4, Literata 11,5/17, giustificato: per rileggere e correggere su carta"
+      }
+    },
+    "page": "Pagina",
+    "size": "Formato",
+    "dimensions": "Larghezza × altezza",
+    "width": "Larghezza",
+    "height": "Altezza",
+    "sizes": {
+      "a4": "A4",
+      "letter": "Letter (USA)",
+      "a5": "A5",
+      "b-format": "B (12,9 × 19,8)",
+      "14x21": "14 × 21",
+      "13x20": "13 × 20",
+      "pocket": "Tascabile 12 × 19",
+      "6x9": "6 × 9 in"
+    },
+    "margins": {
+      "topBottom": "Margini sopra / sotto",
+      "top": "Margine superiore",
+      "bottom": "Margine inferiore",
+      "innerOuter": "Interno / esterno",
+      "inner": "Margine interno",
+      "outer": "Margine esterno",
+      "leftRight": "Sinistro / destro",
+      "left": "Margine sinistro",
+      "right": "Margine destro"
+    },
+    "mirror": "Pagine affiancate (margini speculari)",
+    "type": "Carattere",
+    "font": "Carattere",
+    "readerFont": "Quello di chi legge",
+    "sizeLeading": "Corpo / interlinea",
+    "bodySize": "Corpo",
+    "leading": "Interlinea",
+    "grid": "Griglia fissa di battute e righe",
+    "gridSize": "Battute × righe",
+    "chars": "Battute per riga",
+    "lines": "Righe per pagina",
+    "linesUnit": "righe",
+    "text": "Testo",
+    "align": "Allineamento",
+    "alignLeft": "A sinistra",
+    "alignJustify": "Giustificato",
+    "hyphenate": "Sillabazione",
+    "indent": "Rientro di prima riga",
+    "indentHint": "0 = paragrafi separati da una riga vuota",
+    "flushFirst": "Primo paragrafo senza rientro",
+    "widows": "Niente righe isolate a inizio o fine pagina",
+    "chapters": "Capitoli",
+    "chapterStart": "Inizio capitolo",
+    "starts": {
+      "page": "Nuova pagina",
+      "recto": "Pagina dispari",
+      "continue": "Di seguito"
+    },
+    "drop": "Distanza del titolo dall'alto",
+    "titleSize": "Grandezza del titolo",
+    "titleAlign": "Allineamento del titolo",
+    "center": "Al centro",
+    "uppercase": "Titoli in maiuscolo",
+    "sceneBreak": "Tra una scena e l'altra",
+    "blankLine": "Riga vuota",
+    "pages": "Pagine",
+    "runningHead": "Testatina",
+    "heads": {
+      "none": "Nessuna",
+      "manuscript": "Cognome / TITOLO / n",
+      "book": "Autore e titolo"
+    },
+    "pageNumbers": "Numeri di pagina",
+    "numbers": {
+      "none": "Nessuno",
+      "top-right": "In alto a destra",
+      "top-outside": "In alto, esterni",
+      "bottom-center": "In basso al centro",
+      "bottom-outside": "In basso, esterni"
+    },
+    "titlePage": "Frontespizio",
+    "end": "Alla fine",
+    "endPlaceholder": "FINE",
+    "epubIntro": "L'ebook si adatta allo schermo: scegli l'aspetto, la grandezza del testo resta a chi legge.",
+    "lineHeight": "Interlinea",
+    "paragraphs": "Paragrafi",
+    "paraIndent": "Con rientro",
+    "paraSpaced": "Spaziati",
+    "dropCap": "Capolettera a inizio capitolo"
   }
 }

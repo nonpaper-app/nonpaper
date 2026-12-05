@@ -193,4 +193,28 @@ Il guardiano del faro.non/
 - A project is a **Novel** or a **Screenplay**, chosen in New project; both samples can be opened from the project menu to see the difference.
 - Screenplay editor: Courier Prime, industry layout; elements Scene heading, Action, Character, Parenthetical, Dialogue, Transition. Enter moves to the element that usually follows, Tab / Shift-Tab cycle the element, typing `INT. ` / `EXT. ` / `EST. ` makes a scene heading and an all-caps line ending in `:` a transition. Character cues complete from the Characters section (`bru` + Enter → `BRUNO`). A new scene heading inside a scene splits it: a new scene appears in the binder, named after its heading. The status bar estimates pages and minutes (≈ 55 lines a page, a page a minute).
 - Storyboard: a view next to Page, per scene. Each shot has a 16:9 frame to sketch in freehand (mouse, pen or finger) or a photo, framing (extreme long … POV), camera move, duration in seconds and a description, which can be taken from a line of the script. Shots can be reordered. The Animatic plays the shots for their duration with a proportional timeline.
-- Still to do: FDX and standard PDF export, dual dialogue, revision colours, scene numbers, storyboard print/PDF, Excalidraw as an alternative frame editor.
+- Still to do: dual dialogue, revision colours, locked pages, Excalidraw as an alternative frame editor.
+
+## Export (prototype, 5 December 2026)
+
+Export (project menu or ⌘E) builds the real file in the browser and previews it before saving. Nothing is sent anywhere. Libraries: pdf-lib with fontkit, docx, fflate (all MIT); fonts embedded in PDFs are Courier Prime and Literata (OFL).
+
+**The writer chooses the layout**, and the engines follow it exactly: they never stretch lines, squeeze margins or change the paper to make text fit. The layout is saved in the project (`project.json` → `settings.printLayout` / `settings.epubLayout`), see `src/export/layout.ts`.
+
+- Print (PDF and DOCX share it): page size (A4, Letter, A5, B format, 14 × 21, 13 × 20, pocket 12 × 19, 6 × 9 in, or any size), margins and mirrored margins for facing pages, typeface (Literata, EB Garamond, iA Writer Quattro, Courier Prime, embedded in the PDF), size and leading, a fixed grid of characters × lines for monospace, left or justified, hyphenation (TeX patterns for Italian and English, `hyphen`, ISC), first-line indent or block paragraphs, no indent after headings and breaks, widows and orphans, chapters on a new page / right-hand page / run on, title drop, size, alignment and capitals, scene break mark, running heads (manuscript "Surname / TITLE / n" or book: author on the left, title on the right, none on chapter openings), page numbers (top right, top outside, bottom centre, bottom outside), title page, closing word.
+- Starting points (presets): Cartella editoriale (A4, 30 × 60, Courier 12), Standard Manuscript Format (Shunn), Book 14 × 21, Pocket 12 × 19, A5, Reading copy. Changing anything makes the layout "custom".
+- Ebook: typeface (the reader's own, or one of the four, embedded as WOFF), line height, left or justified, hyphenation, indented or spaced paragraphs, no indent after headings, drop cap, chapter title alignment, size and capitals, scene break mark. Text size always stays with the reader.
+
+| Format | What it follows |
+|---|---|
+| Novel PDF / DOCX | the print layout above; in DOCX every line has an exact height, chapters on right-hand pages are odd-page sections, mirrored margins are set in Word's settings |
+| Novel EPUB | EPUB 3.3 + EPUB Accessibility 1.1 metadata, and the ebook layout; one section per chapter (parts as `doc-part`), real headings, `<hr>` scene breaks, nav with toc and landmarks, NCX for old readers |
+| Novel Markdown | chapters as headings, `* * *` breaks |
+| Screenplay PDF | Industry format: Courier 12, 6 lines an inch, 1.5″ left margin, cues 3.7″, dialogue 2.5″ × 3.5″, parentheticals 3.1″; headings keep two lines with them, cues keep two lines of dialogue, speeches split with (MORE) / NAME (CONT'D); page numbers "2." from page 2; optional scene numbers; A4 or Letter |
+| Screenplay FDX | Final Draft 8+ XML: element types, italics/bold, title page |
+| Screenplay Fountain | Fountain 1.1 with title page keys `Title`, `Credit`, `Author` |
+| Storyboard PDF | landscape, 3 × 2 shots, framing, move, seconds, description; sketches as vectors, photos cropped to the frame |
+
+Checked in the prototype: 30 lines and at most 60 characters on every page of a 34-page cartella (and 8,640 × 14,400 twips of text area in DOCX); 27 lines × 65 characters in Shunn; the 14 × 21 book opens chapters on right-hand pages after a blank back of the title page, with running heads and outside folios on facing pages.
+
+Still to do: EPUB validated with epubcheck in CI, a cover image, PDF/A for archives, the screenplay in DOCX, the desktop save dialog instead of a download.
