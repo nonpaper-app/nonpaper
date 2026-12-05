@@ -171,11 +171,12 @@ ${src.author ? `<p>${esc(src.author)}</p>` : ""}
     xhtml(
       lang,
       labels.contents,
-      `<nav epub:type="toc" role="doc-toc" id="toc" aria-labelledby="toc-title">
+      `<nav epub:type="toc" role="doc-toc" id="toc">
 <h1 id="toc-title">${esc(labels.contents)}</h1>
 ${navList}
 </nav>
-<nav epub:type="landmarks" id="landmarks" hidden="hidden" aria-label="${esc(labels.landmarks)}">
+<nav epub:type="landmarks" id="landmarks" hidden="hidden">
+<h2>${esc(labels.landmarks)}</h2>
 <ol>
 <li><a epub:type="titlepage" href="text/title.xhtml">${esc(labels.titlePage)}</a></li>
 <li><a epub:type="toc" href="nav.xhtml">${esc(labels.contents)}</a></li>
