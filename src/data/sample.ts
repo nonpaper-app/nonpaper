@@ -1,5 +1,6 @@
 // Sample project for the prototype. The texts are project content,
 // not interface: that's why they don't go through the i18n catalogs.
+import type { Timeline } from "../timeline/types";
 
 export type SceneStatus = "todo" | "draft" | "revision" | "final";
 export type NodeKind = "folder" | "scene" | "note" | "character" | "place" | "drawing" | "media" | "map";
@@ -21,6 +22,10 @@ export interface BinderNode {
   /** For places: position on the map (OpenStreetMap). */
   lat?: number;
   lng?: number;
+  /** For scenes: when it happens in the story, "YYYY-MM-DD" or "YYYY-MM-DDTHH:MM". */
+  when?: string;
+  /** For scenes: the plotlines (timeline rows) it belongs to. */
+  plotlines?: string[];
 }
 
 export interface Section {
@@ -55,6 +60,8 @@ export const initialSections: Section[] = [
                 status: "revision",
                 synopsis:
                   "Trieste, febbraio 1923. La bora ferma la città; al molo Audace Bruno dice a Caterina che la Lanterna si è spenta.",
+                when: "1923-02-14T06:10",
+                plotlines: ["pt-caterina", "pt-bruno"],
               },
               {
                 id: "sc-tabaccheria",
@@ -62,6 +69,8 @@ export const initialSections: Section[] = [
                 kind: "scene",
                 status: "draft",
                 synopsis: "Caterina riapre il negozio. Arriva un cliente che non fuma.",
+                when: "1923-02-14T09:30",
+                plotlines: ["pt-caterina", "pt-lanterna"],
               },
             ],
           },
@@ -72,11 +81,22 @@ export const initialSections: Section[] = [
             synopsis: "La notte nella Lanterna.",
             children: [
               {
+                id: "sc-notte",
+                title: "La notte prima",
+                kind: "scene",
+                status: "todo",
+                synopsis: "Un uomo sale le scale della Lanterna con una tenaglia in tasca. Fuori la bora comincia.",
+                when: "1923-02-13T23:40",
+                plotlines: ["pt-lanterna"],
+              },
+              {
                 id: "sc-lanterna",
                 title: "La Lanterna",
                 kind: "scene",
                 status: "todo",
                 synopsis: "Bruno porta Caterina in cima alla Lanterna. Qualcuno ha tagliato i cavi.",
+                when: "1923-02-14T21:00",
+                plotlines: ["pt-caterina", "pt-bruno", "pt-lanterna"],
               },
             ],
           },
@@ -125,6 +145,26 @@ export interface Postit {
   color: PostitColor;
 }
 
+/** The sample timeline: three plotlines and one "what if" from the tobacconist's. */
+export const sampleTimeline: Timeline = {
+  plotlines: [
+    { id: "pt-caterina", name: "Caterina", color: "red" },
+    { id: "pt-bruno", name: "Bruno", color: "blue" },
+    { id: "pt-lanterna", name: "Il mistero della Lanterna", color: "amber" },
+  ],
+  whatIfs: [
+    {
+      id: "wi-cliente",
+      question: "E se il cliente fosse lui a tagliare i cavi?",
+      from: "sc-tabaccheria",
+      cards: [
+        { id: "wc-1", title: "Il cliente torna", synopsis: "A fine giornata il cliente che non fuma torna e chiede di Bruno." },
+        { id: "wc-2", title: "La tenaglia", synopsis: "Caterina trova una tenaglia dimenticata sul bancone, ancora sporca di catrame." },
+      ],
+    },
+  ],
+};
+
 export const initialPostits: Record<string, Postit[]> = {
   "ch-1": [
     { id: "pi-1", text: "E se il cliente che non fuma fosse lui a tagliare i cavi?", color: "yellow" },
@@ -169,6 +209,7 @@ export const initialDocs: Record<string, string> = {
   "sc-tabaccheria": `
 <p>Alle nove Caterina alzò la saracinesca a metà, quanto bastava per far capire che era aperto senza invitare la bora a entrare.</p>
 <p>Il primo cliente fu un uomo con il cappello in mano e le scarpe asciutte. Chiese un francobollo per Vienna, e non comprò sigarette.</p>`,
+  "sc-notte": "",
   "sc-lanterna": "",
   "rs-bora": `
 <p>Vento catabatico da est-nord-est. Raffiche oltre i 150 km/h sul golfo; più frequente da novembre a marzo.</p>

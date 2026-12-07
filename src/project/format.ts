@@ -6,6 +6,7 @@ import { fountainToHtml, htmlToFountain } from "../screenplay/fountain";
 import type { Shot } from "../storyboard/types";
 import { asHandle, isDesktop, pathOf, pickDesktopFolder } from "../desktop/tauriFs";
 import type { EpubLayout, PrintLayout } from "../export/layout";
+import { emptyTimeline, type Timeline } from "../timeline/types";
 
 /**
  * The `.non` project format: a folder that stays readable without Nonpaper.
@@ -17,6 +18,7 @@ import type { EpubLayout, PrintLayout } from "../export/layout";
  *     script.fountain                 a screenplay as one file, rebuilt on every save
  *     research/ characters/ places/   Markdown with a small front matter
  *     notebook.json  boards.json      notebook pages and sticky notes
+ *     timeline.json                   plotlines and "what if" branches (scene dates and plotlines are in project.json)
  *     maps/<slug>.json                concept maps
  *     drawings/<slug>.excalidraw      drawings (opens in excalidraw.com too)
  *     media/<slug>.<ext>              photos and PDFs
@@ -55,6 +57,8 @@ export interface ProjectData {
   storyboards: Record<string, Shot[]>;
   /** Photos and PDFs, by node id. */
   media: Record<string, Blob>;
+  /** Plotlines and "what if" branches. */
+  timeline: Timeline;
 }
 
 /** What project.json stores for each node: content lives in its own file. */
@@ -84,6 +88,7 @@ function frontMatter(node: BinderNode) {
   const lines = [`title: ${JSON.stringify(node.title)}`];
   if (node.status) lines.push(`status: ${node.status}`);
   if (node.synopsis) lines.push(`synopsis: ${JSON.stringify(node.synopsis)}`);
+  if (node.when) lines.push(`when: ${node.when}`);
   return `---\n${lines.join("\n")}\n---\n\n`;
 }
 
@@ -276,6 +281,7 @@ export async function saveProject(root: FileSystemDirectoryHandle, p: ProjectDat
   await writeFile(root, "project.json", JSON.stringify(json, null, 2) + "\n");
   await writeFile(root, "notebook.json", JSON.stringify(p.notes, null, 2) + "\n");
   await writeFile(root, "boards.json", JSON.stringify(p.postits, null, 2) + "\n");
+  await writeFile(root, "timeline.json", JSON.stringify(p.timeline, null, 2) + "\n");
 
   // Remove files that belonged to renamed, moved or deleted items.
   for (const old of state.written) if (!written.has(old)) await removeFile(root, old);
@@ -305,6 +311,7 @@ export async function loadProject(root: FileSystemDirectoryHandle): Promise<{ da
     highlights: {},
     storyboards: {},
     media: {},
+    timeline: { ...emptyTimeline(), ...JSON.parse((await (await readFile(root, "timeline.json"))?.text()) ?? "{}") },
   };
   const state = newSaveState();
 
