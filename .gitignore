@@ -24,3 +24,4 @@ tsconfig.tsbuildinfo
 
 # Tauri
 src-tauri/gen/
+dist-site/

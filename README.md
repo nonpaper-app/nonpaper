@@ -11,7 +11,17 @@ An heir to Scrivener, designed for people who write "old style" and need to do r
 - **Advisor**: comments and asks questions, but does not rewrite.
 - **Proofreader**: proposes corrections that you accept or reject one by one.
 
-> Status: in design. See [docs/VISION.md](docs/VISION.md).
+> Status: working prototype. See [docs/VISION.md](docs/VISION.md).
+
+Website: [nonpaper.github.io](https://nonpaper.github.io), with the web app to try at `/app/`.
+
+## Run it
+```
+pnpm install
+pnpm dev        # web app on http://localhost:5199 (Chrome, Edge, Arc)
+pnpm desktop    # desktop app (Tauri; needs Rust)
+pnpm site       # builds the website and the web app into dist-site/
+```
 
 ## License
 [AGPL-3.0](LICENSE). Contributions require the [DCO](CONTRIBUTING.md).
