@@ -1,4 +1,4 @@
-export const themes = ["editoriale", "scrivania", "minimale", "notturno"] as const;
+export const themes = ["minimale", "editoriale", "scrivania", "notturno"] as const;
 export type Theme = (typeof themes)[number];
 
 /** Colors and fonts for the previews in the Appearance menu (the active theme lives in CSS variables). */
@@ -13,7 +13,7 @@ const KEY = "nonpaper.theme";
 
 export function loadTheme(): Theme {
   const saved = localStorage.getItem(KEY);
-  return (themes as readonly string[]).includes(saved ?? "") ? (saved as Theme) : "editoriale";
+  return (themes as readonly string[]).includes(saved ?? "") ? (saved as Theme) : "minimale";
 }
 
 export const saveTheme = (theme: Theme) => localStorage.setItem(KEY, theme);
