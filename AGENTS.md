@@ -4,6 +4,7 @@
 - Language: code, code comments, documentation, commit messages, PR descriptions and issues are written in English. The project owner talks with agents in Italian: reply to them in Italian.
 - Non-negotiable principle: the app's AI never writes into the author's text. It has only three roles: researcher, advisor and proofreader, with suggestions to accept or reject.
 - License AGPL-3.0; commits must be signed off (`git commit -s`), per the DCO.
+- AI agents are not authors: never add `Co-Authored-By` trailers for an agent. End the commit message with an `Assisted-by: <tool>` trailer instead (see CONTRIBUTING.md).
 - i18n from the first commit: UI strings never go in code. They live in `src/i18n/locales/it.json` and `en.json` (Italian and English are official; other languages come from contributors).
 - Never use native `<select>` elements in the UI: use custom menus (`src/components/Menu.tsx`) or segmented controls.
 - Current status: web prototype (Vite + React + TypeScript). Projects are saved as `.non` folders through the File System Access API (Chrome, Edge, Arc); see `src/project/format.ts` and docs/VISION.md.
