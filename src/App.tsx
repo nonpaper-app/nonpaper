@@ -2,7 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useTranslation } from "react-i18next";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { Clapperboard, DoorClosed, DoorOpen, FileText, LayoutGrid, MapPin, Network, PanelLeft, PanelRight, Settings2 } from "lucide-react";
+import { Clapperboard, DoorClosed, DoorOpen, FileText, GanttChart, LayoutGrid, MapPin, Network, PanelLeft, PanelRight, Settings2 } from "lucide-react";
 import { Binder } from "./components/Binder";
 import { ResearchPanel } from "./components/ResearchPanel";
 import { AdvisorPanel } from "./components/AdvisorPanel";
@@ -16,6 +16,8 @@ import type { ManuscriptImport } from "./pdf/manuscript";
 import { PlaceMap } from "./components/PlaceMap";
 import { Atlas } from "./components/Atlas";
 import { ConceptMapView } from "./components/ConceptMapView";
+import { TimelineView } from "./components/TimelineView";
+import { emptyTimeline, type Timeline, type WhatIf } from "./timeline/types";
 import { ProofMark, acceptProof, findProofRange, keepOriginal, revealProof } from "./editor/proofMark";
 import { applyTheme, loadNight, loadTheme, saveNight, saveTheme, themeNow, type NightSchedule, type Theme } from "./theme";
 import { Logo } from "./components/Logo";
@@ -54,6 +56,7 @@ import {
   initialSections,
   projectTitle as sampleTitle,
   sampleDrawings,
+  sampleTimeline,
   textKinds,
   type BinderNode,
   type ConceptMap,
@@ -101,6 +104,7 @@ function reorderIn(nodes: BinderNode[], folderId: string, from: number, to: numb
 const isText = (n?: BinderNode) => !!n && textKinds.includes(n.kind);
 
 const ATLAS = "atlas:places";
+const TIMELINE = "timeline:story";
 
 function updateNode(nodes: BinderNode[], id: string, patch: Partial<BinderNode>): BinderNode[] {
   return nodes.map((n) =>
@@ -181,6 +185,7 @@ export default function App() {
     document.documentElement.style.setProperty("--book-scale", String(textScale[settings.textSize]));
   }, [settings.textSize]);
   const [postits, setPostits] = useState<Record<string, Postit[]>>(initialPostits);
+  const [timeline, setTimeline] = useState<Timeline>(sampleTimeline);
   const [notes, setNotes] = useState<Record<string, string>>(initialNotes);
   const drawings = useRef<Record<string, readonly unknown[]>>({});
   const conceptMaps = useRef<Record<string, ConceptMap>>({ ...initialConceptMaps });
@@ -400,6 +405,7 @@ export default function App() {
       docs: docs.current,
       notes,
       postits,
+      timeline,
       drawings: drawings.current,
       conceptMaps: conceptMaps.current,
       highlights,
@@ -427,7 +433,7 @@ export default function App() {
     setSaveStatus("pending");
     const id = window.setTimeout(() => void saveRef.current(), 1200);
     return () => window.clearTimeout(id);
-  }, [edits, sections, postits, notes, highlights, storyboards, settings.storyYear, settings.dailyGoal, settings.dictionary, settings.manuscriptLanguage, settings.printLayout, settings.epubLayout, projectTitle]);
+  }, [edits, sections, postits, timeline, notes, highlights, storyboards, settings.storyYear, settings.dailyGoal, settings.dictionary, settings.manuscriptLanguage, settings.printLayout, settings.epubLayout, projectTitle]);
 
   const applyProject = (data: ProjectData, sample = false) => {
     setProjectKind(data.kind);
@@ -439,6 +445,7 @@ export default function App() {
     setSections(data.sections);
     setNotes(data.notes);
     setPostits(data.postits);
+    setTimeline(data.timeline);
     setHighlights(data.highlights);
     setStoryboards(data.storyboards);
     if (data.kind !== "screenplay") setSceneView("script");
@@ -497,6 +504,7 @@ export default function App() {
         docs: { [sceneId]: kind === "screenplay" ? `<p data-sp="heading"></p>` : "" },
         notes: {},
         postits: {},
+        timeline: emptyTimeline(),
         drawings: {},
         conceptMaps: {},
         highlights: {},
@@ -526,6 +534,7 @@ export default function App() {
           docs: kind === "screenplay" ? screenplayAllDocs : initialDocs,
           notes: initialNotes,
           postits: initialPostits,
+          timeline: kind === "screenplay" ? emptyTimeline() : sampleTimeline,
           drawings: {},
           conceptMaps: initialConceptMaps,
           highlights: {},
@@ -603,11 +612,35 @@ export default function App() {
     requestAnimationFrame(() => editor?.commands.focus("end"));
   };
   const scriptPages = (ids: string[]) => ids.reduce((n, id) => n + estimatePages(docs.current[id] ?? ""), 0);
+  // Adopting a "what if": its cards become empty scenes right after the scene it starts from, to be written.
+  const adoptWhatIf = (w: WhatIf) => {
+    const from = allNodes.find((n) => n.id === w.from);
+    const stamp = Date.now().toString(36);
+    const added: BinderNode[] = w.cards.map((c, i) => ({
+      id: `sc-${stamp}-${i}`,
+      title: c.title,
+      kind: "scene",
+      status: "todo",
+      synopsis: c.synopsis || undefined,
+      when: from?.when,
+      plotlines: from?.plotlines,
+    }));
+    for (const n of added) docs.current[n.id] = projectKind === "screenplay" ? `<p data-sp="heading"></p>` : "";
+    const insert = (list: BinderNode[]): BinderNode[] => {
+      const i = list.findIndex((n) => n.id === w.from);
+      if (i >= 0) return [...list.slice(0, i + 1), ...added, ...list.slice(i + 1)];
+      return list.map((n) => (n.children ? { ...n, children: insert(n.children) } : n));
+    };
+    setSections((secs) => secs.map((s) => (s.id === "manuscript" ? { ...s, nodes: insert(s.nodes) } : s)));
+    markDirty();
+  };
   const places = flatten(sections.find((s) => s.id === "places")!.nodes).filter((n) => n.kind === "place");
   const movePlace = (id: string, lat: number, lng: number) =>
     setSections((secs) => secs.map((s) => ({ ...s, nodes: updateNode(s.nodes, id, { lat, lng }) })));
-  const view: "text" | "board" | "drawing" | "media" | "atlas" | "map" = selectedId === ATLAS
+  const view: "text" | "board" | "drawing" | "media" | "atlas" | "map" | "timeline" = selectedId === ATLAS
     ? "atlas"
+    : selectedId === TIMELINE
+    ? "timeline"
     : !node || isText(node)
     ? "text"
     : node.kind === "folder"
@@ -674,6 +707,7 @@ export default function App() {
         if (target) setSelectedId(target);
       },
     },
+    { id: "timeline", icon: GanttChart, active: view === "timeline", go: () => setSelectedId(TIMELINE) },
     { id: "maps", icon: Network, active: view === "map", go: () => setSelectedId(lastMap.current) },
     { id: "places", icon: MapPin, active: view === "atlas", go: () => setSelectedId(ATLAS) },
   ];
@@ -749,6 +783,12 @@ export default function App() {
   const openProofs = sceneProofs.filter((p) => proofStates[p.id] === "open").length;
   const nf = new Intl.NumberFormat(i18n.language);
 
+  // The notebook page on the side: the open item's, or the view's own (Places and Timeline have no item).
+  const notePage = node
+    ? { id: node.id, title: node.title }
+    : view === "atlas" || view === "timeline"
+      ? { id: selectedId, title: t(view === "atlas" ? "views.places" : "views.timeline") }
+      : undefined;
   const showPanel = panelOpen && view !== "drawing" && view !== "map";
   const columns = [binderOpen ? "264px" : null, "minmax(0,1fr)", showPanel ? (mode === "revision" ? "380px" : "300px") : null]
     .filter(Boolean)
@@ -873,7 +913,7 @@ export default function App() {
         )}
 
         <main
-          className={`desk-surface min-h-0 ${view === "drawing" || view === "atlas" || view === "map" || (view === "media" && node?.mime === "application/pdf") ? "overflow-hidden" : "overflow-y-auto px-6 py-10"}`}
+          className={`desk-surface min-h-0 ${view === "drawing" || view === "atlas" || view === "map" || view === "timeline" || (view === "media" && node?.mime === "application/pdf") ? "overflow-hidden" : "overflow-y-auto px-6 py-10"}`}
         >
           {/* The page stays mounted even when you look at something else: the editor keeps its state. */}
           <article
@@ -977,6 +1017,17 @@ export default function App() {
 
           {view === "atlas" && <Atlas places={places} onOpen={select} />}
 
+          {view === "timeline" && (
+            <TimelineView
+              manuscript={sections.find((s) => s.id === "manuscript")!.nodes}
+              timeline={timeline}
+              onTimeline={setTimeline}
+              onScene={(id, patch) => setSections((secs) => secs.map((s) => ({ ...s, nodes: updateNode(s.nodes, id, patch) })))}
+              onOpen={select}
+              onAdopt={adoptWhatIf}
+            />
+          )}
+
           {view === "map" && node && (
             <ConceptMapView
               key={`${node.id}-${shown}`}
@@ -1023,12 +1074,12 @@ export default function App() {
               ))}
             </div>
             <div role="tabpanel" className="min-h-0 flex-1">
-              {activeTab === "notes" && node && (
+              {activeTab === "notes" && notePage && (
                 <NotesPanel
-                  key={node.id}
-                  title={node.title}
-                  value={notes[node.id] ?? ""}
-                  onChange={(v) => setNotes((n) => ({ ...n, [node.id]: v }))}
+                  key={notePage.id}
+                  title={notePage.title}
+                  value={notes[notePage.id] ?? ""}
+                  onChange={(v) => setNotes((n) => ({ ...n, [notePage.id]: v }))}
                 />
               )}
               {activeTab === "research" && <ResearchPanel getSelection={getSelection} onSave={saveResearch} enabledAgents={settings.enabledAgents} />}

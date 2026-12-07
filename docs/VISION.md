@@ -81,7 +81,9 @@ Decided on 2026-12-04:
 - **Notebook**: notes for every binder item, also available in Writing mode (door closed). The AI advisor reads it only with the author's permission.
 - tldraw rejected: its license is not purely open source.
 - **Concept maps** (React Flow, MIT): free ideas (yellow sticky notes) and binder items (characters, places, scenes) connected by threads with a label ("calls her Katerina", "suspicion"). Double-clicking a binder item opens it.
-- **View switcher** at the top: Page / Board / Maps / Places, as in Scrivener. Board opens the folder of the current scene.
+- **View switcher** at the top: Page / Board / Timeline / Maps / Places, as in Scrivener. Board opens the folder of the current scene.
+- **Timeline:** read top to bottom, one line for the story with a dot per scene and its date in the story (`when` on the scene). Plotlines are the colours of the cards; clicking one in the bar picks out its scenes. **Story / Chronology** switches between reading order and the order things happen, and the cards slide between the two. **"What if…?"** branches leave a scene on a curve and run alongside the story with hypothetical scenes (title and synopsis, written by the author); a branch can be archived, or adopted, which adds its scenes, empty, to the manuscript. Saved in `timeline.json`.
+- **Notebook** pages also exist for Places and Timeline, which have no binder item of their own.
 - **Places on the map** (OpenStreetMap with Leaflet, BSD-2): every place has a pin that can be moved with a click, and there is a map of all the project's places. No react-leaflet (Hippocratic license, not OSI).
 - **Traveling to places**: links without API keys to Panoramax (street-level photos, open), Mapillary and Google Street View; a **Today / In <year of the story>** comparison with integrated OpenHistoricalMap.
 - To resolve before release: tiles from tile.openstreetmap.org have a usage policy that forbids heavy traffic. The app will need a tile provider (or self-hosted tiles) and an offline cache of the project's areas. Later: address search (Nominatim, max 1 request/s) and the integrated Panoramax viewer (@panoramax/web-viewer, MIT).
