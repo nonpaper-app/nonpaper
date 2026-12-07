@@ -1,0 +1,233 @@
+{
+  "lang": "it",
+  "otherLang": "en",
+  "otherLangLabel": "English",
+  "otherLangHref": "../",
+  "root": "../",
+  "title": "Nonpaper: scrivi su carta, senza carta",
+  "description": "Nonpaper è un ambiente di scrittura open source per romanzieri e sceneggiatori che fanno ricerca. Binder, bacheca, mappe, luoghi, sceneggiatura e storyboard nello stesso progetto, in file che restano tuoi.",
+  "navTry": "Prova nel browser",
+  "navCode": "Codice",
+  "ctaTry": "Prova nel browser",
+  "ctaCode": "Leggi il codice su GitHub",
+  "ctaNote": "Gratis e open source. Funziona in Chrome, Edge e Arc; le app per Mac, Windows e Linux sono in arrivo.",
+  "filesTitle": "I tuoi file restano tuoi",
+  "filesText": "Un progetto è una cartella di file semplici: Markdown per il testo, Fountain per i copioni, JSON per bacheche e mappe, foto e PDF così come sono. La apri con qualunque editor, la tieni in qualunque cloud, la metti sotto controllo di versione.",
+  "nightTitle": "Notturno a orario",
+  "nightText": "Scegli l’ora: la sera la pagina diventa scura da sola, la mattina torna chiara. Continua a scorrere.",
+  "facts": [
+    [
+      "Open source",
+      "AGPL-3.0. Chiunque può leggere, cambiare e condividere il codice."
+    ],
+    [
+      "Senza account",
+      "I progetti stanno sul tuo disco. Non c’è niente a cui iscriversi."
+    ],
+    [
+      "Formati aperti",
+      "Dentro Markdown e Fountain; fuori PDF, Word, EPUB e Final Draft."
+    ],
+    [
+      "Dettatura su richiesta",
+      "Quella del sistema, o Qwen3-ASR sul tuo computer se lo chiedi."
+    ]
+  ],
+  "statusTitle": "A che punto è",
+  "statusText": "Nonpaper è un prototipo funzionante. Il progetto d’esempio e gli export sono veri; le risposte dell’AI sono d’esempio finché non colleghi un provider. Italiano e inglese sono le lingue ufficiali.",
+  "contribute": "Come contribuire",
+  "footer": "Nonpaper è software libero con licenza AGPL-3.0.",
+  "headline": "Scrivi su carta. Senza carta.",
+  "nightPage": "La Lanterna si è spenta stanotte.",
+  "finalTitle": "Prova con il romanzo d’esempio",
+  "story": {
+    "project": "Il guardiano del faro",
+    "views": [
+      "Pagina",
+      "Bacheca",
+      "Copione",
+      "Storyboard",
+      "Ricerca",
+      "Libro"
+    ],
+    "viewsLabel": "Le forme del racconto",
+    "steps": [
+      [
+        "Scrivi. Poi decidi tu.",
+        "Scrivi scena per scena. La correzione di bozze segna refusi e incoerenze; tu accetti, oppure lasci com’è. Bruno chiama Caterina «Katerina» apposta, e così resta."
+      ],
+      [
+        "Le scene diventano schede.",
+        "Il capitolo si vede dall’alto: sposti le scene sulla bacheca e attacchi i post-it. Accanto ci sono la mappa di chi conosce chi e i luoghi della storia su una carta vera."
+      ],
+      [
+        "Se diventa un film, è già un copione.",
+        "L’editor di sceneggiatura impagina intestazioni, personaggi e dialoghi mentre scrivi, con Tab e Invio. Esce in Final Draft, Fountain e PDF di formato standard."
+      ],
+      [
+        "Ogni scena, inquadrata.",
+        "Schizzi le inquadrature, scegli taglio, movimento e durata, e le rivedi una dopo l’altra come animatic."
+      ],
+      [
+        "La ricerca accanto alla pagina.",
+        "Chiedi a più fonti insieme, confronti le risposte e salvi nel progetto quello che ti serve, con i link. Con le tue chiavi o con un modello sul tuo computer. Nessuno scrive nel tuo testo."
+      ],
+      [
+        "Quando è finito, è un libro.",
+        "PDF e Word seguono la pagina che imposti: formato, margini, carattere, capitoli su pagina dispari, testatine. L’EPUB 3 passa epubcheck senza errori."
+      ]
+    ],
+    "typed": "La bora arrivò prima dell’alba, come un’altro inquilino che non paga l’affitto.",
+    "scene": "Il molo",
+    "sceneMeta": "Trieste, febbraio 1923",
+    "paras": [
+      "La bora arrivò prima dell’alba, come {0} inquilino che non paga l’affitto. Caterina la sentì battere contro le persiane e capì che il vaporetto per Muggia, quel giorno, non sarebbe partito.",
+      "Scese in strada con il cappotto del padre e si tenne ai muri fino alle Rive. Il tram passò sferragliando, vuoto, con le luci ancora accese. Nessuno apre il negozio in una giornata così, {1} a Trieste il vento porta via le persone insieme ai cappelli.",
+      "Al molo Audace trovò Bruno, il guardiano. Non la guardò. «{2}» disse soltanto. «La Lanterna si è spenta stanotte.»"
+    ],
+    "fixes": [
+      {
+        "kind": "Refuso",
+        "from": "un’altro",
+        "to": "un altro",
+        "decision": "accept"
+      },
+      {
+        "kind": "Accento",
+        "from": "perchè",
+        "to": "perché",
+        "decision": "accept"
+      },
+      {
+        "kind": "Coerenza",
+        "from": "Katerina",
+        "to": "Caterina",
+        "note": "Bruno la chiama così, alla slovena.",
+        "decision": "leave"
+      }
+    ],
+    "proofTitle": "Bozze",
+    "proofHint": "La correzione segna, tu decidi.",
+    "accept": "Accetta",
+    "leave": "Lascia com’è",
+    "accepted": "Accettata",
+    "left": "Lasciata",
+    "chapter": "Capitolo 1",
+    "chapterSub": "Il mattino della bora",
+    "cards": [
+      [
+        "Il molo",
+        "Bruno dice a Caterina che la Lanterna si è spenta.",
+        "In revisione"
+      ],
+      [
+        "La tabaccheria",
+        "Caterina riapre il negozio. Entra un cliente che non fuma.",
+        "Bozza"
+      ],
+      [
+        "La Lanterna",
+        "Di notte, sul faro spento, qualcuno ha tagliato i cavi.",
+        "Da scrivere"
+      ]
+    ],
+    "postits": [
+      "E se il cliente fosse lui a tagliare i cavi?",
+      "Bruno non dice mai perché è arrabbiato."
+    ],
+    "script": [
+      [
+        "heading",
+        "EST. MOLO AUDACE – ALBA"
+      ],
+      [
+        "action",
+        "La bora piega i lampioni. BRUNO (60), il guardiano, fuma al riparo di un carro. CATERINA (30) arriva tenendosi ai muri."
+      ],
+      [
+        "cue",
+        "BRUNO"
+      ],
+      [
+        "paren",
+        "(senza guardarla)"
+      ],
+      [
+        "dialogue",
+        "Katerina."
+      ],
+      [
+        "action",
+        "Lei si ferma. Il vento le strappa il cappello."
+      ],
+      [
+        "cue",
+        "BRUNO"
+      ],
+      [
+        "dialogue",
+        "La Lanterna si è spenta stanotte."
+      ]
+    ],
+    "storyboardTitle": "Storyboard: Il molo",
+    "play": "Riproduci",
+    "shots": [
+      [
+        "1",
+        "Totale",
+        "La Lanterna nella bora",
+        "4 s"
+      ],
+      [
+        "2",
+        "Campo medio",
+        "Caterina lungo le Rive",
+        "3 s"
+      ],
+      [
+        "3",
+        "Primo piano",
+        "Bruno, il fumo",
+        "2 s"
+      ],
+      [
+        "4",
+        "Dettaglio",
+        "La lampada spenta",
+        "3 s"
+      ]
+    ],
+    "researchTitle": "Ricerca",
+    "sample": "Risposte d’esempio",
+    "question": "Nel 1923 a Trieste il tram lungo le Rive era già elettrico?",
+    "answers": [
+      [
+        "Perplexity",
+        "Sì. La rete di Trieste passò dai cavalli alla trazione elettrica dal 1900: nel 1923 lungo le Rive correvano tram elettrici.",
+        "Rete tranviaria di Trieste"
+      ],
+      [
+        "Gemini",
+        "Sì, all’inizio degli anni Venti la rete era elettrica ed estesa. Verifica quali linee passassero proprio sulle Rive.",
+        "Tram di Opicina"
+      ],
+      [
+        "Ollama, sul tuo computer",
+        "Sì: la trazione elettrica era in uso da circa vent’anni.",
+        ""
+      ]
+    ],
+    "save": "Salva",
+    "saved": "Salvata",
+    "ask": "Chiedi qualcosa…",
+    "part": "Parte prima",
+    "partTitle": "La bora",
+    "chapterN": "1",
+    "pageLeft": "12",
+    "pageRight": "13"
+  },
+  "sub": "Lo spazio per scrivere romanzi e copioni, con la ricerca accanto alla pagina.",
+  "navFeatures": "Funzioni",
+  "finalText": "Si apre nel browser, senza account. Il progetto d’esempio è già lì.",
+  "hint": "Scorri: lo stesso racconto cambia forma."
+}

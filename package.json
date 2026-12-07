@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "license": "AGPL-3.0-only",
   "type": "module",
+  "packageManager": "pnpm@11.1.2",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -11,7 +12,8 @@
     "typecheck": "tsc -b",
     "postinstall": "node scripts/copy-excalidraw-fonts.mjs",
     "desktop": "PATH=\"$HOME/.cargo/bin:$PATH\" tauri dev",
-    "tauri": "PATH=\"$HOME/.cargo/bin:$PATH\" tauri"
+    "tauri": "PATH=\"$HOME/.cargo/bin:$PATH\" tauri",
+    "site": "pnpm build && node site/build.mjs"
   },
   "dependencies": {
     "@excalidraw/excalidraw": "^0.18.1",

@@ -1,0 +1,233 @@
+{
+  "lang": "en",
+  "otherLang": "it",
+  "otherLangLabel": "Italiano",
+  "otherLangHref": "it/",
+  "root": "./",
+  "title": "Nonpaper: paper, without the paper",
+  "description": "Nonpaper is an open source writing environment for novelists and screenwriters who do research. Binder, corkboard, maps, places, screenplay and storyboard in one project, in files that stay yours.",
+  "navTry": "Try it in the browser",
+  "navCode": "Code",
+  "ctaTry": "Try it in the browser",
+  "ctaCode": "Read the code on GitHub",
+  "ctaNote": "Free and open source. Runs in Chrome, Edge and Arc; apps for Mac, Windows and Linux are on the way.",
+  "filesTitle": "Your files stay yours",
+  "filesText": "A project is a folder of plain files: Markdown for the text, Fountain for scripts, JSON for boards and maps, your photos and PDFs as they are. Open it with any editor, keep it in any cloud, put it under version control.",
+  "nightTitle": "Night on a timer",
+  "nightText": "Pick the hour: in the evening the page turns dark on its own, and light again in the morning. Keep scrolling.",
+  "facts": [
+    [
+      "Open source",
+      "AGPL-3.0. Anyone can read, change and share the code."
+    ],
+    [
+      "No account",
+      "Projects live on your disk. There is nothing to sign up for."
+    ],
+    [
+      "Open formats",
+      "Markdown and Fountain inside; PDF, Word, EPUB and Final Draft out."
+    ],
+    [
+      "Dictation on request",
+      "The system’s dictation, or Qwen3-ASR on your computer if you ask for it."
+    ]
+  ],
+  "statusTitle": "Where it stands",
+  "statusText": "Nonpaper is a working prototype. The sample project and the export are real; AI answers are samples until you connect a provider. Italian and English are the official languages.",
+  "contribute": "How to contribute",
+  "footer": "Nonpaper is free software under the AGPL-3.0 licence.",
+  "headline": "Paper, without the paper.",
+  "nightPage": "The Lanterna went out last night.",
+  "finalTitle": "Try it with the sample novel",
+  "story": {
+    "project": "The Lighthouse Keeper",
+    "views": [
+      "Page",
+      "Corkboard",
+      "Script",
+      "Storyboard",
+      "Research",
+      "Book"
+    ],
+    "viewsLabel": "The shapes of the story",
+    "steps": [
+      [
+        "You write. Then you decide.",
+        "Write scene by scene. Proofreading marks typos and inconsistencies; you accept them, or leave them as they are. Bruno calls Caterina “Katerina” on purpose, so it stays."
+      ],
+      [
+        "Scenes become cards.",
+        "See the chapter from above: move scenes around the corkboard and pin post-its. Next to it, the map of who knows whom and the places of the story on a real map."
+      ],
+      [
+        "If it becomes a film, it’s already a script.",
+        "The screenplay editor formats scene headings, cues and dialogue as you type, with Tab and Enter. It exports to Final Draft, Fountain and industry-format PDF."
+      ],
+      [
+        "Every scene, in shots.",
+        "Sketch the shots, set framing, camera move and length, and play them back one after another as an animatic."
+      ],
+      [
+        "Research beside the page.",
+        "Ask several sources at once, compare the answers and keep what you need in the project, with its links. With your own keys or a model on your computer. Nothing writes in your text."
+      ],
+      [
+        "When it’s done, it’s a book.",
+        "PDF and Word follow the page you set: size, margins, typeface, chapters on right-hand pages, running heads. EPUB 3 passes epubcheck with no errors."
+      ]
+    ],
+    "typed": "The bora came before dawn, like a lodger who never pay’s the rent.",
+    "scene": "The pier",
+    "sceneMeta": "Trieste, February 1923",
+    "paras": [
+      "The bora came before dawn, like a lodger who never {0} the rent. Caterina heard it beating against the shutters and knew the ferry to Muggia would not sail that day.",
+      "She went out in her father’s coat and held on to the walls all the way to the Rive. A tram rattled past, empty, its lights still on. She {1} nobody would open a shop on a day like this: in Trieste the wind carries people off along with their hats.",
+      "On the Molo Audace she found Bruno, the keeper. He didn’t look at her. “{2},” was all he said. “The Lanterna went out last night.”"
+    ],
+    "fixes": [
+      {
+        "kind": "Typo",
+        "from": "pay’s",
+        "to": "pays",
+        "decision": "accept"
+      },
+      {
+        "kind": "Spelling",
+        "from": "new",
+        "to": "knew",
+        "decision": "accept"
+      },
+      {
+        "kind": "Consistency",
+        "from": "Katerina",
+        "to": "Caterina",
+        "note": "Bruno calls her that, the Slovene way.",
+        "decision": "leave"
+      }
+    ],
+    "proofTitle": "Proofs",
+    "proofHint": "Proofreading marks, you decide.",
+    "accept": "Accept",
+    "leave": "Leave it",
+    "accepted": "Accepted",
+    "left": "Left as is",
+    "chapter": "Chapter 1",
+    "chapterSub": "The morning of the bora",
+    "cards": [
+      [
+        "The pier",
+        "Bruno tells Caterina the Lanterna has gone out.",
+        "In revision"
+      ],
+      [
+        "The tobacconist’s",
+        "Caterina opens the shop. A customer comes in who doesn’t smoke.",
+        "Draft"
+      ],
+      [
+        "The Lanterna",
+        "At night, on the dark lighthouse, someone has cut the cables.",
+        "To write"
+      ]
+    ],
+    "postits": [
+      "What if the customer is the one who cut the cables?",
+      "Bruno never says why he’s angry."
+    ],
+    "script": [
+      [
+        "heading",
+        "EXT. MOLO AUDACE – DAWN"
+      ],
+      [
+        "action",
+        "The bora bends the street lamps. BRUNO (60), the keeper, smokes in the lee of a cart. CATERINA (30) arrives, holding on to the walls."
+      ],
+      [
+        "cue",
+        "BRUNO"
+      ],
+      [
+        "paren",
+        "(without looking at her)"
+      ],
+      [
+        "dialogue",
+        "Katerina."
+      ],
+      [
+        "action",
+        "She stops. The wind tears her hat away."
+      ],
+      [
+        "cue",
+        "BRUNO"
+      ],
+      [
+        "dialogue",
+        "The Lanterna went out last night."
+      ]
+    ],
+    "storyboardTitle": "Storyboard: The pier",
+    "play": "Play",
+    "shots": [
+      [
+        "1",
+        "Wide",
+        "The Lanterna in the bora",
+        "4 s"
+      ],
+      [
+        "2",
+        "Medium",
+        "Caterina along the Rive",
+        "3 s"
+      ],
+      [
+        "3",
+        "Close-up",
+        "Bruno, the smoke",
+        "2 s"
+      ],
+      [
+        "4",
+        "Insert",
+        "The dark lamp",
+        "3 s"
+      ]
+    ],
+    "researchTitle": "Research",
+    "sample": "Sample answers",
+    "question": "In 1923, was the tram along the Rive in Trieste already electric?",
+    "answers": [
+      [
+        "Perplexity",
+        "Yes. Trieste’s network moved from horses to electric traction from 1900: by 1923 electric trams ran along the Rive.",
+        "Trieste tramway network"
+      ],
+      [
+        "Gemini",
+        "Yes, by the early 1920s the network was electric and extensive. Check which lines ran right along the Rive.",
+        "Opicina tramway"
+      ],
+      [
+        "Ollama, on your computer",
+        "Yes: electric traction had been in use for about twenty years.",
+        ""
+      ]
+    ],
+    "save": "Save",
+    "saved": "Saved",
+    "ask": "Ask something…",
+    "part": "Part one",
+    "partTitle": "The bora",
+    "chapterN": "1",
+    "pageLeft": "12",
+    "pageRight": "13"
+  },
+  "sub": "A place to write novels and scripts, with your research beside the page.",
+  "navFeatures": "Features",
+  "finalText": "It opens in the browser, no account. The sample project is already there.",
+  "hint": "Scroll: the same story changes shape."
+}
