@@ -1,4 +1,4 @@
-// Builds the website (nonpaper.github.io) into dist-site/:
+// Builds the website (nonpaper-app.github.io/nonpaper) into dist-site/:
 //   /            English
 //   /it/         Italian
 //   /app/        the web app itself (from `pnpm build`, copied if dist/ exists)
@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
 const out = join(root, "dist-site");
-const REPO = process.env.NONPAPER_REPO ?? "https://github.com/nonpaper/nonpaper";
+const REPO = process.env.NONPAPER_REPO ?? "https://github.com/nonpaper-app/nonpaper";
 
 // Icons: the app's own set (Lucide, ISC), taken from the icon modules' own exports and inlined.
 // Loaded before the pages are written, so that a missing or reshaped icon stops the build with its name.
