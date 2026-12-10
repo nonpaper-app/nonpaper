@@ -1,0 +1,370 @@
+// @vitest-environment happy-dom
+/**
+ * The `.non` format must never lose the writer's work: save, open and save again,
+ * rename, move and delete, all on an in-memory folder that behaves like the File System Access API.
+ */
+import { describe, expect, it } from "vitest";
+import { loadProject, newSaveState, NotAProjectError, saveProject, type ProjectData } from "./format";
+import {
+  initialConceptMaps,
+  initialDocs,
+  initialNotes,
+  initialPostits,
+  initialSections,
+  projectTitle,
+  sampleDrawings,
+  sampleTimeline,
+  type BinderNode,
+  type Section,
+} from "../data/sample";
+import { screenplayAllDocs, screenplaySections } from "../data/sampleScreenplay";
+import { sampleStoryboards } from "../data/sampleStoryboard";
+
+/* ---------- An in-memory folder ---------- */
+
+class MemFile {
+  constructor(
+    public name: string,
+    public data: Blob = new Blob([]),
+  ) {}
+  async getFile() {
+    return new File([this.data], this.name, { type: this.data.type });
+  }
+  async createWritable() {
+    const chunks: BlobPart[] = [];
+    return {
+      write: async (d: string | Blob) => void chunks.push(d),
+      close: async () => void (this.data = new Blob(chunks)),
+    };
+  }
+}
+
+class MemDir {
+  readonly kind = "directory";
+  entries = new Map<string, MemDir | MemFile>();
+  constructor(public name = "Il guardiano del faro.non") {}
+  async getDirectoryHandle(name: string, opts?: { create?: boolean }) {
+    let e = this.entries.get(name);
+    if (!e) {
+      if (!opts?.create) throw new DOMException(name, "NotFoundError");
+      e = new MemDir(name);
+      this.entries.set(name, e);
+    }
+    if (!(e instanceof MemDir)) throw new DOMException(name, "TypeMismatchError");
+    return e;
+  }
+  async getFileHandle(name: string, opts?: { create?: boolean }) {
+    let e = this.entries.get(name);
+    if (!e) {
+      if (!opts?.create) throw new DOMException(name, "NotFoundError");
+      e = new MemFile(name);
+      this.entries.set(name, e);
+    }
+    if (!(e instanceof MemFile)) throw new DOMException(name, "TypeMismatchError");
+    return e;
+  }
+  async removeEntry(name: string) {
+    const e = this.entries.get(name);
+    if (!e) throw new DOMException(name, "NotFoundError");
+    // As on disk: a folder that is not empty is not removed.
+    if (e instanceof MemDir && e.entries.size) throw new DOMException(name, "InvalidModificationError");
+    this.entries.delete(name);
+  }
+  /** The folder at a path, for tests that change files behind the app's back. */
+  async at(path: string) {
+    let d: MemDir = this;
+    for (const part of path.split("/")) d = await d.getDirectoryHandle(part);
+    return d;
+  }
+  async *keys() {
+    yield* this.entries.keys();
+  }
+  /** Every file and folder, as paths; folders end with "/". */
+  list(base = ""): string[] {
+    return [...this.entries].flatMap(([name, e]) =>
+      e instanceof MemDir ? [`${base}${name}/`, ...e.list(`${base}${name}/`)] : [`${base}${name}`],
+    );
+  }
+  async read(path: string) {
+    let d: MemDir = this;
+    const parts = path.split("/");
+    const name = parts.pop()!;
+    for (const p of parts) d = d.entries.get(p) as MemDir;
+    return (d.entries.get(name) as MemFile).data.text();
+  }
+  /** Path → content of every file. */
+  async snapshot() {
+    const out: Record<string, string> = {};
+    for (const p of this.list()) if (!p.endsWith("/")) out[p] = await this.read(p);
+    return out;
+  }
+}
+
+const asRoot = (d: MemDir) => d as unknown as FileSystemDirectoryHandle;
+
+// Node has no FileReader: the format uses it to turn storyboard photos back into data URLs.
+globalThis.FileReader ??= class {
+  result: string | null = null;
+  error = null;
+  onload: (() => void) | null = null;
+  onerror: (() => void) | null = null;
+  readAsDataURL(b: Blob) {
+    void b.arrayBuffer().then((buf) => {
+      this.result = `data:${b.type};base64,${Buffer.from(buf).toString("base64")}`;
+      this.onload?.();
+    });
+  }
+} as unknown as typeof FileReader;
+
+/* ---------- Projects ---------- */
+
+const clone = <T,>(x: T): T => structuredClone(x);
+
+const novel = (): ProjectData => ({
+  title: projectTitle,
+  kind: "novel",
+  settings: { storyYear: 1923, dailyGoal: 1000, manuscriptLanguage: "it", dictionary: "Katerina\nBora" },
+  sections: clone(initialSections),
+  docs: { ...initialDocs },
+  notes: { ...initialNotes },
+  postits: clone(initialPostits),
+  drawings: clone(sampleDrawings),
+  conceptMaps: clone(initialConceptMaps),
+  highlights: {},
+  storyboards: {},
+  media: {},
+  timeline: clone(sampleTimeline),
+});
+
+const screenplay = (): ProjectData => ({
+  ...novel(),
+  kind: "screenplay",
+  sections: clone(screenplaySections),
+  docs: { ...screenplayAllDocs },
+  storyboards: clone(sampleStoryboards),
+});
+
+/** The text a reader sees, without tags, entities or spacing differences. */
+const visible = (html: string) =>
+  html
+    .replace(/<\/(p|h\d|li|blockquote)>|<br\s*\/?>/g, " ")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const edit = (p: ProjectData, id: string, patch: Partial<BinderNode>): ProjectData => {
+  const walk = (list: BinderNode[]): BinderNode[] =>
+    list.map((n) => (n.id === id ? { ...n, ...patch } : n.children ? { ...n, children: walk(n.children) } : n));
+  return { ...p, sections: p.sections.map((s) => ({ ...s, nodes: walk(s.nodes) })) };
+};
+const remove = (p: ProjectData, id: string): ProjectData => {
+  const walk = (list: BinderNode[]): BinderNode[] =>
+    list.filter((n) => n.id !== id).map((n) => (n.children ? { ...n, children: walk(n.children) } : n));
+  return { ...p, sections: p.sections.map((s) => ({ ...s, nodes: walk(s.nodes) })) };
+};
+const section = (p: ProjectData, id: Section["id"]) => p.sections.find((s) => s.id === id)!;
+
+/** Saves `before`, then `after` into the same folder: the folder must end up exactly like a fresh save of `after`. */
+async function expectSameAsFresh(before: ProjectData, after: ProjectData) {
+  const dir = new MemDir();
+  const state = newSaveState();
+  await saveProject(asRoot(dir), before, state);
+  await saveProject(asRoot(dir), after, state);
+  const fresh = new MemDir();
+  await saveProject(asRoot(fresh), after, newSaveState());
+  expect(dir.list().sort()).toEqual(fresh.list().sort());
+  expect(await dir.snapshot()).toEqual(await fresh.snapshot());
+}
+
+/* ---------- Tests ---------- */
+
+describe("the .non format", () => {
+  it("opens the sample novel as it was saved", async () => {
+    const p = novel();
+    const dir = new MemDir();
+    await saveProject(asRoot(dir), p, newSaveState());
+    const { data } = await loadProject(asRoot(dir));
+
+    expect(data.title).toBe(p.title);
+    expect(data.kind).toBe("novel");
+    expect(data.settings).toEqual(p.settings);
+    expect(data.sections).toEqual(p.sections);
+    expect(data.notes).toEqual(p.notes);
+    expect(data.postits).toEqual(p.postits);
+    expect(data.timeline).toEqual(p.timeline);
+    expect(data.conceptMaps).toEqual(p.conceptMaps);
+    expect(data.drawings).toEqual(p.drawings);
+    for (const [id, html] of Object.entries(p.docs)) {
+      // Only documents that are binder items are saved; the others belong to nothing.
+      if (!data.docs[id] && !html) continue;
+      expect(visible(data.docs[id] ?? ""), id).toBe(visible(html));
+    }
+  });
+
+  it("keeps scene dates and plotlines, also in the Markdown front matter", async () => {
+    const dir = new MemDir();
+    await saveProject(asRoot(dir), novel(), newSaveState());
+    const md = await dir.read("manuscript/01-parte-prima-la-bora/01-capitolo-1/01-il-molo.md");
+    expect(md).toMatch(/^---\ntitle: "Il molo"\nstatus: revision\n/);
+    expect(md).toContain("when: 1923-02-14T06:10\n");
+    const { data } = await loadProject(asRoot(dir));
+    const molo = data.sections[0].nodes[0].children![0].children![0];
+    expect(molo.when).toBe("1923-02-14T06:10");
+    expect(molo.plotlines).toEqual(["pt-caterina", "pt-bruno"]);
+  });
+
+  it("writes the same files when a project is opened and saved again", async () => {
+    for (const make of [novel, screenplay]) {
+      const first = new MemDir();
+      await saveProject(asRoot(first), make(), newSaveState());
+      const { data, state } = await loadProject(asRoot(first));
+      const before = await first.snapshot();
+      await saveProject(asRoot(first), data, state);
+      expect(await first.snapshot()).toEqual(before);
+    }
+  });
+
+  it("opens the sample screenplay with its storyboards and the whole script", async () => {
+    const p = screenplay();
+    const dir = new MemDir();
+    await saveProject(asRoot(dir), p, newSaveState());
+    expect(dir.list()).toContain("script.fountain");
+    expect(await dir.read("script.fountain")).toMatch(/^Title: Il guardiano del faro\n/);
+    const { data } = await loadProject(asRoot(dir));
+    expect(data.kind).toBe("screenplay");
+    expect(data.sections).toEqual(p.sections);
+    expect(data.storyboards).toEqual(p.storyboards);
+    for (const id of Object.keys(p.storyboards)) expect(visible(data.docs[id])).toBe(visible(p.docs[id]));
+  });
+
+  it("keeps storyboard photos as image files", async () => {
+    const p = screenplay();
+    const scene = Object.keys(p.storyboards)[0];
+    const photo = `data:image/png;base64,${Buffer.from("not really a png").toString("base64")}`;
+    p.storyboards[scene] = [{ ...p.storyboards[scene][0], photo }];
+    const dir = new MemDir();
+    const state = newSaveState();
+    await saveProject(asRoot(dir), p, state);
+    const file = dir.list().find((f) => f.startsWith("media/storyboard/") && f.endsWith(".png"));
+    expect(file).toBeTruthy();
+    expect(await dir.read(file!)).toBe("not really a png");
+    const { data } = await loadProject(asRoot(dir));
+    expect(data.storyboards[scene][0].photo).toBe(photo);
+
+    // Without the photo, the image file goes.
+    p.storyboards[scene] = [{ ...p.storyboards[scene][0], photo: undefined }];
+    await saveProject(asRoot(dir), p, state);
+    expect(dir.list().some((f) => f.endsWith(".png"))).toBe(false);
+  });
+
+  it("keeps PDFs and their highlights, and moves them with a rename", async () => {
+    const p = novel();
+    section(p, "research").nodes.push({ id: "md-1", title: "Giornale 1923", kind: "media", mime: "application/pdf" });
+    p.media["md-1"] = new Blob(["%PDF-1.4 sample"], { type: "application/pdf" });
+    p.highlights["md-1"] = [{ id: "hl-1", page: 1, text: "bora", rects: [] } as unknown as ProjectData["highlights"][string][number]];
+    const dir = new MemDir();
+    const state = newSaveState();
+    await saveProject(asRoot(dir), p, state);
+    expect(dir.list()).toEqual(expect.arrayContaining(["media/02-giornale-1923.pdf", "media/02-giornale-1923.highlights.json"]));
+    const { data } = await loadProject(asRoot(dir));
+    expect(await data.media["md-1"].text()).toBe("%PDF-1.4 sample");
+    expect(data.highlights["md-1"]).toEqual(p.highlights["md-1"]);
+
+    const renamed = edit(p, "md-1", { title: "Il Piccolo, febbraio 1923" });
+    await saveProject(asRoot(dir), renamed, state);
+    const files = dir.list();
+    expect(files).toEqual(expect.arrayContaining(["media/02-il-piccolo-febbraio-1923.pdf", "media/02-il-piccolo-febbraio-1923.highlights.json"]));
+    expect(files.some((f) => f.includes("giornale"))).toBe(false);
+  });
+
+  it("leaves no stray files after renaming, moving or deleting", async () => {
+    const p = novel();
+    await expectSameAsFresh(p, edit(p, "sc-molo", { title: "Il molo Audace" }));
+    await expectSameAsFresh(p, edit(p, "ch-1", { title: "Il mattino" }));
+    await expectSameAsFresh(p, remove(p, "sc-tabaccheria"));
+    await expectSameAsFresh(p, remove(p, "ch-2"));
+    await expectSameAsFresh(p, edit(p, "dr-rive", { title: "Le Rive" }));
+    await expectSameAsFresh(p, edit(p, "cm-relazioni", { title: "Relazioni" }));
+    // Two scenes swapping places.
+    const swapped = clone(p);
+    const ch1 = section(swapped, "manuscript").nodes[0].children![0];
+    ch1.children!.reverse();
+    await expectSameAsFresh(p, swapped);
+  });
+
+  it("opens projects saved before the timeline existed", async () => {
+    const dir = new MemDir();
+    await saveProject(asRoot(dir), novel(), newSaveState());
+    await dir.removeEntry("timeline.json");
+    const { data } = await loadProject(asRoot(dir));
+    expect(data.timeline).toEqual({ plotlines: [], whatIfs: [] });
+  });
+
+  it("reads Markdown edited in other apps, with Windows line endings too", async () => {
+    const dir = new MemDir();
+    await saveProject(asRoot(dir), novel(), newSaveState());
+    const chapter = await dir.at("manuscript/01-parte-prima-la-bora/01-capitolo-1");
+    (await chapter.getFileHandle("02-la-tabaccheria.md")).data = new Blob([
+      '---\r\ntitle: "La tabaccheria"\r\nstatus: draft\r\n---\r\n\r\nCaterina apre il negozio.\r\n',
+    ]);
+    // An empty scene, saved by an editor that drops the last line break.
+    (await chapter.getFileHandle("01-il-molo.md")).data = new Blob(['---\ntitle: "Il molo"\n---']);
+    const { data } = await loadProject(asRoot(dir));
+    expect(visible(data.docs["sc-tabaccheria"])).toBe("Caterina apre il negozio.");
+    expect(visible(data.docs["sc-molo"])).toBe("");
+  });
+
+  it("writes media again when a deletion is undone", async () => {
+    const p = novel();
+    section(p, "research").nodes.push({ id: "md-1", title: "Giornale 1923", kind: "media", mime: "application/pdf" });
+    p.media["md-1"] = new Blob(["%PDF-1.4 sample"], { type: "application/pdf" });
+    const dir = new MemDir();
+    const state = newSaveState();
+    await saveProject(asRoot(dir), p, state);
+    await saveProject(asRoot(dir), remove(p, "md-1"), state);
+    expect(dir.list()).not.toContain("media/02-giornale-1923.pdf");
+    await saveProject(asRoot(dir), p, state);
+    expect(await dir.read("media/02-giornale-1923.pdf")).toBe("%PDF-1.4 sample");
+
+    // The same for a storyboard photo taken away and put back.
+    const sp = screenplay();
+    const scene = Object.keys(sp.storyboards)[0];
+    const shot = sp.storyboards[scene][0];
+    const photo = `data:image/png;base64,${Buffer.from("not really a png").toString("base64")}`;
+    const withPhoto = { ...sp, storyboards: { ...sp.storyboards, [scene]: [{ ...shot, photo }] } };
+    const without = { ...sp, storyboards: { ...sp.storyboards, [scene]: [{ ...shot, photo: undefined }] } };
+    const sdir = new MemDir();
+    const sstate = newSaveState();
+    await saveProject(asRoot(sdir), withPhoto, sstate);
+    await saveProject(asRoot(sdir), without, sstate);
+    await saveProject(asRoot(sdir), withPhoto, sstate);
+    const png = sdir.list().find((f) => f.endsWith(".png"));
+    expect(png && (await sdir.read(png))).toBe("not really a png");
+  });
+
+  it("removes emptied folders even if Finder left a .DS_Store or a folder is already gone", async () => {
+    const p = novel();
+    const dir = new MemDir();
+    const state = newSaveState();
+    await saveProject(asRoot(dir), p, state);
+    await (await dir.at("manuscript/01-parte-prima-la-bora/01-capitolo-1")).getFileHandle(".DS_Store", { create: true });
+    // The second chapter was deleted outside the app.
+    (await dir.at("manuscript/01-parte-prima-la-bora")).entries.delete("02-capitolo-2");
+    await saveProject(asRoot(dir), edit(p, "part-1", { title: "La bora" }), state);
+    expect(dir.list().some((f) => f.startsWith("manuscript/01-parte-prima-la-bora"))).toBe(false);
+  });
+
+  it("refuses folders that are not Nonpaper projects", async () => {
+    await expect(loadProject(asRoot(new MemDir()))).rejects.toBeInstanceOf(NotAProjectError);
+    const other = new MemDir();
+    const f = await other.getFileHandle("project.json", { create: true });
+    f.data = new Blob([JSON.stringify({ format: "something-else" })]);
+    await expect(loadProject(asRoot(other))).rejects.toBeInstanceOf(NotAProjectError);
+  });
+});

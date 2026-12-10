@@ -93,7 +93,9 @@ function frontMatter(node: BinderNode) {
 }
 
 function stripFrontMatter(md: string) {
-  return md.replace(/^---\n[\s\S]*?\n---\n+/, "");
+  // Files edited in other apps may have Windows line endings.
+  // The closing --- may also be the very end of the file, when another editor drops the last line break.
+  return md.replace(/^\uFEFF?---\r?\n[\s\S]*?\r?\n---(?:(?:\r?\n)+|$)/, "");
 }
 
 /* ---------- Paths ---------- */
@@ -185,13 +187,33 @@ async function readFile(root: FileSystemDirectoryHandle, path: string): Promise<
 }
 
 async function removeFile(root: FileSystemDirectoryHandle, path: string) {
+  const parts = path.split("/").filter(Boolean);
+  const name = parts.pop()!;
   try {
-    const parts = path.split("/").filter(Boolean);
-    const name = parts.pop()!;
     await (await dirAt(root, parts, false)).removeEntry(name);
   } catch {
     /* already gone */
   }
+  // Then the folders left empty (a renamed or deleted chapter), innermost first.
+  // A folder that still holds something refuses to go: that is where we stop.
+  // One that is already gone (deleted outside the app) is skipped, and its parent still checked.
+  while (parts.length) {
+    const dir = parts.pop()!;
+    try {
+      const parent = await dirAt(root, parts, false);
+      await dropFinderLeftovers(await parent.getDirectoryHandle(dir));
+      await parent.removeEntry(dir);
+    } catch (e) {
+      if ((e as DOMException)?.name !== "NotFoundError") break;
+    }
+  }
+}
+
+/** Finder writes .DS_Store into any folder it shows: in a folder with nothing else, it must not keep the folder alive. */
+async function dropFinderLeftovers(dir: FileSystemDirectoryHandle) {
+  const names: string[] = [];
+  for await (const n of (dir as unknown as { keys(): AsyncIterable<string> }).keys()) names.push(n);
+  if (names.length === 1 && names[0] === ".DS_Store") await dir.removeEntry(".DS_Store");
 }
 
 /* ---------- Save ---------- */
@@ -284,7 +306,12 @@ export async function saveProject(root: FileSystemDirectoryHandle, p: ProjectDat
   await writeFile(root, "timeline.json", JSON.stringify(p.timeline, null, 2) + "\n");
 
   // Remove files that belonged to renamed, moved or deleted items.
-  for (const old of state.written) if (!written.has(old)) await removeFile(root, old);
+  for (const old of state.written) {
+    if (written.has(old)) continue;
+    await removeFile(root, old);
+    // The media is no longer on disk: an undo that brings it back must write it again.
+    for (const [key, value] of state.mediaOnDisk) if (value === old || key.endsWith(`:${old}`)) state.mediaOnDisk.delete(key);
+  }
   state.written = written;
 }
 
