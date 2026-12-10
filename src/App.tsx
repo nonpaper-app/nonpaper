@@ -162,6 +162,13 @@ export default function App() {
   const [sceneView, setSceneView] = useState<"script" | "storyboard">("script");
   const [edits, setEdits] = useState(0);
   const markDirty = useCallback(() => setEdits((n) => n + 1), []);
+  const changeDrawing = useCallback(
+    (id: string, els: readonly unknown[]) => {
+      drawings.current[id] = els;
+      markDirty();
+    },
+    [markDirty],
+  );
   const changeSettings = (patch: Partial<Settings>) => setSettings((s) => ({ ...s, ...patch }));
 
   // ⌘, (or Ctrl+,) opens settings, as in Mac apps.
@@ -997,10 +1004,7 @@ export default function App() {
                 title={node.title}
                 saved={drawings.current[node.id]}
                 skeleton={sampleDrawings[node.id]}
-                onChange={(id, els) => {
-                  drawings.current[id] = els;
-                  markDirty();
-                }}
+                onChange={changeDrawing}
               />
             </Suspense>
           )}
