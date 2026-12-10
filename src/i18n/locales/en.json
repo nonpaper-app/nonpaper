@@ -320,7 +320,8 @@
       "proof": "Proofreader",
       "advisor": "Advisor",
       "pdf": "Ask the PDF",
-      "ocr": "Scans (OCR)"
+      "ocr": "Scans (OCR)",
+      "storyboard": "Storyboard"
     },
     "none": "No model",
     "noModels": "No models installed.",
@@ -468,7 +469,24 @@
     },
     "footer_one": "Storyboard: {{count}} shot, {{time}}",
     "footer_other": "Storyboard: {{count}} shots, {{time}}",
-    "pickScene": "Storyboards are made per scene: pick one in the binder."
+    "pickScene": "Storyboards are made per scene: pick one in the binder.",
+    "ai": {
+      "propose": "Suggest shots",
+      "proposing": "Working out the shots…",
+      "title_one": "{{count}} suggested shot",
+      "title_other": "{{count}} suggested shots",
+      "from": "From the local model {{model}}. Keep the ones you need: nothing goes in on its own, and the lines stay the script’s.",
+      "sample": "Example suggestions, made with simple rules: no local model is assigned to storyboards. Pick one in Settings › Local AI.",
+      "keep": "Keep",
+      "discard": "Discard",
+      "keepAll": "Keep all",
+      "discardAll": "Discard all",
+      "noLine": "No line: pick one yourself.",
+      "error": "The model did not answer: {{error}}",
+      "retry": "Try again",
+      "badge": "AI suggestion",
+      "badgeTitle": "Suggested by {{by}}, then kept by you"
+    }
   },
   "export": {
     "title": "Export",

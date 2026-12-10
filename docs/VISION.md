@@ -8,7 +8,7 @@ Open source, local-first writing software inspired by Scrivener, for novelists, 
 Designed for the "old style" writer who needs to do research. In the future it will also be usable via the web and the cloud.
 
 ## Guiding principle: the AI never writes in place of the author
-The AI has only three roles:
+The AI has only four roles:
 
 1. **Researcher**
    - One question sent to several selectable agents (Perplexity, Claude, GPT, Gemini, DeepSeek, Qwen, Kimi, local Ollama), with the answers side by side and their sources.
@@ -23,6 +23,10 @@ The AI has only three roles:
    - Typos, spelling, punctuation, agreement, consistency of names and spellings.
    - Every correction is a **suggestion to accept or reject one by one** (like Word's tracked changes).
    - Respects the author's style: personal dictionary and a list of deliberate choices (dialect, archaisms, unusual punctuation).
+
+4. **Sketch artist** (planned, see "AI help with storyboards and drawings")
+   - Not everyone can draw: from a scene it proposes shots and rough, editable sketches; from a description, a plan or a map.
+   - Like the proofreader, everything it makes is a proposal to keep or discard, and it never touches the text.
 
 **Excluded by choice:** "continue writing", "generate a scene", "rewrite in the style of X", text expansion.
 Manifesto: *the tool does not write for you.*
@@ -204,6 +208,28 @@ Il guardiano del faro.non/
 - Screenplay editor: Courier Prime, industry layout; elements Scene heading, Action, Character, Parenthetical, Dialogue, Transition. Enter moves to the element that usually follows, Tab / Shift-Tab cycle the element, typing `INT. ` / `EXT. ` / `EST. ` makes a scene heading and an all-caps line ending in `:` a transition. Character cues complete from the Characters section (`bru` + Enter → `BRUNO`). A new scene heading inside a scene splits it: a new scene appears in the binder, named after its heading. The status bar estimates pages and minutes (≈ 55 lines a page, a page a minute).
 - Storyboard: a view next to Page, per scene. Each shot has a 16:9 frame to sketch in freehand (mouse, pen or finger) or a photo, framing (extreme long … POV), camera move, duration in seconds and a description, which can be taken from a line of the script. Shots can be reordered. The Animatic plays the shots for their duration with a proportional timeline.
 - Still to do: dual dialogue, revision colours, locked pages, Excalidraw as an alternative frame editor.
+
+## AI help with storyboards and drawings (10 December 2026)
+
+Many writers cannot draw. The AI helps with the picture, never with the words, and always as a proposal to keep or discard.
+
+1. **Shot list** (done in the prototype: "Suggest shots" in the storyboard, `src/ai/shots.ts`). From a screenplay scene the AI proposes shots: framing, camera move, duration and a one-line description taken from the script ("Long shot: the pier at dawn", "Close-up: Bruno does not look at her"). Each proposal is accepted into the storyboard or discarded; nothing is added on its own. The model answers with the number of a script line, never with text, and through a JSON schema (Ollama structured outputs); a kept shot remembers who proposed it (`by`). Without a local model assigned to storyboards, simple rules (establishing shot, then shot / reverse shot between speakers) show how it works. With gemma4:12b on an M-series Mac a five-line scene takes about 40 seconds.
+2. **Editable sketches.** For each shot (done: a small set of marks, figure, bust, line, rect, circle and arrow in the 160 × 90 frame, `src/storyboard/sketch.ts`, turned into ordinary pencil strokes) and, still to do, for drawings in novels ("the floor plan of the tobacconist's with the counter and the back room"), the AI answers with Excalidraw elements: boxes, lines, stick figures, arrows for movement, labels. The result is a rough board the writer moves, fixes and draws over, not a finished picture. A language model is enough, so it also works locally with Ollama.
+3. **Reference images** (later). For mood and light, an image model (the writer's provider, or local through ComfyUI) can make a picture. It goes to Research as a reference, marked "AI-generated", never into a board as if it were the artist's.
+
+Every proposal is logged like the other AI roles (what, which agent, kept or not).
+
+## Bridges to other creative tools (planned, 10 December 2026)
+
+First as exports and imports in the open formats those tools already read; a plugin system comes later, when the formats are stable and there is demand (a plugin would then be a module with `export(project)` and `import(file)`, and in the desktop app it could also talk to running programs).
+
+In order of value:
+- **Animatic for editing**: the storyboard as images with durations in FCPXML and EDL, for DaVinci Resolve, Premiere and Final Cut.
+- **Storyboarder** (Wonder Unit, open source, JSON): storyboards both ways.
+- **Toon Boom Storyboard Pro and Harmony** (XML): the bridge to animation.
+- **Blender**: shots as scenes with Grease Pencil, for previsualisation and 2D animation.
+- **Krita**: drawings as layered files to ink by hand.
+- **Final Draft import** (.fdx), for writers who arrive with a script.
 
 ## Export (prototype, 5 December 2026)
 

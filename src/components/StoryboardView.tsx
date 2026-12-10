@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Eraser,
   ImagePlus,
+  LoaderCircle,
   MessageSquareQuote,
   Pause,
   Play,
@@ -13,9 +14,11 @@ import {
   SkipForward,
   Trash2,
   Undo2,
+  WandSparkles,
 } from "lucide-react";
 import { moves, newShot, shotSizes, strokePath, type Shot, type Stroke } from "../storyboard/types";
 import { Menu } from "./Menu";
+import { proposeShots } from "../ai/shots";
 
 interface Props {
   heading: string;
@@ -23,7 +26,14 @@ interface Props {
   sceneHtml: string;
   shots: Shot[];
   onChange: (shots: Shot[]) => void;
+  /** Where the shot proposals come from: the local model assigned to storyboards, if any. */
+  ai: { ollamaUrl: string; model?: string };
 }
+
+type Proposals =
+  | { state: "busy" }
+  | { state: "error"; error: string }
+  | { state: "ready"; shots: Shot[]; by: string };
 
 /** Lines of the scene a shot can carry: action as it is, dialogue with its character. */
 function sceneLines(html: string): string[] {
@@ -47,13 +57,41 @@ function sceneLines(html: string): string[] {
 
 const fmtSeconds = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 
-export function StoryboardView({ heading, sceneHtml, shots, onChange }: Props) {
+export function StoryboardView({ heading, sceneHtml, shots, onChange, ai }: Props) {
   const { t } = useTranslation();
   const [mode, setMode] = useState<"grid" | "animatic">("grid");
+  const [proposals, setProposals] = useState<Proposals | null>(null);
+  const asking = useRef<AbortController | null>(null);
+  useEffect(() => () => asking.current?.abort(), []);
   const lines = useMemo(() => sceneLines(sceneHtml), [sceneHtml]);
   const total = shots.reduce((n, s) => n + s.seconds, 0);
 
   const update = (id: string, patch: Partial<Shot>) => onChange(shots.map((s) => (s.id === id ? { ...s, ...patch } : s)));
+  const propose = async () => {
+    asking.current?.abort();
+    const ctrl = (asking.current = new AbortController());
+    setMode("grid");
+    setProposals({ state: "busy" });
+    try {
+      const { shots: list, by } = await proposeShots({ heading, lines }, { ollamaUrl: ai.ollamaUrl, model: ai.model, signal: ctrl.signal });
+      if (!ctrl.signal.aborted) setProposals(list.length ? { state: "ready", shots: list, by } : null);
+    } catch (e) {
+      if (!ctrl.signal.aborted) setProposals({ state: "error", error: e instanceof Error ? e.message : String(e) });
+    }
+  };
+  // Kept proposals join the storyboard; the rest stay in the tray until discarded.
+  const keep = (list: Shot[]) => {
+    if (proposals?.state !== "ready") return;
+    onChange([...shots, ...list]);
+    const left = proposals.shots.filter((p) => !list.includes(p));
+    setProposals(left.length ? { ...proposals, shots: left } : null);
+  };
+  const discard = (p: Shot) => {
+    if (proposals?.state !== "ready") return;
+    const left = proposals.shots.filter((x) => x !== p);
+    setProposals(left.length ? { ...proposals, shots: left } : null);
+  };
+
   const move = (i: number, by: number) => {
     const next = [...shots];
     const [s] = next.splice(i, 1);
@@ -89,6 +127,15 @@ export function StoryboardView({ heading, sceneHtml, shots, onChange }: Props) {
         </div>
         <button
           type="button"
+          onClick={propose}
+          disabled={proposals?.state === "busy"}
+          className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] font-medium shadow-[0_0_0_1px_var(--color-rule)] hover:bg-desk-deep disabled:opacity-60"
+        >
+          {proposals?.state === "busy" ? <LoaderCircle size={14} className="animate-spin" aria-hidden /> : <WandSparkles size={14} aria-hidden />}
+          {proposals?.state === "busy" ? t("storyboard.ai.proposing") : t("storyboard.ai.propose")}
+        </button>
+        <button
+          type="button"
           onClick={() => onChange([...shots, newShot()])}
           className="inline-flex items-center gap-1.5 rounded-md bg-ink px-3 py-1.5 text-[13px] font-medium text-paper"
         >
@@ -96,6 +143,16 @@ export function StoryboardView({ heading, sceneHtml, shots, onChange }: Props) {
           {t("storyboard.add")}
         </button>
       </header>
+
+      {proposals && proposals.state !== "busy" && (
+        <ProposalTray
+          proposals={proposals}
+          onKeep={keep}
+          onDiscard={discard}
+          onDiscardAll={() => setProposals(null)}
+          onRetry={propose}
+        />
+      )}
 
       {mode === "animatic" && shots.length > 0 ? (
         <Animatic shots={shots} />
@@ -122,6 +179,67 @@ export function StoryboardView({ heading, sceneHtml, shots, onChange }: Props) {
         </ol>
       )}
     </div>
+  );
+}
+
+/* ---------- The AI's proposals: shown apart from the storyboard, each kept or discarded by the writer ---------- */
+
+function ProposalTray({
+  proposals,
+  onKeep,
+  onDiscard,
+  onDiscardAll,
+  onRetry,
+}: {
+  proposals: Exclude<Proposals, { state: "busy" }>;
+  onKeep: (list: Shot[]) => void;
+  onDiscard: (p: Shot) => void;
+  onDiscardAll: () => void;
+  onRetry: () => void;
+}) {
+  const { t } = useTranslation();
+  const btn = "rounded-md px-2.5 py-1 text-[13px] hover:bg-desk-deep";
+  if (proposals.state === "error")
+    return (
+      <div className="mb-7 flex items-center gap-3 rounded-lg bg-desk-deep px-4 py-3 text-[13.5px]">
+        <p className="mr-auto text-pencil-red">{t("storyboard.ai.error", { error: proposals.error })}</p>
+        <button type="button" onClick={onRetry} className={btn}>{t("storyboard.ai.retry")}</button>
+        <button type="button" onClick={onDiscardAll} className={btn}>{t("storyboard.ai.discard")}</button>
+      </div>
+    );
+  const { shots, by } = proposals;
+  return (
+    <section aria-label={t("storyboard.ai.title", { count: shots.length })} className="arrive mb-9 rounded-xl bg-desk-deep/70 p-4 shadow-[inset_0_0_0_1px_var(--color-rule)]">
+      <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h2 className="text-[14px] font-semibold">{t("storyboard.ai.title", { count: shots.length })}</h2>
+        <p className="mr-auto max-w-[44rem] text-[12.5px] text-graphite">
+          {by === "sample" ? t("storyboard.ai.sample") : t("storyboard.ai.from", { model: by })}
+        </p>
+        <button type="button" onClick={() => onKeep(shots)} className="rounded-md bg-ink px-2.5 py-1 text-[13px] font-medium text-paper">
+          {t("storyboard.ai.keepAll")}
+        </button>
+        <button type="button" onClick={onDiscardAll} className={btn}>{t("storyboard.ai.discardAll")}</button>
+      </div>
+      <ol className="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-4">
+        {shots.map((p) => (
+          <li key={p.id} className="flex flex-col">
+            <Frame shot={p} />
+            <p className="mt-2 flex flex-wrap gap-1.5 text-[12px]">
+              <span className="rounded bg-paper px-1.5 py-0.5">{t(`storyboard.sizes.${p.size}`)}</span>
+              <span className="rounded bg-paper px-1.5 py-0.5">{t(`storyboard.moves.${p.move}`)}</span>
+              <span className="rounded bg-paper px-1.5 py-0.5 tabular-nums">{t("storyboard.seconds", { count: p.seconds })}</span>
+            </p>
+            <p className={`mt-1.5 line-clamp-3 text-[12.5px] ${p.text ? "" : "text-graphite italic"}`}>{p.text || t("storyboard.ai.noLine")}</p>
+            <div className="mt-auto flex gap-1 pt-2">
+              <button type="button" onClick={() => onKeep([p])} className="rounded-md bg-paper px-2.5 py-1 text-[13px] font-medium shadow-[0_0_0_1px_var(--color-rule)] hover:bg-desk">
+                {t("storyboard.ai.keep")}
+              </button>
+              <button type="button" onClick={() => onDiscard(p)} className={btn}>{t("storyboard.ai.discard")}</button>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 
@@ -157,8 +275,15 @@ function ShotCard({
   return (
     <li className="group flex flex-col">
       <div className="mb-1.5 flex items-center gap-1">
-        <span className="mr-auto font-['Courier_Prime',monospace] text-[13px] font-bold tabular-nums">
+        <span className="font-['Courier_Prime',monospace] text-[13px] font-bold tabular-nums">
           {t("storyboard.shot", { n })}
+        </span>
+        <span className="mr-auto pl-1.5">
+          {shot.by && (
+            <span title={t("storyboard.ai.badgeTitle", { by: shot.by === "sample" ? "Nonpaper" : shot.by.replace(/^ollama:/, "") })} className="rounded bg-desk-deep px-1.5 py-0.5 text-[11px] text-graphite">
+              {t("storyboard.ai.badge")}
+            </span>
+          )}
         </span>
         <button type="button" disabled={first} onClick={() => onMove(-1)} aria-label={t("storyboard.earlier")} title={t("storyboard.earlier")} className={icon}>
           <ArrowLeft size={14} />
