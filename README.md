@@ -13,7 +13,7 @@ An heir to Scrivener, designed for people who write "old style" and need to do r
 
 > Status: working prototype. See [docs/VISION.md](docs/VISION.md).
 
-Website: [nonpaper.github.io](https://nonpaper.github.io), with the web app to try at `/app/`.
+Website: [nonpaper-app.github.io/nonpaper](https://nonpaper-app.github.io/nonpaper/), with the web app to try at `/app/`.
 
 ## Run it
 ```
