@@ -9,6 +9,9 @@
   const box = win.parentElement;
   const layers = [...win.querySelectorAll(".layer")];
   const tabs = [...win.querySelectorAll(".tabs button")];
+  const story = document.querySelector(".story");
+  const tl = win.querySelector(".tl");
+  let tlTimer = 0;
     let scale = 1;
   let current = 0;
   let morphs = [];
@@ -114,6 +117,18 @@
     if (n === 1) proofread();
     else run++;
 
+    story.dataset.step = String(n);
+
+    // The timeline shows the story order, then the chronology, and back.
+    clearTimeout(tlTimer);
+    tl.classList.remove("chrono");
+    if (layers[n].classList.contains("ltl") && !reduce) {
+      const flip = (delay) => {
+        tlTimer = setTimeout(() => { tl.classList.toggle("chrono"); flip(3200); }, delay);
+      };
+      flip(2600);
+    }
+
     if (reduce) return;
     const opts = { duration: 780, easing: "cubic-bezier(.2,.75,.1,1)" };
     morphs.push(
@@ -163,6 +178,52 @@
     });
   }
 
+  // ---------- Four papers: the same page in each look, in turn, until the reader picks one ----------
+  const looks = document.querySelector(".looks");
+  if (looks) {
+    const btns = [...looks.querySelectorAll(".seg button")];
+    const sheet = looks.querySelector(".lsheet");
+    let auto = !reduce;
+    let timer = 0;
+    // The look being shown or about to be: set at once, so a click during the fade is never lost.
+    let current = Number(looks.dataset.look);
+    let fade = 0;
+    const pick = (i) => {
+      if (i === current) return;
+      current = i;
+      btns.forEach((b, k) => {
+        b.setAttribute("aria-checked", String(k === i));
+        b.tabIndex = k === i ? 0 : -1; // one Tab stop for the whole group, as with native radios
+      });
+      sheet.classList.remove("swap");
+      void sheet.offsetWidth;
+      sheet.classList.add("swap");
+      clearTimeout(fade);
+      fade = setTimeout(() => { looks.dataset.look = String(i); }, reduce ? 0 : 180);
+    };
+    btns.forEach((b, i) => b.addEventListener("click", () => { auto = false; clearInterval(timer); pick(i); }));
+    looks.querySelector(".seg").addEventListener("keydown", (e) => {
+      const i = btns.indexOf(document.activeElement);
+      if (i < 0 || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+      e.preventDefault();
+      const j = (i + (e.key === "ArrowRight" ? 1 : btns.length - 1)) % btns.length;
+      btns[j].focus();
+      btns[j].click();
+    });
+    new IntersectionObserver(([e]) => {
+      clearInterval(timer);
+      if (e.isIntersecting && auto) timer = setInterval(() => pick((current + 1) % btns.length), 2600);
+    }, { threshold: 0.4 }).observe(looks);
+  }
+
+  // ---------- The sample novel's contents come in when the band is on screen ----------
+  const contents = document.querySelector(".contents");
+  if (contents) {
+    new IntersectionObserver(([e], o) => {
+      if (e.isIntersecting) { contents.classList.add("in"); o.disconnect(); }
+    }, { threshold: 0.3 }).observe(contents);
+  }
+
   // ---------- Night on a timer: scrolling moves the clock; at 21:00 the page goes dark ----------
   const night = document.querySelector(".night");
   if (night) {
@@ -177,6 +238,12 @@
       const t = 20 * 60 + 50 + minutes;
       hh.textContent = String(Math.floor(t / 60));
       mm.textContent = String(t % 60).padStart(2, "0");
+      // Dusk falls over the last minutes before nine, then it is night.
+      const d = Math.min(1, Math.max(0, (p - 0.12) / 0.43));
+      night.style.setProperty("--glow", Math.min(1, d * 2.2).toFixed(3));
+      const dusk = Math.min(1, Math.max(0, (d - 0.5) / 0.35));
+      night.style.setProperty("--dusk", dusk.toFixed(3));
+      night.classList.toggle("dusk", dusk > 0.55);
       night.classList.toggle("dark", minutes >= 10);
     };
     addEventListener("scroll", () => {

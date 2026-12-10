@@ -10,7 +10,7 @@
   "navCode": "Codice",
   "ctaTry": "Prova nel browser",
   "ctaCode": "Leggi il codice su GitHub",
-  "ctaNote": "Gratis e open source. Funziona in Chrome, Edge e Arc; le app per Mac, Windows e Linux sono in arrivo.",
+  "ctaNote": "Gratis e open source. Nel browser funziona in Chrome, Edge e Arc; per Mac, Windows e Linux c’è l’app.",
   "filesTitle": "I tuoi file restano tuoi",
   "filesText": "Un progetto è una cartella di file semplici: Markdown per il testo, Fountain per i copioni, JSON per bacheche e mappe, foto e PDF così come sono. La apri con qualunque editor, la tieni in qualunque cloud, la metti sotto controllo di versione.",
   "nightTitle": "Notturno a orario",
@@ -18,19 +18,43 @@
   "facts": [
     [
       "Open source",
-      "AGPL-3.0. Chiunque può leggere, cambiare e condividere il codice."
+      "AGPL-3.0: chiunque può leggere, cambiare e condividere il codice.",
+      "code-xml"
     ],
     [
       "Senza account",
-      "I progetti stanno sul tuo disco. Non c’è niente a cui iscriversi."
+      "I progetti stanno sul tuo disco. Non c’è niente a cui iscriversi.",
+      "user-round-x"
     ],
     [
       "Formati aperti",
-      "Dentro Markdown e Fountain; fuori PDF, Word, EPUB e Final Draft."
+      "Dentro Markdown e Fountain; fuori PDF, Word, EPUB e Final Draft.",
+      "file-text"
+    ],
+    [
+      "L’AI non scrive per te",
+      "Corregge, cerca e consiglia. Il testo lo scrivi solo tu.",
+      "pen-line"
+    ],
+    [
+      "Salvataggio continuo",
+      "Ogni modifica finisce nella cartella del progetto.",
+      "save"
+    ],
+    [
+      "Modelli sul tuo computer",
+      "Ollama in locale, oppure le chiavi dei provider che scegli.",
+      "cpu"
     ],
     [
       "Dettatura su richiesta",
-      "Quella del sistema, o Qwen3-ASR sul tuo computer se lo chiedi."
+      "Quella del sistema, o Qwen3-ASR sul tuo computer se lo chiedi.",
+      "mic"
+    ],
+    [
+      "Italiano e inglese",
+      "L’interfaccia nelle due lingue ufficiali del progetto.",
+      "languages"
     ]
   ],
   "statusTitle": "A che punto è",
@@ -38,13 +62,13 @@
   "contribute": "Come contribuire",
   "footer": "Nonpaper è software libero con licenza AGPL-3.0.",
   "headline": "Scrivi su carta. Senza carta.",
-  "nightPage": "La Lanterna si è spenta stanotte.",
   "finalTitle": "Prova con il romanzo d’esempio",
   "story": {
     "project": "Il guardiano del faro",
     "views": [
       "Pagina",
       "Bacheca",
+      "Linea del tempo",
       "Copione",
       "Storyboard",
       "Ricerca",
@@ -54,27 +78,66 @@
     "steps": [
       [
         "Scrivi. Poi decidi tu.",
-        "Scrivi scena per scena. La correzione di bozze segna refusi e incoerenze; tu accetti, oppure lasci com’è. Bruno chiama Caterina «Katerina» apposta, e così resta."
+        "Scrivi scena per scena. La correzione di bozze segna refusi e incoerenze; tu accetti, oppure lasci com’è. Bruno chiama Caterina «Katerina» apposta, e così resta.",
+        [
+          "Bozze: refusi, accenti e nomi incoerenti",
+          "Modalità Scrittura e Revisione",
+          "Obiettivo di parole del giorno"
+        ]
       ],
       [
         "Le scene diventano schede.",
-        "Il capitolo si vede dall’alto: sposti le scene sulla bacheca e attacchi i post-it. Accanto ci sono la mappa di chi conosce chi e i luoghi della storia su una carta vera."
+        "Il capitolo si vede dall’alto: sposti le scene sulla bacheca e attacchi i post-it. Accanto ci sono la mappa di chi conosce chi e i luoghi della storia su una carta vera.",
+        [
+          "Schede e post-it per ogni capitolo",
+          "Sposti le scene e il capitolo si riordina",
+          "Mappa dei personaggi, luoghi su una carta vera"
+        ]
+      ],
+      [
+        "La storia nel tempo.",
+        "Ogni scena ha il suo giorno e la sua ora. Leggi il racconto nell’ordine in cui scorre o in quello in cui accade, e apri un ramo «E se…?» per provare un’altra strada senza toccare il manoscritto.",
+        [
+          "Racconto o cronologia, con un clic",
+          "Un filone colorato per ogni personaggio",
+          "Rami «E se…?» da adottare quando vuoi"
+        ]
       ],
       [
         "Se diventa un film, è già un copione.",
-        "L’editor di sceneggiatura impagina intestazioni, personaggi e dialoghi mentre scrivi, con Tab e Invio. Esce in Final Draft, Fountain e PDF di formato standard."
+        "L’editor di sceneggiatura impagina intestazioni, personaggi e dialoghi mentre scrivi, con Tab e Invio. Esce in Final Draft, Fountain e PDF di formato standard.",
+        [
+          "Intestazioni, personaggi, dialoghi, parentetiche",
+          "Tab e Invio al posto del mouse",
+          "Final Draft, Fountain e PDF standard"
+        ]
       ],
       [
         "Ogni scena, inquadrata.",
-        "Schizzi le inquadrature, scegli taglio, movimento e durata, e le rivedi una dopo l’altra come animatic."
+        "Schizzi le inquadrature, scegli taglio, movimento e durata, e le rivedi una dopo l’altra come animatic.",
+        [
+          "Inquadrature disegnate o da foto",
+          "Taglio, movimento di macchina, durata",
+          "Animatic con i tempi veri"
+        ]
       ],
       [
         "La ricerca accanto alla pagina.",
-        "Chiedi a più fonti insieme, confronti le risposte e salvi nel progetto quello che ti serve, con i link. Con le tue chiavi o con un modello sul tuo computer. Nessuno scrive nel tuo testo."
+        "Chiedi a più fonti insieme, confronti le risposte e salvi nel progetto quello che ti serve, con i link. Con le tue chiavi o con un modello sul tuo computer. Nessuno scrive nel tuo testo.",
+        [
+          "Più fonti sulla stessa domanda",
+          "Note salvate nel progetto, con i link",
+          "Con le tue chiavi o un modello sul computer"
+        ]
       ],
       [
         "Quando è finito, è un libro.",
-        "PDF e Word seguono la pagina che imposti: formato, margini, carattere, capitoli su pagina dispari, testatine. L’EPUB 3 passa epubcheck senza errori."
+        "PDF e Word seguono la pagina che imposti: formato, margini, carattere, capitoli su pagina dispari, testatine. L’EPUB 3 passa epubcheck senza errori.",
+        [
+          "PDF e Word impaginati come vuoi",
+          "EPUB 3 valido per epubcheck",
+          "Capitoli su pagina dispari, testatine"
+        ]
       ]
     ],
     "typed": "La bora arrivò prima dell’alba, come un’altro inquilino che non paga l’affitto.",
@@ -224,10 +287,130 @@
     "partTitle": "La bora",
     "chapterN": "1",
     "pageLeft": "12",
-    "pageRight": "13"
+    "pageRight": "13",
+    "timeline": {
+      "modes": [
+        "Racconto",
+        "Cronologia"
+      ],
+      "lines": [
+        "Caterina",
+        "Bruno",
+        "La Lanterna"
+      ],
+      "scenes": [
+        [
+          "14 feb",
+          "06:10",
+          "Il molo",
+          "Bruno dice a Caterina che la Lanterna si è spenta.",
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          "14 feb",
+          "09:30",
+          "La tabaccheria",
+          "Caterina riapre. Entra un cliente che non fuma.",
+          [
+            0,
+            2
+          ]
+        ],
+        [
+          "13 feb",
+          "23:40",
+          "La notte prima",
+          "Un uomo scende dalla Lanterna con una tenaglia.",
+          [
+            2
+          ]
+        ],
+        [
+          "14 feb",
+          "21:00",
+          "La Lanterna",
+          "Bruno porta Caterina in cima. Qualcuno ha tagliato i cavi.",
+          [
+            0,
+            1,
+            2
+          ]
+        ]
+      ],
+      "question": "E se il cliente fosse lui a tagliare i cavi?",
+      "branch": [
+        [
+          "Il cliente torna",
+          "A fine giornata chiede di Bruno."
+        ],
+        [
+          "La tenaglia",
+          "Caterina la trova sul bancone."
+        ]
+      ]
+    },
+    "frags": {
+      "date": "13 feb, 23:40",
+      "place": "Molo Audace",
+      "source": "Rete tranviaria di Trieste",
+      "goal": "412 di 1000 parole"
+    }
   },
   "sub": "Lo spazio per scrivere romanzi e copioni, con la ricerca accanto alla pagina.",
   "navFeatures": "Funzioni",
   "finalText": "Si apre nel browser, senza account. Il progetto d’esempio è già lì.",
-  "hint": "Scorri: lo stesso racconto cambia forma."
+  "hint": "Scorri: lo stesso racconto cambia forma.",
+  "nightChip": "Notturno dalle 21:00",
+  "looks": {
+    "title": "Quattro carte, lo stesso testo.",
+    "text": "Minimale, Editoriale, Scrivania, Notturno: l’aspetto cambia tutta l’app, dalla pagina ai pannelli. Il testo resta Markdown.",
+    "names": [
+      "Minimale",
+      "Editoriale",
+      "Scrivania",
+      "Notturno"
+    ],
+    "label": "Aspetto"
+  },
+  "factsTitle": "Le basi",
+  "sample": {
+    "title": "Il guardiano del faro",
+    "kind": "Romanzo d’esempio",
+    "items": [
+      [
+        "4",
+        "scene",
+        "pages"
+      ],
+      [
+        "2",
+        "personaggi",
+        "people"
+      ],
+      [
+        "4",
+        "luoghi",
+        "places"
+      ],
+      [
+        "1",
+        "mappa",
+        "graph"
+      ],
+      [
+        "2",
+        "tavole",
+        "sketch"
+      ],
+      [
+        "1",
+        "ricerca",
+        "research"
+      ]
+    ]
+  },
+  "ctaDownload": "Scarica l’app"
 }

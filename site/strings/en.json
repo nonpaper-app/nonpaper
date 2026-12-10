@@ -10,7 +10,7 @@
   "navCode": "Code",
   "ctaTry": "Try it in the browser",
   "ctaCode": "Read the code on GitHub",
-  "ctaNote": "Free and open source. Runs in Chrome, Edge and Arc; apps for Mac, Windows and Linux are on the way.",
+  "ctaNote": "Free and open source. In the browser it runs in Chrome, Edge and Arc; for Mac, Windows and Linux there is the app.",
   "filesTitle": "Your files stay yours",
   "filesText": "A project is a folder of plain files: Markdown for the text, Fountain for scripts, JSON for boards and maps, your photos and PDFs as they are. Open it with any editor, keep it in any cloud, put it under version control.",
   "nightTitle": "Night on a timer",
@@ -18,19 +18,43 @@
   "facts": [
     [
       "Open source",
-      "AGPL-3.0. Anyone can read, change and share the code."
+      "AGPL-3.0: anyone can read, change and share the code.",
+      "code-xml"
     ],
     [
       "No account",
-      "Projects live on your disk. There is nothing to sign up for."
+      "Projects live on your disk. There is nothing to sign up for.",
+      "user-round-x"
     ],
     [
       "Open formats",
-      "Markdown and Fountain inside; PDF, Word, EPUB and Final Draft out."
+      "Markdown and Fountain inside; PDF, Word, EPUB and Final Draft out.",
+      "file-text"
+    ],
+    [
+      "The AI doesn’t write for you",
+      "It proofreads, searches and advises. Only you write the text.",
+      "pen-line"
+    ],
+    [
+      "Always saved",
+      "Every change goes straight into the project folder.",
+      "save"
+    ],
+    [
+      "Models on your computer",
+      "Ollama locally, or the keys of the providers you choose.",
+      "cpu"
     ],
     [
       "Dictation on request",
-      "The system’s dictation, or Qwen3-ASR on your computer if you ask for it."
+      "The system’s own, or Qwen3-ASR on your computer if you ask for it.",
+      "mic"
+    ],
+    [
+      "Italian and English",
+      "The interface in the project’s two official languages.",
+      "languages"
     ]
   ],
   "statusTitle": "Where it stands",
@@ -38,13 +62,13 @@
   "contribute": "How to contribute",
   "footer": "Nonpaper is free software under the AGPL-3.0 licence.",
   "headline": "Paper, without the paper.",
-  "nightPage": "The Lanterna went out last night.",
   "finalTitle": "Try it with the sample novel",
   "story": {
     "project": "The Lighthouse Keeper",
     "views": [
       "Page",
       "Corkboard",
+      "Timeline",
       "Script",
       "Storyboard",
       "Research",
@@ -54,27 +78,66 @@
     "steps": [
       [
         "You write. Then you decide.",
-        "Write scene by scene. Proofreading marks typos and inconsistencies; you accept them, or leave them as they are. Bruno calls Caterina “Katerina” on purpose, so it stays."
+        "Write scene by scene. Proofreading marks typos and inconsistencies; you accept them, or leave them as they are. Bruno calls Caterina “Katerina” on purpose, so it stays.",
+        [
+          "Proofs: typos, accents, inconsistent names",
+          "Writing and Revision modes",
+          "A daily word goal"
+        ]
       ],
       [
         "Scenes become cards.",
-        "See the chapter from above: move scenes around the corkboard and pin post-its. Next to it, the map of who knows whom and the places of the story on a real map."
+        "See the chapter from above: move scenes around the corkboard and pin post-its. Next to it, the map of who knows whom and the places of the story on a real map.",
+        [
+          "Cards and post-its for every chapter",
+          "Move scenes and the chapter reorders itself",
+          "A map of who knows whom, places on a real map"
+        ]
+      ],
+      [
+        "The story in time.",
+        "Every scene has its day and hour. Read the story in the order it runs or in the order it happens, and open a “What if…?” branch to try another road without touching the manuscript.",
+        [
+          "Story order or chronology, in one click",
+          "A coloured plotline for each character",
+          "“What if…?” branches to adopt when you like"
+        ]
       ],
       [
         "If it becomes a film, it’s already a script.",
-        "The screenplay editor formats scene headings, cues and dialogue as you type, with Tab and Enter. It exports to Final Draft, Fountain and industry-format PDF."
+        "The screenplay editor formats scene headings, cues and dialogue as you type, with Tab and Enter. It exports to Final Draft, Fountain and industry-format PDF.",
+        [
+          "Scene headings, characters, dialogue, parentheticals",
+          "Tab and Enter instead of the mouse",
+          "Final Draft, Fountain and standard PDF"
+        ]
       ],
       [
         "Every scene, in shots.",
-        "Sketch the shots, set framing, camera move and length, and play them back one after another as an animatic."
+        "Sketch the shots, set framing, camera move and length, and play them back one after another as an animatic.",
+        [
+          "Shots drawn or from photos",
+          "Framing, camera move, duration",
+          "An animatic at real timing"
+        ]
       ],
       [
         "Research beside the page.",
-        "Ask several sources at once, compare the answers and keep what you need in the project, with its links. With your own keys or a model on your computer. Nothing writes in your text."
+        "Ask several sources at once, compare the answers and keep what you need in the project, with its links. With your own keys or a model on your computer. Nothing writes in your text.",
+        [
+          "Several sources on the same question",
+          "Notes saved in the project, with links",
+          "Your own keys or a model on your computer"
+        ]
       ],
       [
         "When it’s done, it’s a book.",
-        "PDF and Word follow the page you set: size, margins, typeface, chapters on right-hand pages, running heads. EPUB 3 passes epubcheck with no errors."
+        "PDF and Word follow the page you set: size, margins, typeface, chapters on right-hand pages, running heads. EPUB 3 passes epubcheck with no errors.",
+        [
+          "PDF and Word laid out your way",
+          "EPUB 3 that passes epubcheck",
+          "Chapters on odd pages, running heads"
+        ]
       ]
     ],
     "typed": "The bora came before dawn, like a lodger who never pay’s the rent.",
@@ -224,10 +287,130 @@
     "partTitle": "The bora",
     "chapterN": "1",
     "pageLeft": "12",
-    "pageRight": "13"
+    "pageRight": "13",
+    "timeline": {
+      "modes": [
+        "Story",
+        "Chronology"
+      ],
+      "lines": [
+        "Caterina",
+        "Bruno",
+        "The Lanterna"
+      ],
+      "scenes": [
+        [
+          "14 Feb",
+          "06:10",
+          "The pier",
+          "Bruno tells Caterina the Lanterna has gone out.",
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          "14 Feb",
+          "09:30",
+          "The tobacconist’s",
+          "Caterina reopens. A customer comes in who doesn’t smoke.",
+          [
+            0,
+            2
+          ]
+        ],
+        [
+          "13 Feb",
+          "23:40",
+          "The night before",
+          "A man climbs down the Lanterna with wire cutters.",
+          [
+            2
+          ]
+        ],
+        [
+          "14 Feb",
+          "21:00",
+          "The Lanterna",
+          "Bruno takes Caterina to the top. Someone has cut the cables.",
+          [
+            0,
+            1,
+            2
+          ]
+        ]
+      ],
+      "question": "What if the customer cut the cables himself?",
+      "branch": [
+        [
+          "The customer returns",
+          "At closing time he asks for Bruno."
+        ],
+        [
+          "The wire cutters",
+          "Caterina finds them on the counter."
+        ]
+      ]
+    },
+    "frags": {
+      "date": "13 Feb, 23:40",
+      "place": "Molo Audace",
+      "source": "Trieste tramway network",
+      "goal": "412 of 1000 words"
+    }
   },
   "sub": "A place to write novels and scripts, with your research beside the page.",
   "navFeatures": "Features",
   "finalText": "It opens in the browser, no account. The sample project is already there.",
-  "hint": "Scroll: the same story changes shape."
+  "hint": "Scroll: the same story changes shape.",
+  "nightChip": "Night from 21:00",
+  "looks": {
+    "title": "Four papers, the same text.",
+    "text": "Minimal, Editorial, Desk, Night: the look changes the whole app, from the page to the panels. The text stays Markdown.",
+    "names": [
+      "Minimal",
+      "Editorial",
+      "Desk",
+      "Night"
+    ],
+    "label": "Look"
+  },
+  "factsTitle": "The basics",
+  "sample": {
+    "title": "The Lighthouse Keeper",
+    "kind": "Sample novel",
+    "items": [
+      [
+        "4",
+        "scenes",
+        "pages"
+      ],
+      [
+        "2",
+        "characters",
+        "people"
+      ],
+      [
+        "4",
+        "places",
+        "places"
+      ],
+      [
+        "1",
+        "map",
+        "graph"
+      ],
+      [
+        "2",
+        "drawings",
+        "sketch"
+      ],
+      [
+        "1",
+        "research note",
+        "research"
+      ]
+    ]
+  },
+  "ctaDownload": "Download the app"
 }

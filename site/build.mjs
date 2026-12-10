@@ -5,12 +5,32 @@
 // Usage: node site/build.mjs   (after `pnpm build` to include the app)
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
 const out = join(root, "dist-site");
 const REPO = process.env.NONPAPER_REPO ?? "https://github.com/nonpaper/nonpaper";
+
+// Icons: the app's own set (Lucide, ISC), taken from the icon modules' own exports and inlined.
+// Loaded before the pages are written, so that a missing or reshaped icon stops the build with its name.
+const ICONS = join(root, "node_modules/lucide-react/dist/esm/icons");
+const iconNodes = new Map();
+async function loadIcons(names) {
+  for (const name of names) {
+    if (iconNodes.has(name)) continue;
+    const file = join(ICONS, `${name}.mjs`);
+    if (!existsSync(file)) throw new Error(`Lucide icon "${name}" not found in ${ICONS}`);
+    const mod = await import(pathToFileURL(file).href);
+    const node = mod.__iconData?.node ?? mod.__iconNode;
+    if (!Array.isArray(node)) throw new Error(`Lucide icon "${name}": no __iconData or __iconNode export (did lucide-react change its layout?)`);
+    iconNodes.set(name, node);
+  }
+}
+function icon(name) {
+  const body = iconNodes.get(name).map(([tag, attrs]) => `<${tag} ${Object.entries(attrs).filter(([k]) => k !== "key").map(([k, v]) => `${k}="${v}"`).join(" ")}/>`).join("");
+  return `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
+}
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -42,11 +62,27 @@ const proofPara = (text, fixes) =>
   });
 const bookPara = (text, fixes) =>
   esc(text).replace(/\{(\d)\}/g, (_, n) => esc(fixes[n].decision === "accept" ? fixes[n].to : fixes[n].from));
+// The page as the proofreader shows it: the marks it found, not yet decided.
+const markedPara = (text, fixes) =>
+  esc(text).replace(/\{(\d)\}/g, (_, n) => (fixes[n].decision === "accept" ? `<u>${esc(fixes[n].from)}</u>` : esc(fixes[n].from)));
+
+// Small drawings of what is inside the sample project (viewBox 120×72), shown faint behind each count.
+const ARTS = {
+  pages: '<rect x="54" y="6" width="40" height="52" rx="2"/><rect x="62" y="12" width="40" height="52" rx="2"/><rect x="70" y="18" width="40" height="52" rx="2"/><path d="M77 30h26M77 36h26M77 42h20M77 48h24M77 54h14"/>',
+  people: '<circle cx="62" cy="28" r="9"/><path d="M46 62c0-10 7-16 16-16s16 6 16 16"/><circle cx="92" cy="24" r="8"/><path d="M80 52c2-8 7-12 12-12s14 4 14 16"/>',
+  places: '<path d="M40 70c6-10 2-18 10-24s14-2 20-10 4-16 12-22 18-4 28-6"/><path d="M60 36c0-6 4-10 9-10s9 4 9 10c0 7-9 14-9 14s-9-7-9-14z"/><circle cx="69" cy="36" r="2.5"/><path d="M92 20c0-4 3-7 6-7s6 3 6 7c0 5-6 10-6 10s-6-5-6-10z"/>',
+  graph: '<circle cx="56" cy="22" r="6"/><circle cx="96" cy="16" r="6"/><circle cx="78" cy="50" r="6"/><circle cx="108" cy="58" r="5"/><path d="M61 25l12 20M91 19l-9 26M84 52l19 5M62 22l28-5"/>',
+  sketch: '<rect x="44" y="10" width="72" height="46" rx="3"/><path d="M44 42h72M86 42l2-20h5l2 20M87 22v-4h7v4M50 22q8-3 16 0M52 30q8-3 16 0M44 50q5-2 9 0t9 0 9 0 9 0 9 0 9 0 9 0"/>',
+  research: '<rect x="48" y="8" width="64" height="58" rx="4"/><path d="M56 20h40M56 32h48M56 38h40M56 50h44M56 56h30"/><circle cx="102" cy="20" r="5"/><path d="M106 24l4 4"/>',
+};
+
 const words = (text) =>
   esc(text).split(" ").map((w, i) => `<span class="w" style="--i:${i}">${w}</span>`).join(" ");
 
 function stage(t) {
   const s = t.story;
+  const tl = s.timeline;
+  const f = s.frags;
   const tabs = s.views.map((v, i) => `<button type="button" data-go="${i + 1}">${esc(v)}</button>`).join("");
   const cards = s.fixes.map((f, i) => `
         <div class="pcard" data-i="${i}">
@@ -111,6 +147,25 @@ function stage(t) {
           </div>
         </section>
 
+
+        <section class="layer ltl">
+          <div class="tl">
+            <p class="tlh" data-k="title"><b>${esc(s.views[2])}</b><span class="modes"><span>${esc(tl.modes[0])}</span><span>${esc(tl.modes[1])}</span></span><span class="plines">${tl.lines.map((n, i) => `<i style="--c: var(--pl${i})">${esc(n)}</i>`).join("")}</span></p>
+            <div class="tlb">
+              <span class="rail"></span>
+              ${tl.scenes.map(([d, h, title, syn, ls], i) => `<div class="sc" data-i="${i}" style="--n:${i}"${i === 1 ? ' data-k="p1"' : ""}>
+                <p class="when"><b>${esc(d)}</b>${esc(h)}</p><span class="dot"></span>
+                <div class="tcard"><p class="tt">${esc(title)}<span>${ls.map((l) => `<i style="--c: var(--pl${l})"></i>`).join("")}</span></p><p class="ts">${esc(syn)}</p></div>
+              </div>`).join("\n              ")}
+              <div class="branch" data-k="panel">
+                <svg class="fork" viewBox="0 0 60 240" preserveAspectRatio="none"><path pathLength="1" d="M0 42H8Q26 42 26 60V236"/></svg>
+                <p class="q"><svg viewBox="0 0 24 24"><path d="M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9"/></svg>${esc(tl.question)}</p>
+                ${tl.branch.map(([title, syn], i) => `<div class="wcard" style="--n:${i}"><p class="tt">${esc(title)}</p><p class="ts">${esc(syn)}</p></div>`).join("")}
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section class="layer l3">
           <div class="script">
           ${script}
@@ -148,6 +203,14 @@ function stage(t) {
       </div>
     </div>
   </div>
+  <div class="frags" aria-hidden="true">
+    <p class="frag f-post" style="--tx: 60%; --ty: 10%">${esc(s.postits[0])}</p>
+    <p class="frag f-date" style="--tx: 70%; --ty: 120%"><span class="pdot"></span><b>${esc(f.date)}</b>${esc(tl.scenes[2][2])}</p>
+    <p class="frag f-place" style="--tx: -90%; --ty: 160%"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>${esc(f.place)}</p>
+    <figure class="frag f-shot" style="--tx: -70%; --ty: -60%"><svg viewBox="0 0 160 90">${SKETCHES[0].map((d) => `<path d="${d}"/>`).join("")}</svg><figcaption><b>1</b> ${esc(s.shots[0][1])}</figcaption></figure>
+    <p class="frag f-src" style="--tx: 20%; --ty: -200%"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>${esc(f.source)}</p>
+    <p class="frag f-goal" style="--tx: -40%; --ty: 220%"><span class="meter"><i></i></span>${esc(f.goal)}</p>
+  </div>
 </div>`;
 }
 
@@ -155,10 +218,12 @@ function page(t) {
   const r = t.root;
   const app = `${r}app/?lang=${t.lang}`;
   const s = t.story;
-  const steps = s.steps.map(([h, p], i) => `
-    <div class="step" id="step-${i + 1}" data-step="${i + 1}">
+  const steps = s.steps.map(([h, p, points], i) => `
+    <div class="step" id="step-${i + 1}" data-step="${i + 1}" >
+      <p class="kicker"><span>${i + 1}</span>${esc(s.views[i])}</p>
       <h2>${esc(h)}</h2>
-      <p>${esc(p)}</p>
+      <p class="lede">${esc(p)}</p>
+      <ul class="points">${points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
     </div>`).join("");
   return `<!DOCTYPE html>
 <html lang="${t.lang}">
@@ -190,21 +255,36 @@ function page(t) {
 </header>
 
 <main>
-<section class="hero">
-  <span class="icon" aria-hidden="true">${LOGO}</span>
-  <h1>Nonpaper</h1>
-  <p class="sub">${esc(t.sub)}</p>
-  <p class="ctas">
-    <a class="btn" href="${app}">${esc(t.ctaTry)}</a>
-    <a class="link" href="${REPO}">${esc(t.ctaCode)}</a>
-  </p>
-  <p class="note">${esc(t.ctaNote)}</p>
-</section>
-
-<section class="story" id="tour" aria-label="${esc(s.viewsLabel)}">
+<section class="story" id="tour" aria-label="${esc(s.viewsLabel)}" data-step="0">
   <div class="stage-col">${stage(t)}</div>
   <div class="steps">
-    <div class="step intro" data-step="0"><p>${esc(t.hint)}</p></div>${steps}
+    <header class="hero step intro" data-step="0">
+      <h1>${t.headline.split(/(?<=\.) /).map((l) => `<span>${esc(l)}</span>`).join(" ")}</h1>
+      <p class="sub">${esc(t.sub)}</p>
+      <p class="ctas">
+        <a class="btn" href="${app}">${esc(t.ctaTry)}</a>
+        <a class="link" href="${REPO}">${esc(t.ctaCode)}</a>
+      </p>
+      <p class="note">${esc(t.ctaNote)} <a href="${REPO}/releases/latest">${esc(t.ctaDownload)}</a></p>
+      <p class="scroll-hint">${esc(t.hint)}</p>
+    </header>${steps}
+  </div>
+</section>
+
+<section class="looks" aria-labelledby="looks" data-look="0">
+  <div class="looks-head">
+    <div>
+      <h2 id="looks">${esc(t.looks.title)}</h2>
+      <p>${esc(t.looks.text)}</p>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="${esc(t.looks.label)}">${t.looks.names.map((n, i) => `<button type="button" role="radio" aria-checked="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-look="${i}">${esc(n)}</button>`).join("")}</div>
+  </div>
+  <div class="ldesk" aria-hidden="true">
+    <div class="lsheet">
+      <p class="lt">${esc(s.scene)}</p>
+      <p class="lm">${esc(s.sceneMeta)}</p>
+      ${s.paras.map((p) => `<p>${bookPara(p, s.fixes)}</p>`).join("\n      ")}
+    </div>
   </div>
 </section>
 
@@ -214,37 +294,67 @@ function page(t) {
       <h2 id="night">${esc(t.nightTitle)}</h2>
       <p>${esc(t.nightText)}</p>
     </div>
-    <div class="nightdemo" aria-hidden="true">
-      <p class="clock"><span class="hh">20</span>:<span class="mm">50</span></p>
-      <div class="mini"><p>${esc(t.nightPage)}</p><span></span><span></span><span></span><span></span></div>
+    <p class="clock" aria-hidden="true"><span class="hh">20</span><span class="sep">:</span><span class="mm">50</span></p>
+    <div class="nwin" aria-hidden="true">
+      <div class="nchrome"><span class="mark">${LOGO}<b>nonpaper</b></span><span class="chip"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>${esc(t.nightChip)}</span></div>
+      <div class="nbody">
+        <ul class="nbinder">${s.cards.map(([title], i) => `<li${i === 0 ? ' class="on"' : ""}>${esc(title)}</li>`).join("")}</ul>
+        <div class="nsheet">
+          <p class="nt">${esc(s.scene)}</p>
+          ${s.paras.slice(0, 2).map((p) => `<p>${bookPara(p, s.fixes)}</p>`).join("\n          ")}
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="row files" aria-labelledby="files">
-  <div class="text">
-    <h2 id="files">${esc(t.filesTitle)}</h2>
-    <p>${esc(t.filesText)}</p>
+<section class="band files-band" aria-labelledby="files">
+  <div class="row files">
+    <div class="text">
+      <h2 id="files">${esc(t.filesTitle)}</h2>
+      <p>${esc(t.filesText)}</p>
+    </div>
+    <pre aria-label="${esc(t.filesTitle)}">${tree}</pre>
   </div>
-  <pre aria-label="${esc(t.filesTitle)}">${tree}</pre>
 </section>
 
-<section class="facts">
+<section class="facts" aria-labelledby="facts">
+  <div class="deco" aria-hidden="true">
+    <div class="dsheet d1"><span class="wmark">${LOGO}</span></div><div class="dsheet d2"></div><div class="dsheet d3"></div>
+  </div>
+  <h2 id="facts">${esc(t.factsTitle)}</h2>
   <dl>
-    ${t.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("\n    ")}
+    ${t.facts.map(([k, v, ic]) => `<div><dt>${icon(ic)}${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("\n    ")}
   </dl>
 </section>
 
-<section class="final" aria-labelledby="final">
-  <h2 id="final">${esc(t.finalTitle)}</h2>
-  <p>${esc(t.finalText)}</p>
-  <p class="ctas"><a class="btn" href="${app}">${esc(t.ctaTry)}</a></p>
-  <p class="status"><b>${esc(t.statusTitle)}.</b> ${esc(t.statusText)} <a href="${REPO}/blob/main/CONTRIBUTING.md">${esc(t.contribute)}</a></p>
+<section class="band final-band" aria-labelledby="final">
+  <div class="deco" aria-hidden="true"><span class="wmark">${LOGO}</span></div>
+  <div class="final">
+    <div class="final-text">
+      <h2 id="final">${esc(t.finalTitle)}</h2>
+      <p class="final-lede">${esc(t.finalText)}</p>
+      <p class="ctas"><a class="btn light" href="${app}">${esc(t.ctaTry)}</a><a class="link" href="${REPO}">${esc(t.ctaCode)}</a></p>
+      <p class="status"><b>${esc(t.statusTitle)}.</b> ${esc(t.statusText)} <a href="${REPO}/blob/main/CONTRIBUTING.md">${esc(t.contribute)}</a></p>
+    </div>
+    <div class="sample" aria-hidden="true">
+      <div class="sheet3d">
+        <div class="psheet">
+          <p class="phead"><span>${LOGO}${esc(t.sample.title)}</span><span>${esc(s.chapter)}</span></p>
+          <p class="ptitle">${esc(s.scene)}</p>
+          <p class="pmeta">${esc(s.sceneMeta)}</p>
+          ${s.paras.map((p) => `<p>${markedPara(p, s.fixes)}</p>`).join("\n          ")}
+          <p class="pfoot"><span>${esc(t.sample.kind)}</span><span>1</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <ul class="contents" aria-label="${esc(t.sample.kind)}">${t.sample.items.map(([n, label, art], i) => `<li style="--n:${i}"><svg viewBox="0 0 120 72" aria-hidden="true">${ARTS[art]}</svg><b>${n}</b><span>${esc(label)}</span></li>`).join("")}</ul>
 </section>
 </main>
 
 <footer class="foot">
-  <p>${esc(t.footer)} <a href="${REPO}">GitHub</a></p>
+  <p><span class="flogo">${LOGO}Nonpaper</span><span>${esc(t.footer)} <a href="${REPO}">GitHub</a></span></p>
 </footer>
 </body>
 </html>
@@ -255,6 +365,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, "it"), { recursive: true });
 for (const lang of ["en", "it"]) {
   const t = JSON.parse(readFileSync(join(here, "strings", `${lang}.json`), "utf8"));
+  await loadIcons(t.facts.map((f) => f[2]));
   writeFileSync(join(out, lang === "en" ? "index.html" : "it/index.html"), page(t));
 }
 // Only the social preview images are used now.
@@ -271,6 +382,7 @@ cpSync(join(ff, "ia-writer-quattro/files/ia-writer-quattro-latin-400-normal.woff
 cpSync(join(ff, "ia-writer-quattro/files/ia-writer-quattro-latin-700-normal.woff2"), join(out, "fonts/quattro-bold.woff2"));
 cpSync(join(ff, "courier-prime/files/courier-prime-latin-400-normal.woff2"), join(out, "fonts/courier-prime.woff2"));
 cpSync(join(fs, "literata/files/literata-latin-opsz-normal.woff2"), join(out, "fonts/literata.woff2"));
+cpSync(join(fs, "eb-garamond/files/eb-garamond-latin-wght-normal.woff2"), join(out, "fonts/garamond.woff2"));
 // GitHub Pages: serve files as they are (no Jekyll).
 writeFileSync(join(out, ".nojekyll"), "");
 if (existsSync(join(root, "dist/index.html"))) cpSync(join(root, "dist"), join(out, "app"), { recursive: true });
