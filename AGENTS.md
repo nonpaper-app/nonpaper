@@ -8,3 +8,4 @@
 - i18n from the first commit: UI strings never go in code. They live in `src/i18n/locales/it.json` and `en.json` (Italian and English are official; other languages come from contributors).
 - Never use native `<select>` elements in the UI: use custom menus (`src/components/Menu.tsx`) or segmented controls.
 - Current status: web prototype (Vite + React + TypeScript). Projects are saved as `.non` folders through the File System Access API (Chrome, Edge, Arc); see `src/project/format.ts` and docs/VISION.md.
+- Before committing: `pnpm typecheck` and `pnpm test`. `src/project/format.test.ts` checks that `.non` projects open as they were saved and that renaming, moving or deleting leaves no stray files: extend it when the format changes.
