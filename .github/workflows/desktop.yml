@@ -1,0 +1,67 @@
+# Builds the desktop app for Mac, Windows and Linux and attaches it to a draft GitHub Release.
+# Run it by pushing a version tag (git tag v0.1.0 && git push --tags), then publish the draft by hand.
+# The builds are not signed: the release notes say how to open them the first time.
+name: Desktop
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest # Apple Silicon
+            args: --target aarch64-apple-darwin
+            rust: aarch64-apple-darwin
+          - os: macos-latest # Intel, cross-built
+            args: --target x86_64-apple-darwin
+            rust: x86_64-apple-darwin
+          - os: windows-latest
+            args: ""
+            rust: ""
+          - os: ubuntu-22.04
+            args: ""
+            rust: ""
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust }}
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tauriScript: pnpm tauri
+          args: ${{ matrix.args }}
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
+          releaseName: Nonpaper ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
+          releaseDraft: true
+          releaseBody: |
+            Nonpaper for Mac (Apple Silicon and Intel), Windows and Linux.
+
+            These builds are not signed yet, so the system asks before opening them the first time:
+            - **Mac**: open the `.dmg` and drag Nonpaper to Applications. The first time, macOS refuses to open it: go to System Settings → Privacy & Security and click "Open Anyway". If it says the app is damaged, run `xattr -cr /Applications/Nonpaper.app` in Terminal.
+            - **Windows**: if SmartScreen stops the installer, click "More info" → "Run anyway". Dictation uses the system's (Win+H).
+            - **Linux**: `.deb` for Debian and Ubuntu, `.AppImage` for the rest (make it executable first).

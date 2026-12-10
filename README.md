@@ -23,5 +23,8 @@ pnpm desktop    # desktop app (Tauri; needs Rust)
 pnpm site       # builds the website and the web app into dist-site/
 ```
 
+## Release the desktop app
+Push a version tag (`git tag v0.1.0 && git push --tags`): the Desktop workflow builds the app for Mac (Apple Silicon and Intel), Windows and Linux and attaches it to a draft release, which you publish by hand. The builds are not signed yet; the release notes tell people how to open them. Keep the version in `src-tauri/tauri.conf.json` in step with the tag.
+
 ## License
 [AGPL-3.0](LICENSE). Contributions require the [DCO](CONTRIBUTING.md).
