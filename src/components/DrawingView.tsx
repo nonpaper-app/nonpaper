@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Excalidraw, convertToExcalidrawElements, restoreElements } from "@excalidraw/excalidraw";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
@@ -8,6 +8,13 @@ import "@excalidraw/excalidraw/index.css";
 (window as unknown as { EXCALIDRAW_ASSET_PATH: string }).EXCALIDRAW_ASSET_PATH = import.meta.env.BASE_URL;
 
 type Elements = readonly unknown[];
+
+// Stable across renders: a new object here makes Excalidraw update, and that fires onChange again.
+const UI_OPTIONS = { canvasActions: { loadScene: false, saveToActiveFile: false, toggleTheme: false } } as const;
+
+/** Changes whenever an element is added, removed or edited (Excalidraw bumps `version` on every edit). */
+const sceneVersion = (elements: Elements) =>
+  (elements as readonly { id: string; version: number }[]).reduce((s, e) => s + e.version, 0) * 1e4 + elements.length;
 
 interface Props {
   id: string;
@@ -30,6 +37,20 @@ export default function DrawingView({ id, title, saved, skeleton, onChange }: Pr
   }));
 
   const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null);
+
+  // Excalidraw calls onChange on every pointer move, scroll and selection too: only real edits
+  // reach the parent, otherwise its re-render updates Excalidraw, which calls onChange again, forever.
+  // A drawing built from its skeleton differs from what was saved, so it is kept as soon as it opens.
+  const lastVersion = useRef(sceneVersion(saved ?? []));
+  const handleChange = useCallback(
+    (elements: Elements) => {
+      const v = sceneVersion(elements);
+      if (v === lastVersion.current) return;
+      lastVersion.current = v;
+      onChange(id, elements);
+    },
+    [id, onChange],
+  );
 
   useEffect(() => {
     if (!api) return;
@@ -91,8 +112,8 @@ export default function DrawingView({ id, title, saved, skeleton, onChange }: Pr
           excalidrawAPI={setApi}
           theme={document.documentElement.dataset.theme === "notturno" ? "dark" : "light"}
           langCode={i18n.language.startsWith("it") ? "it-IT" : "en"}
-          onChange={(elements) => onChange(id, elements)}
-          UIOptions={{ canvasActions: { loadScene: false, saveToActiveFile: false, toggleTheme: false } }}
+          onChange={handleChange}
+          UIOptions={UI_OPTIONS}
         />
       </div>
     </div>
