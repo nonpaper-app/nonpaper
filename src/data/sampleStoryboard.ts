@@ -1,18 +1,7 @@
-import type { Shot, Stroke } from "../storyboard/types";
+import type { Shot } from "../storyboard/types";
+import { figure, line } from "../storyboard/sketch";
 
 /** A rough sketch of the first scene of the sample, drawn with a few pencil lines. */
-const line = (...pts: number[]): Stroke => {
-  const out: Stroke = [];
-  for (let i = 0; i < pts.length; i += 2) out.push([pts[i], pts[i + 1]]);
-  return out;
-};
-const figure = (x: number, y: number, h: number): Stroke[] => [
-  line(x, y - h * 0.82, x + h * 0.08, y - h * 0.9, x, y - h, x - h * 0.08, y - h * 0.9, x, y - h * 0.82),
-  line(x, y - h * 0.82, x, y - h * 0.4),
-  line(x - h * 0.18, y - h * 0.65, x, y - h * 0.72, x + h * 0.18, y - h * 0.6),
-  line(x - h * 0.12, y, x, y - h * 0.4, x + h * 0.12, y),
-];
-
 export const sampleStoryboards: Record<string, Shot[]> = {
   "sp-molo": [
     {

@@ -19,17 +19,17 @@ export interface CatalogEntry {
   light?: boolean;
 }
 
-export type LocalTask = "proof" | "advisor" | "pdf" | "ocr";
-export const localTasks: LocalTask[] = ["proof", "advisor", "pdf", "ocr"];
+export type LocalTask = "proof" | "advisor" | "pdf" | "ocr" | "storyboard";
+export const localTasks: LocalTask[] = ["proof", "advisor", "pdf", "ocr", "storyboard"];
 
 /**
  * Recommended models. To be verified on Italian before release:
  * the names come from late-2026 guides and may change.
  */
 export const catalog: CatalogEntry[] = [
-  { name: "gemma4:12b", label: "writer", hint: "writerHint", approxGb: 7.7, tasks: ["proof", "advisor", "pdf"] },
+  { name: "gemma4:12b", label: "writer", hint: "writerHint", approxGb: 7.7, tasks: ["proof", "advisor", "pdf", "storyboard"] },
   { name: "qwen3-vl:8b", label: "ocr", hint: "ocrHint", approxGb: 6.1, tasks: ["ocr"] },
-  { name: "gemma4:e4b", label: "light", hint: "lightHint", approxGb: 3.3, tasks: ["proof", "advisor", "pdf"], light: true },
+  { name: "gemma4:e4b", label: "light", hint: "lightHint", approxGb: 3.3, tasks: ["proof", "advisor", "pdf", "storyboard"], light: true },
 ];
 
 const trim = (url: string) => url.replace(/\/+$/, "");
@@ -54,10 +54,24 @@ export async function ollamaRemove(url: string, name: string) {
   await fetch(`${trim(url)}/api/delete`, { method: "DELETE", body: JSON.stringify({ model: name }) });
 }
 
-export async function ollamaGenerate(url: string, model: string, prompt: string, signal?: AbortSignal) {
+export async function ollamaGenerate(
+  url: string,
+  model: string,
+  prompt: string,
+  signal?: AbortSignal,
+  /** `format`: a JSON schema the answer must follow (Ollama structured outputs). */
+  opts: { format?: object; temperature?: number } = {},
+) {
   const r = await fetch(`${trim(url)}/api/generate`, {
     method: "POST",
-    body: JSON.stringify({ model, prompt, stream: false, think: false, options: { temperature: 0.1 } }),
+    body: JSON.stringify({
+      model,
+      prompt,
+      stream: false,
+      think: false,
+      ...(opts.format ? { format: opts.format } : {}),
+      options: { temperature: opts.temperature ?? 0.1 },
+    }),
     signal,
   });
   if (!r.ok) throw new Error(await r.text());

@@ -320,7 +320,8 @@
       "proof": "Correttore di bozze",
       "advisor": "Consulente",
       "pdf": "Chiedi al PDF",
-      "ocr": "Scansioni (OCR)"
+      "ocr": "Scansioni (OCR)",
+      "storyboard": "Storyboard"
     },
     "none": "Nessun modello",
     "noModels": "Nessun modello installato.",
@@ -468,7 +469,24 @@
     },
     "footer_one": "Storyboard: {{count}} inquadratura, {{time}}",
     "footer_other": "Storyboard: {{count}} inquadrature, {{time}}",
-    "pickScene": "Lo storyboard si fa per scena: scegline una nel binder."
+    "pickScene": "Lo storyboard si fa per scena: scegline una nel binder.",
+    "ai": {
+      "propose": "Proponi inquadrature",
+      "proposing": "Penso alle inquadrature…",
+      "title_one": "{{count}} inquadratura proposta",
+      "title_other": "{{count}} inquadrature proposte",
+      "from": "Dal modello locale {{model}}. Tieni quelle che ti servono: niente entra da solo, e le battute restano quelle del copione.",
+      "sample": "Proposte d’esempio, fatte con regole semplici: nessun modello locale è assegnato allo storyboard. Lo scegli in Impostazioni › AI locale.",
+      "keep": "Tieni",
+      "discard": "Scarta",
+      "keepAll": "Tienile tutte",
+      "discardAll": "Scarta tutte",
+      "noLine": "Nessuna battuta: la scegli tu.",
+      "error": "Il modello non ha risposto: {{error}}",
+      "retry": "Riprova",
+      "badge": "Proposta AI",
+      "badgeTitle": "Proposta da {{by}}, poi tenuta da te"
+    }
   },
   "export": {
     "title": "Esporta",

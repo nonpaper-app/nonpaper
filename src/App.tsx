@@ -980,6 +980,7 @@ export default function App() {
               sceneHtml={docs.current[docNode.id] ?? ""}
               shots={shots}
               onChange={(list) => setStoryboards((b) => ({ ...b, [docNode.id]: list }))}
+              ai={{ ollamaUrl: settings.ollamaUrl, model: settings.localModels.storyboard }}
             />
           )}
 

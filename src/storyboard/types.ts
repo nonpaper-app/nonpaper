@@ -30,6 +30,8 @@ export interface Shot {
   strokes: Stroke[];
   /** A photo instead of (or under) the sketch. */
   photo?: string;
+  /** Who proposed the shot, when it came from the AI ("ollama:<model>", or "sample" for the built-in example): kept for transparency. */
+  by?: string;
 }
 
 export const newShot = (): Shot => ({ id: `shot-${Date.now()}-${Math.round(Math.random() * 1e4)}`, size: "medium", move: "static", seconds: 3, text: "", strokes: [] });
