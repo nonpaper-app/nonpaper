@@ -1,4 +1,4 @@
-import { Extension, Node, getHTMLFromFragment, mergeAttributes } from "@tiptap/core";
+import { Extension, Mark, Node, getHTMLFromFragment, mergeAttributes } from "@tiptap/core";
 import { Plugin } from "@tiptap/pm/state";
 
 /**
@@ -26,22 +26,58 @@ const nextOnEnter: Record<Element, Element> = {
 /** The order Tab walks through. */
 const tabCycle: Element[] = ["action", "character", "dialogue", "parenthetical", "transition", "heading"];
 
+/** A short random id, so a paragraph keeps its identity through edits (locked pages need it). */
+export const newPid = () => Math.random().toString(36).slice(2, 10);
+
+/** Gives every screenplay paragraph in some HTML an id, unique within it. */
+export function withPids(html: string): string {
+  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
+  const seen = new Set<string>();
+  doc.body.querySelectorAll<HTMLElement>("p[data-sp]").forEach((p) => {
+    if (!p.dataset.pid || seen.has(p.dataset.pid)) p.dataset.pid = newPid();
+    seen.add(p.dataset.pid);
+  });
+  return doc.body.innerHTML;
+}
+
 const blocks = elements.map((e) =>
   Node.create({
     name: nodeName(e),
     group: "block",
     content: "inline*",
     defining: true,
+    addAttributes: () => ({
+      pid: { default: null, parseHTML: (el) => el.getAttribute("data-pid"), renderHTML: (a) => (a.pid ? { "data-pid": a.pid } : {}) },
+      // A cue that speaks at the same time as the one before: the two speeches sit side by side (Fountain «^»).
+      ...(e === "character" && {
+        dual: { default: false, parseHTML: (el) => el.getAttribute("data-dual") === "true", renderHTML: (a) => (a.dual ? { "data-dual": "true" } : {}) },
+      }),
+    }),
     parseHTML: () => [{ tag: `p[data-sp="${e}"]`, priority: 100 }],
     renderHTML: ({ HTMLAttributes }) => ["p", mergeAttributes(HTMLAttributes, { "data-sp": e, class: `sp-${e}` }), 0],
   }),
 );
+
+/** Revision colours in the order productions use them (WGA practice): white draft, then blue, pink… */
+export const revisionColours = ["blue", "pink", "yellow", "green", "goldenrod", "buff", "salmon", "cherry"] as const;
+export type RevisionColour = (typeof revisionColours)[number];
+
+/** Text typed during a revision carries its colour, so exports can star the changed lines. */
+export const RevisionMark = Mark.create({
+  name: "revision",
+  inclusive: true,
+  addAttributes: () => ({ rev: { default: null, parseHTML: (el) => el.getAttribute("data-rev"), renderHTML: (a) => ({ "data-rev": a.rev }) } }),
+  parseHTML: () => [{ tag: "span[data-rev]" }],
+  renderHTML: ({ HTMLAttributes }) => ["span", mergeAttributes(HTMLAttributes, { class: "sp-rev" }), 0],
+});
 
 export interface ScreenplayOptions {
   /** A second scene heading starts a new scene: the rest of the text moves there. */
   onSplit: ((html: string, heading: string) => void) | null;
   /** Character cues known to the project, already in capitals (e.g. "CATERINA"). */
   characters: () => string[];
+  /** The revision in progress, if any: new text gets its colour. */
+  revision: () => RevisionColour | null;
 }
 
 const HEADING = /^(INT|EST|EXT|I\/E|INT\.\/EST|INT\.\/EXT)\.\s/i;
@@ -50,9 +86,9 @@ const TRANSITION = /^[A-ZÀ-Ý ]{3,30}:$/;
 export const Screenplay = Extension.create<ScreenplayOptions>({
   name: "screenplay",
 
-  addOptions: () => ({ onSplit: null, characters: () => [] }),
+  addOptions: () => ({ onSplit: null, characters: () => [], revision: () => null }),
 
-  addExtensions: () => blocks,
+  addExtensions: () => [...blocks, RevisionMark],
 
   addKeyboardShortcuts() {
     const current = () => {
@@ -105,8 +141,55 @@ export const Screenplay = Extension.create<ScreenplayOptions>({
   },
 
   addProseMirrorPlugins() {
+    const revision = () => this.options.revision();
+    // Every screenplay paragraph gets an id, unique in the scene (Enter copies the attribute: renew it).
+    const ids = new Plugin({
+      appendTransaction: (trs, _old, state) => {
+        if (!trs.some((t) => t.docChanged)) return null;
+        const seen = new Set<string>();
+        let tr = state.tr;
+        let changed = false;
+        state.doc.forEach((node, pos) => {
+          if (!elementOf(node.type.name)) return;
+          const pid = node.attrs.pid as string | null;
+          if (pid && !seen.has(pid)) return void seen.add(pid);
+          const fresh = newPid();
+          seen.add(fresh);
+          tr = tr.setNodeAttribute(pos, "pid", fresh);
+          changed = true;
+        });
+        return changed ? tr : null;
+      },
+    });
+    // During a revision, what is typed or pasted is marked with the revision's colour.
+    const marks = new Plugin({
+      appendTransaction: (trs, _old, state) => {
+        const colour = revision();
+        if (!colour || !trs.some((t) => t.docChanged) || trs.some((t) => t.getMeta("revision"))) return null;
+        const type = state.schema.marks.revision;
+        let tr = state.tr;
+        let changed = false;
+        for (const t of trs)
+          t.steps.forEach((step, i) => {
+            step.getMap().forEach((_a, _b, from, to) => {
+              if (to <= from) return;
+              // Map the inserted range through the later steps of this and the following transactions.
+              let a = from, b = to;
+              for (let k = i + 1; k < t.steps.length; k++) ({ a, b } = { a: t.steps[k].getMap().map(a, -1), b: t.steps[k].getMap().map(b, 1) });
+              for (const later of trs.slice(trs.indexOf(t) + 1)) ({ a, b } = { a: later.mapping.map(a, -1), b: later.mapping.map(b, 1) });
+              if (b > a) {
+                tr = tr.addMark(a, Math.min(b, state.doc.content.size), type.create({ rev: colour }));
+                changed = true;
+              }
+            });
+          });
+        return changed ? tr.setMeta("revision", true) : null;
+      },
+    });
     // Typing «INT. » or «EST. » turns an action line into a scene heading; «STACCO SU:» into a transition.
     return [
+      ids,
+      marks,
       new Plugin({
         appendTransaction: (trs, _old, state) => {
           if (!trs.some((t) => t.docChanged)) return null;

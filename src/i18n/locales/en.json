@@ -519,7 +519,29 @@
     "empty": "Type INT. or EXT. to start the scene",
     "total_one": "Script: ≈ {{count}} page, {{count}} minute",
     "total_other": "Script: ≈ {{count}} pages, {{count}} minutes",
-    "splitHint": "A new scene heading opens a new scene in the binder"
+    "splitHint": "A new scene heading opens a new scene in the binder",
+    "dual": "Dual",
+    "dualHint": "This character speaks at the same time as the one before: the two speeches sit side by side in two columns.",
+    "startRevision": "New {{colour}} revision",
+    "revisionHint": "From now on, the text you write is marked with the revision's colour: in the PDF, changed lines get an asterisk in the margin and pages say which revision touched them.",
+    "revising": "{{colour}} revision in progress",
+    "endRevision": "Close the revision",
+    "lock": "Lock pages and scenes",
+    "lockHint": "Freezes page and scene numbers as they are now. A new scene between 12 and 13 becomes 12A; text that no longer fits page 23 goes to 23A; a cut scene stays as OMITTED.",
+    "locked": "Pages and scenes locked on {{date}}",
+    "unlock": "Unlock",
+    "unlockHint": "Removes the lock: pages and scenes are numbered in sequence again.",
+    "colours": {
+      "blue": "Blue",
+      "pink": "Pink",
+      "yellow": "Yellow",
+      "green": "Green",
+      "goldenrod": "Goldenrod",
+      "buff": "Buff",
+      "salmon": "Salmon",
+      "cherry": "Cherry"
+    },
+    "revisionLabel": "{{colour}} revision {{date}}"
   },
   "storyboard": {
     "mode": "Storyboard view",
@@ -646,6 +668,10 @@
         "storyboard": {
           "name": "Storyboard (PDF)",
           "hint": "The shots of every scene, six to a page"
+        },
+        "docx": {
+          "name": "Word (DOCX)",
+          "hint": "For notes in Word: the same layout, with page numbers redone by Word"
         }
       }
     },
@@ -676,10 +702,13 @@
       "landmarks": "Landmarks",
       "titlePage": "Title page",
       "a11ySummary": "Fully navigable by headings and table of contents, logical reading order, no visual-only content.",
-      "cover": "Cover"
+      "cover": "Cover",
+      "omitted": "OMITTED"
     },
     "menu": "Export…",
-    "coverPage": "Cover as the first page"
+    "coverPage": "Cover as the first page",
+    "onlyRevised": "Only the revised pages",
+    "paperLocked": "{{paper}}: the pages are locked to this size."
   },
   "layout": {
     "model": "Starting point",

@@ -485,6 +485,25 @@ html[data-theme="notturno"] .np-pdf-page canvas {
   text-align: right;
   margin: 1em 0 !important;
 }
+/* Dual dialogue: the editor keeps one column; a mark says the cue sits beside the one before. */
+.manuscript.screenplay .sp-character[data-dual="true"]::after {
+  content: " ⇆";
+  color: var(--color-graphite);
+}
+/* Text written during a revision: underlined in the revision's colour, as on coloured pages. */
+.manuscript.screenplay .sp-rev {
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.sp-rev[data-rev="blue"] { text-decoration-color: #9cc3e6; }
+.sp-rev[data-rev="pink"] { text-decoration-color: #f3b6c8; }
+.sp-rev[data-rev="yellow"] { text-decoration-color: #e6cf4a; }
+.sp-rev[data-rev="green"] { text-decoration-color: #8cc485; }
+.sp-rev[data-rev="goldenrod"] { text-decoration-color: #e0b54a; }
+.sp-rev[data-rev="buff"] { text-decoration-color: #d9c08f; }
+.sp-rev[data-rev="salmon"] { text-decoration-color: #f2a88e; }
+.sp-rev[data-rev="cherry"] { text-decoration-color: #d9475f; }
 /* An empty element shows what it is, so the author knows where the cursor is. */
 .manuscript.screenplay .ProseMirror p:empty::before,
 .manuscript.screenplay .ProseMirror p:has(> br.ProseMirror-trailingBreak:only-child)::before {

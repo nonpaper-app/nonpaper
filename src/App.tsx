@@ -42,7 +42,8 @@ import { DictationButton } from "./components/DictationButton";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { defaultSettings, textScale, type Settings } from "./settings";
 import { ProjectMenu, type SaveStatus } from "./components/ProjectMenu";
-import { Screenplay } from "./screenplay/elements";
+import { Screenplay, type RevisionColour } from "./screenplay/elements";
+import { activeRevision } from "./screenplay/production";
 import { estimatePages } from "./screenplay/fountain";
 import { ScreenplayBar } from "./components/ScreenplayBar";
 import { screenplayAllDocs, screenplaySections } from "./data/sampleScreenplay";
@@ -193,6 +194,8 @@ export default function App() {
   // The editor is created once: these refs let its screenplay keys reach the latest app state.
   const splitRef = useRef<(html: string, heading: string) => void>(() => undefined);
   const charactersRef = useRef<string[]>([]);
+  /** The revision colour new screenplay text gets, read by the editor on every keystroke. */
+  const revisionRef = useRef<RevisionColour | null>(null);
   const headingRef = useRef<Record<string, string>>({});
   const [storyboards, setStoryboards] = useState<Record<string, Shot[]>>({});
   const [sceneView, setSceneView] = useState<"script" | "storyboard">("script");
@@ -284,6 +287,7 @@ export default function App() {
       Screenplay.configure({
         onSplit: (html, heading) => splitRef.current(html, heading),
         characters: () => charactersRef.current,
+        revision: () => revisionRef.current,
       }),
     ],
     content: docs.current[selectedId],
@@ -469,6 +473,7 @@ export default function App() {
         ...(settings.epubLayout && { epubLayout: settings.epubLayout }),
         ...(settings.cover && { cover: settings.cover }),
         ...(settings.publish && { publish: settings.publish }),
+        ...(settings.production && { production: settings.production }),
       },
       sections,
       docs: docs.current,
@@ -505,7 +510,7 @@ export default function App() {
     setSaveStatus("pending");
     const id = window.setTimeout(() => void saveRef.current(), 1200);
     return () => window.clearTimeout(id);
-  }, [edits, sections, postits, timeline, notes, highlights, storyboards, versions, aiLog, submissions, settings.storyYear, settings.dailyGoal, settings.dictionary, settings.tics, settings.advisorReadsProject, settings.drawer, settings.manuscriptLanguage, settings.printLayout, settings.epubLayout, settings.cover, settings.publish, projectTitle]);
+  }, [edits, sections, postits, timeline, notes, highlights, storyboards, versions, aiLog, submissions, settings.storyYear, settings.dailyGoal, settings.dictionary, settings.tics, settings.advisorReadsProject, settings.drawer, settings.manuscriptLanguage, settings.printLayout, settings.epubLayout, settings.cover, settings.publish, settings.production, projectTitle]);
 
   const applyProject = (data: ProjectData, sample = false) => {
     setProjectKind(data.kind);
@@ -531,7 +536,7 @@ export default function App() {
     setGalley(false);
     if (data.kind !== "screenplay") setSceneView("script");
     setProjectTitle(data.title);
-    setSettings((s) => ({ ...s, printLayout: undefined, epubLayout: undefined, cover: undefined, publish: undefined, tics: "", advisorReadsProject: false, drawer: undefined, ...data.settings }));
+    setSettings((s) => ({ ...s, printLayout: undefined, epubLayout: undefined, cover: undefined, publish: undefined, production: undefined, tics: "", advisorReadsProject: false, drawer: undefined, ...data.settings }));
     const counts = Object.fromEntries(Object.entries(data.docs).map(([id, html]) => [id, countWords(htmlToText(html))]));
     setWordCounts(counts);
     const scenes = data.sections.find((s) => s.id === "manuscript")?.nodes ?? [];
@@ -1139,6 +1144,26 @@ export default function App() {
 
   const manuscriptWords = manuscriptIds.reduce((sum, id) => sum + (wordCounts[id] ?? 0), 0);
   // What exports start from: the latest text, in binder order.
+  useEffect(() => {
+    revisionRef.current = activeRevision(settings.production)?.colour ?? null;
+  }, [settings.production]);
+
+  /** Freezes the screenplay's pages and scene numbers: every paragraph first gets a lasting id. */
+  const lockScript = async () => {
+    const { withPids } = await import("./screenplay/elements");
+    for (const id of manuscriptIds) if (docs.current[id]) docs.current[id] = withPids(docs.current[id]);
+    if (editor) {
+      docs.current[docIdRef.current] = withPids(editor.getHTML());
+      editor.commands.setContent(docs.current[docIdRef.current], { emitUpdate: false });
+    }
+    const src = exportSource();
+    const { lockScreenplay } = await import("./export/screenplayPdf");
+    const lng = src.language;
+    const paper = lng.startsWith("it") ? "a4" : "letter";
+    const lock = await lockScreenplay(src, paper, { writtenBy: "", more: t("export.labels.more", { lng }), contd: t("export.labels.contd", { lng }) });
+    changeSettings({ production: { ...settings.production, lock } });
+  };
+
   const exportSource = (): ExportSource => {
     if (editor) docs.current[docIdRef.current] = editor.getHTML();
     return {
@@ -1353,7 +1378,14 @@ export default function App() {
             hidden={view !== "text" || storyboardOn || galley || (drawerClosed && docNode?.kind === "scene")}
             className={`manuscript sheet relative mx-auto max-w-[46rem] rounded-[2px] bg-paper px-[clamp(1.5rem,6vw,5rem)] pt-14 pb-24 ${isScript ? "screenplay" : ""}`}
           >
-            {isScript && editor && <ScreenplayBar editor={editor} />}
+            {isScript && editor && (
+              <ScreenplayBar
+                editor={editor}
+                production={settings.production}
+                onProduction={(production) => changeSettings({ production })}
+                onLock={lockScript}
+              />
+            )}
             <header className={`sheet-title ${isScript ? "mb-6" : "mb-8"}`}>
               {/* In a screenplay the heading is already the first line of the scene. */}
               {!isScript && <h1 className="font-display text-[30px] leading-tight font-medium">{docNode?.title}</h1>}
@@ -1692,6 +1724,7 @@ export default function App() {
         epubLayout={settings.epubLayout}
         onEpubLayout={(epubLayout) => changeSettings({ epubLayout })}
         hasCover={!!settings.cover}
+        production={settings.production}
         cover={async () => {
           if (!settings.cover) return undefined;
           const { ebookCoverBlob } = await import("./cover/render");

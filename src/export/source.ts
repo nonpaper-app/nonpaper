@@ -11,11 +11,17 @@ export interface Run {
   text: string;
   italic?: boolean;
   bold?: boolean;
+  /** Screenplay revision colour the text was written in (blue, pink…). */
+  rev?: string;
 }
 export interface Paragraph {
   runs: Run[];
   /** Screenplay element, or undefined for prose. */
   el?: Element;
+  /** Screenplay paragraph id, stable through edits. */
+  pid?: string;
+  /** A character cue speaking at the same time as the previous one (dual dialogue). */
+  dual?: boolean;
 }
 export interface Scene {
   id: string;
@@ -48,26 +54,28 @@ export function parseHtml(html: string): Paragraph[] {
   for (const b of blocks) {
     if (b.tagName === "BLOCKQUOTE") continue;
     const runs: Run[] = [];
-    const walk = (n: Node, italic: boolean, bold: boolean) => {
+    const walk = (n: Node, italic: boolean, bold: boolean, rev: string | undefined) => {
       if (n.nodeType === Node.TEXT_NODE) {
         const text = (n.textContent ?? "").replace(/\s+/g, " ");
         if (!text) return;
         const last = runs[runs.length - 1];
-        if (last && !!last.italic === italic && !!last.bold === bold) last.text += text;
-        else runs.push({ text, ...(italic && { italic }), ...(bold && { bold }) });
+        if (last && !!last.italic === italic && !!last.bold === bold && last.rev === rev) last.text += text;
+        else runs.push({ text, ...(italic && { italic }), ...(bold && { bold }), ...(rev && { rev }) });
         return;
       }
       if (!(n instanceof HTMLElement)) return;
       const tag = n.tagName;
-      for (const c of n.childNodes) walk(c, italic || tag === "EM" || tag === "I", bold || tag === "STRONG" || tag === "B");
+      for (const c of n.childNodes) walk(c, italic || tag === "EM" || tag === "I", bold || tag === "STRONG" || tag === "B", n.dataset.rev || rev);
     };
-    for (const c of b.childNodes) walk(c, false, false);
+    for (const c of b.childNodes) walk(c, false, false, undefined);
     if (runs.length) {
       runs[0].text = runs[0].text.trimStart();
       runs[runs.length - 1].text = runs[runs.length - 1].text.trimEnd();
     }
-    const el = (b as HTMLElement).dataset.sp as Element | undefined;
-    if (runs.some((r) => r.text) || el) out.push({ runs: runs.filter((r) => r.text), ...(el && { el }) });
+    const data = (b as HTMLElement).dataset;
+    const el = data.sp as Element | undefined;
+    if (runs.some((r) => r.text) || el)
+      out.push({ runs: runs.filter((r) => r.text), ...(el && { el }), ...(data.pid && { pid: data.pid }), ...(data.dual === "true" && { dual: true }) });
   }
   return out;
 }

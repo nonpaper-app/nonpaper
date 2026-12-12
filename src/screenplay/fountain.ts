@@ -7,17 +7,18 @@ import type { Element } from "./elements";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
-function blocksOf(html: string): { el: Element | "p"; text: string }[] {
+function blocksOf(html: string): { el: Element | "p"; text: string; dual: boolean }[] {
   const doc = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
   return [...doc.body.children].map((p) => ({
     el: ((p as HTMLElement).dataset.sp as Element | undefined) ?? "p",
     text: (p.textContent ?? "").replace(/\s+/g, " ").trim(),
+    dual: (p as HTMLElement).dataset.dual === "true",
   }));
 }
 
 export function htmlToFountain(html: string): string {
   const out: string[] = [];
-  for (const { el, text } of blocksOf(html)) {
+  for (const { el, text, dual } of blocksOf(html)) {
     if (!text) continue;
     switch (el) {
       case "heading":
@@ -25,7 +26,8 @@ export function htmlToFountain(html: string): string {
         break;
       case "character":
         // A cue always follows a blank line, otherwise Fountain reads it as more dialogue.
-        out.push("", text.toUpperCase());
+        // «^» after the name: dual dialogue, beside the speech before (https://fountain.io/syntax#dual-dialogue).
+        out.push("", text.toUpperCase() + (dual ? " ^" : ""));
         break;
       case "parenthetical":
         out.push(text.startsWith("(") ? text : `(${text})`);
@@ -81,7 +83,9 @@ export function fountainToHtml(src: string): string {
       continue;
     }
     if (prevBlank && nextLine && line === line.toUpperCase() && /\p{L}/u.test(line) && !/^[!]/.test(line)) {
-      p("character", line.replace(/^@/, ""));
+      const dual = /\s*\^$/.test(line);
+      const name = line.replace(/^@/, "").replace(/\s*\^$/, "");
+      html.push(`<p data-sp="character"${dual ? ' data-dual="true"' : ""}>${esc(name)}</p>`);
       inDialogue = true;
       continue;
     }

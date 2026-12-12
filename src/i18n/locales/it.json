@@ -519,7 +519,29 @@
     "empty": "Scrivi INT. o EST. per iniziare la scena",
     "total_one": "Copione: ≈ {{count}} pagina, {{count}} minuto",
     "total_other": "Copione: ≈ {{count}} pagine, {{count}} minuti",
-    "splitHint": "Una nuova intestazione di scena apre una nuova scena nel binder"
+    "splitHint": "Una nuova intestazione di scena apre una nuova scena nel binder",
+    "dual": "Affiancato",
+    "dualHint": "Questo personaggio parla insieme a quello prima: i due dialoghi vanno affiancati in due colonne.",
+    "startRevision": "Nuova revisione {{colour}}",
+    "revisionHint": "Da qui in poi il testo che scrivi è segnato col colore della revisione: nel PDF le righe cambiate hanno un asterisco a margine e le pagine dicono quale revisione le ha toccate.",
+    "revising": "Revisione {{colour}} in corso",
+    "endRevision": "Chiudi la revisione",
+    "lock": "Blocca pagine e scene",
+    "lockHint": "Fissa i numeri di pagina e di scena come sono ora. Una scena nuova tra la 12 e la 13 diventa 12A; il testo che non sta più nella pagina 23 va in 23A; una scena tolta resta come OMESSA.",
+    "locked": "Pagine e scene bloccate il {{date}}",
+    "unlock": "Sblocca",
+    "unlockHint": "Toglie il blocco: pagine e scene tornano numerate di seguito.",
+    "colours": {
+      "blue": "blu",
+      "pink": "rosa",
+      "yellow": "gialla",
+      "green": "verde",
+      "goldenrod": "oro",
+      "buff": "camoscio",
+      "salmon": "salmone",
+      "cherry": "ciliegia"
+    },
+    "revisionLabel": "Revisione {{colour}} {{date}}"
   },
   "storyboard": {
     "mode": "Vista dello storyboard",
@@ -646,6 +668,10 @@
         "storyboard": {
           "name": "Storyboard (PDF)",
           "hint": "Le inquadrature di ogni scena, sei per pagina"
+        },
+        "docx": {
+          "name": "Word (DOCX)",
+          "hint": "Per chi corregge in Word: stesso impaginato, i numeri di pagina li rifà Word"
         }
       }
     },
@@ -676,10 +702,13 @@
       "landmarks": "Punti di riferimento",
       "titlePage": "Frontespizio",
       "a11ySummary": "Testo interamente navigabile per titoli e indice, ordine di lettura logico, nessun contenuto solo visivo.",
-      "cover": "Copertina"
+      "cover": "Copertina",
+      "omitted": "OMESSA"
     },
     "menu": "Esporta…",
-    "coverPage": "Copertina in prima pagina"
+    "coverPage": "Copertina in prima pagina",
+    "onlyRevised": "Solo le pagine revisionate",
+    "paperLocked": "{{paper}}: le pagine sono bloccate su questo formato."
   },
   "layout": {
     "model": "Modello di partenza",

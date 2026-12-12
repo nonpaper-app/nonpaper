@@ -29,11 +29,29 @@ export function toFdx(src: ExportSource, labels: { writtenBy: string }): string 
   for (const scene of allScenes(src)) {
     const ps = scene.paragraphs.filter((p) => plain(p));
     if (ps[0]?.el !== "heading") paras.push(`<Paragraph Type="Scene Heading">${fdxText([{ text: scene.title.toUpperCase() }])}</Paragraph>`);
+    // Dual dialogue: the speech before and the «dual» one go inside <DualDialogue>, as Final Draft writes it.
+    let speechStart = -1;
+    let dualOpen = false;
+    const closeDual = () => {
+      if (dualOpen) paras.push("</DualDialogue></Paragraph>");
+      dualOpen = false;
+    };
     for (const p of ps) {
-      const type = fdxType[p.el ?? "action"];
-      const runs = p.el === "parenthetical" ? [{ text: `(${plain(p).replace(/^\(|\)$/g, "")})` }] : p.runs;
-      paras.push(`<Paragraph Type="${type}">${fdxText(runs)}</Paragraph>`);
+      const el = p.el ?? "action";
+      if (el === "character") {
+        if (p.dual && speechStart >= 0 && !dualOpen) {
+          paras.splice(speechStart, 0, "<Paragraph><DualDialogue>");
+          dualOpen = true;
+        } else closeDual();
+        speechStart = paras.length;
+      } else if (el !== "dialogue" && el !== "parenthetical") {
+        closeDual();
+        speechStart = -1;
+      }
+      const runs = el === "parenthetical" ? [{ text: `(${plain(p).replace(/^\(|\)$/g, "")})` }] : p.runs;
+      paras.push(`<Paragraph Type="${fdxType[el]}">${fdxText(runs)}</Paragraph>`);
     }
+    closeDual();
   }
   const tp = (s: string) => `<Paragraph Alignment="Center" Type="Action"><Text>${xml(s)}</Text></Paragraph>`;
   const title = [tp(src.title.toUpperCase()), tp(""), tp(src.author ? labels.writtenBy : ""), tp(""), tp(src.author)].join("\n      ");

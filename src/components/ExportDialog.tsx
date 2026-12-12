@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { Production } from "../screenplay/production";
 import { useTranslation } from "react-i18next";
 import { BookOpen, Clapperboard, FileCode2, FileText, FileType2, LoaderCircle, X, type LucideIcon } from "lucide-react";
 import { download, fileName, type ExportSource } from "../export/source";
@@ -29,6 +30,8 @@ interface Props {
   cover?: () => Promise<Uint8Array | undefined>;
   /** Whether the writer made a cover: offers it as the first page of the PDF and the DOCX. */
   hasCover?: boolean;
+  /** Screenplay production draft: revisions and locked pages. */
+  production?: Production;
 }
 
 const formats: Record<ExportSource["kind"], { id: Format; icon: LucideIcon; ext: string }[]> = {
@@ -40,6 +43,7 @@ const formats: Record<ExportSource["kind"], { id: Format; icon: LucideIcon; ext:
   ],
   screenplay: [
     { id: "pdf", icon: FileText, ext: "pdf" },
+    { id: "docx", icon: FileType2, ext: "docx" },
     { id: "fdx", icon: FileType2, ext: "fdx" },
     { id: "fountain", icon: FileCode2, ext: "fountain" },
     { id: "storyboard", icon: Clapperboard, ext: "pdf" },
@@ -47,7 +51,7 @@ const formats: Record<ExportSource["kind"], { id: Format; icon: LucideIcon; ext:
 };
 
 /** Export: pick a format and its standard, see the real result, save the file. */
-export function ExportDialog({ open, onClose, source, docs, author, onAuthor, printLayout, onPrintLayout, epubLayout, onEpubLayout, cover, hasCover }: Props) {
+export function ExportDialog({ open, onClose, source, docs, author, onAuthor, printLayout, onPrintLayout, epubLayout, onEpubLayout, cover, hasCover, production }: Props) {
   const { t, i18n } = useTranslation();
   const ref = useRef<HTMLDialogElement>(null);
   const [src, setSrc] = useState<ExportSource | null>(null);
@@ -55,6 +59,7 @@ export function ExportDialog({ open, onClose, source, docs, author, onAuthor, pr
   const [paper, setPaper] = useState<Paper>(i18n.language.startsWith("it") ? "a4" : "letter");
   const [titlePage, setTitlePage] = useState(true);
   const [coverPage, setCoverPage] = useState(true);
+  const [onlyRevised, setOnlyRevised] = useState(false);
   const [sceneNumbers, setSceneNumbers] = useState(false);
   const [preview, setPreview] = useState<{ url?: string; text?: string; blob: Blob } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -86,6 +91,13 @@ export function ExportDialog({ open, onClose, source, docs, author, onAuthor, pr
       writtenBy: t("export.labels.writtenBy", { lng }),
       more: t("export.labels.more", { lng }),
       contd: t("export.labels.contd", { lng }),
+      omitted: t("export.labels.omitted", { lng }),
+      revision: (colour: string, date: string) =>
+        t("screenplay.revisionLabel", {
+          lng,
+          colour: t(`screenplay.colours.${colour}`, { lng }),
+          date: date ? new Date(date).toLocaleDateString(lng, { day: "numeric", month: "numeric", year: "2-digit" }) : "",
+        }).trim(),
       by: t("export.labels.by", { lng }),
       aboutWords: (n: number) => t("export.labels.aboutWords", { n: nf.format(n), lng }),
       charsAndCartelle: (chars: number, c: number) => t("export.labels.charsAndCartelle", { chars: nf.format(chars), count: c, lng }),
@@ -105,7 +117,7 @@ export function ExportDialog({ open, onClose, source, docs, author, onAuthor, pr
         const lang = full.language;
         if (current.id === "pdf" && kind === "screenplay") {
           const { screenplayPdf } = await import("../export/screenplayPdf");
-          blob = new Blob([part(await screenplayPdf(full, { paper, titlePage, sceneNumbers, labels }))], { type: "application/pdf" });
+          blob = new Blob([part(await screenplayPdf(full, { paper: production?.lock?.paper ?? paper, titlePage, sceneNumbers, labels, production, onlyRevised: onlyRevised && !!production?.revisions?.length }))], { type: "application/pdf" });
         } else if (current.id === "pdf") {
           const { manuscriptPdf } = await import("../export/manuscriptPdf");
           let pdf = await manuscriptPdf(full, layout, labels);
@@ -124,6 +136,9 @@ export function ExportDialog({ open, onClose, source, docs, author, onAuthor, pr
             ],
             { type: "application/pdf" },
           );
+        } else if (current.id === "docx" && kind === "screenplay") {
+          const { screenplayDocx } = await import("../export/screenplayDocx");
+          blob = await screenplayDocx(full, { paper: production?.lock?.paper ?? paper, titlePage, sceneNumbers, labels, production });
         } else if (current.id === "docx") {
           const { manuscriptDocx } = await import("../export/docx");
           blob = await manuscriptDocx(full, layout, labels, coverPage ? await cover?.() : undefined);
@@ -171,10 +186,10 @@ export function ExportDialog({ open, onClose, source, docs, author, onAuthor, pr
       window.clearTimeout(id);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, full, current.id, layout, ebook, paper, titlePage, sceneNumbers, labels, coverPage]);
+  }, [open, full, current.id, layout, ebook, paper, titlePage, sceneNumbers, labels, coverPage, production, onlyRevised]);
 
   const usesStandard = kind === "novel" && (current.id === "pdf" || current.id === "docx");
-  const usesPaper = kind === "screenplay" && (current.id === "pdf" || current.id === "storyboard");
+  const usesPaper = kind === "screenplay" && (current.id === "pdf" || current.id === "docx" || current.id === "storyboard");
   const name = full ? fileName(current.id === "storyboard" ? `${full.title} – storyboard` : full.title, current.ext) : "";
 
   return (
@@ -237,15 +252,19 @@ export function ExportDialog({ open, onClose, source, docs, author, onAuthor, pr
               {usesPaper && (
                 <div>
                   <p className="mb-1 text-[12.5px] font-semibold text-graphite">{t("export.paper")}</p>
-                  <Segmented
-                    value={paper}
-                    onChange={setPaper}
-                    options={(["a4", "letter"] as const).map((p) => ({ value: p, label: t(`export.papers.${p}`) }))}
-                  />
+                  {kind === "screenplay" && current.id === "pdf" && production?.lock ? (
+                    <p className="text-[13px] text-graphite">{t("export.paperLocked", { paper: t(`export.papers.${production.lock.paper}`) })}</p>
+                  ) : (
+                    <Segmented
+                      value={paper}
+                      onChange={setPaper}
+                      options={(["a4", "letter"] as const).map((p) => ({ value: p, label: t(`export.papers.${p}`) }))}
+                    />
+                  )}
                 </div>
               )}
 
-              {kind === "screenplay" && current.id === "pdf" && (
+              {kind === "screenplay" && (current.id === "pdf" || current.id === "docx") && (
                 <div className="space-y-1.5 text-[13.5px]">
                   <label className="flex items-center gap-2">
                     <input type="checkbox" checked={titlePage} onChange={(e) => setTitlePage(e.target.checked)} className="accent-pencil-blue" />
@@ -255,6 +274,12 @@ export function ExportDialog({ open, onClose, source, docs, author, onAuthor, pr
                     <input type="checkbox" checked={sceneNumbers} onChange={(e) => setSceneNumbers(e.target.checked)} className="accent-pencil-blue" />
                     {t("export.sceneNumbers")}
                   </label>
+                  {current.id === "pdf" && !!production?.revisions?.length && (
+                    <label className="flex items-center gap-2">
+                      <input type="checkbox" checked={onlyRevised} onChange={(e) => setOnlyRevised(e.target.checked)} className="accent-pencil-blue" />
+                      {t("export.onlyRevised")}
+                    </label>
+                  )}
                 </div>
               )}
               {hasCover && kind !== "screenplay" && (current.id === "pdf" || current.id === "docx") && (
