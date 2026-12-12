@@ -27,6 +27,8 @@ export interface Settings {
   ollamaUrl: string;
   /** Base URL of the "OpenAI-compatible server" research agent. */
   customAgentUrl: string;
+  /** How other devices sharing a project folder call this one ("Mac di Anna"). Empty: a default name. */
+  deviceName?: string;
   dictionary: string;
   /** The writer's pet words and phrases, one per line: the repetition check points them out. */
   tics: string;

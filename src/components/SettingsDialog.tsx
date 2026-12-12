@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Bot, BookMarked, Cpu, Image, Languages, Mic, Minus, Palette, PenLine, Plus, SpellCheck, X } from "lucide-react";
 import { postingDefault } from "../integrations/posting";
+import { defaultDeviceName } from "../project/device";
 import { artProviders, type ArtProvider } from "../ai/coverArt";
 import { isDesktop } from "../desktop/tauriFs";
 import { agents } from "../data/sample";
@@ -554,6 +555,16 @@ function LinksSection({ settings, onChange }: { settings: Settings; onChange: (p
         <input value={z.style} onChange={(e) => set({ style: e.target.value })} aria-label={t("settings.links.style")} className={input} />
       </Field>
       <PostingFields settings={settings} onChange={onChange} input={input} />
+      <p className="mt-7 mb-4 max-w-[60ch] text-[13.5px] text-graphite">{t("settings.sync.intro")}</p>
+      <Field label={t("settings.sync.device")} hint={t("settings.sync.deviceHint")}>
+        <input
+          value={settings.deviceName ?? ""}
+          onChange={(e) => onChange({ deviceName: e.target.value })}
+          placeholder={defaultDeviceName()}
+          aria-label={t("settings.sync.device")}
+          className={input}
+        />
+      </Field>
     </>
   );
 }

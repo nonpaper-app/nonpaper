@@ -301,12 +301,52 @@ export interface SaveState {
   written: Set<string>;
   /** Media already on disk, by node id (photos and PDFs never change, no need to rewrite them). */
   mediaOnDisk: Map<string, string>;
+  /**
+   * Each text file as Nonpaper last wrote or read it. A file that has not changed is not written again
+   * (less traffic for iCloud, Dropbox, Syncthing); one that changed on disk meanwhile was changed by
+   * another device, and is not overwritten without keeping it.
+   */
+  known: Map<string, string>;
 }
 
-export const newSaveState = (): SaveState => ({ written: new Set(), mediaOnDisk: new Map() });
+export const newSaveState = (): SaveState => ({ written: new Set(), mediaOnDisk: new Map(), known: new Map() });
 
-export async function saveProject(root: FileSystemDirectoryHandle, p: ProjectData, state: SaveState) {
+/** A file changed by another device while this one changed it too. */
+export interface Conflict {
+  path: string;
+  /** What the other device wrote. */
+  theirs: string;
+  /** The binder item whose text it is, if it is one. */
+  nodeId?: string;
+  /** Where their file was kept, when it is not an item's text. */
+  keptAs?: string;
+}
+
+/** Files rebuilt from the others on every save: never a conflict. */
+const DERIVED = new Set(["script.fountain"]);
+
+export async function saveProject(root: FileSystemDirectoryHandle, p: ProjectData, state: SaveState): Promise<{ conflicts: Conflict[] }> {
   const written = new Set<string>();
+  const conflicts: Conflict[] = [];
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+  const put = async (path: string, text: string, nodeId?: string) => {
+    const before = state.known.get(path);
+    if (before === text) return;
+    if (before !== undefined && !DERIVED.has(path)) {
+      const disk = await (await readFile(root, path))?.text();
+      if (disk !== undefined && disk !== before && disk !== text) {
+        // Changed here and on another device: ours is written, theirs is kept.
+        if (nodeId) conflicts.push({ path, theirs: disk, nodeId });
+        else {
+          const keptAs = `conflicts/${stamp}-${path.replace(/\//g, "_")}`;
+          await writeFile(root, keptAs, disk);
+          conflicts.push({ path, theirs: disk, keptAs });
+        }
+      }
+    }
+    await writeFile(root, path, text);
+    state.known.set(path, text);
+  };
   const sections: ProjectJson["sections"] = [];
 
   for (const s of p.sections) {
@@ -314,12 +354,12 @@ export async function saveProject(root: FileSystemDirectoryHandle, p: ProjectDat
     sections.push({ id: s.id, nodes: stored });
     for (const [path, node] of files) {
       if (path.endsWith(".fountain")) {
-        await writeFile(root, path, htmlToFountain(p.docs[node.id] ?? ""));
+        await put(path, htmlToFountain(p.docs[node.id] ?? ""), node.id);
         // Paragraph ids and revision colours, which Fountain has no place for.
         const marks = scriptMarks(p.docs[node.id] ?? "");
         if (marks) {
           const marksPath = path.replace(/\.fountain$/, ".marks.json");
-          await writeFile(root, marksPath, JSON.stringify(marks, null, 1));
+          await put(marksPath, JSON.stringify(marks, null, 1));
           written.add(marksPath);
         }
         const shots = p.storyboards[node.id];
@@ -342,21 +382,17 @@ export async function saveProject(root: FileSystemDirectoryHandle, p: ProjectDat
             written.add(photoPath);
             stored.push({ ...shot, photo: photoPath });
           }
-          await writeFile(root, sbPath, JSON.stringify({ shots: stored }, null, 1));
+          await put(sbPath, JSON.stringify({ shots: stored }, null, 1));
           written.add(sbPath);
         }
       } else if (TEXT_KINDS.has(node.kind)) {
-        await writeFile(root, path, frontMatter(node) + htmlToMarkdown(p.docs[node.id] ?? ""));
+        await put(path, frontMatter(node) + htmlToMarkdown(p.docs[node.id] ?? ""), node.id);
       } else if (node.kind === "map") {
-        await writeFile(root, path, JSON.stringify(p.conceptMaps[node.id] ?? { nodes: [], edges: [] }, null, 2));
+        await put(path, JSON.stringify(p.conceptMaps[node.id] ?? { nodes: [], edges: [] }, null, 2));
       } else if (node.kind === "drawing") {
         const elements = p.drawings[node.id];
         if (!elements) continue; // never opened: nothing to save yet
-        await writeFile(
-          root,
-          path,
-          JSON.stringify({ type: "excalidraw", version: 2, source: "nonpaper", elements, appState: {}, files: {} }, null, 2),
-        );
+        await put(path, JSON.stringify({ type: "excalidraw", version: 2, source: "nonpaper", elements, appState: {}, files: {} }, null, 2));
       } else if (node.kind === "media") {
         const blob = p.media[node.id];
         if (blob && state.mediaOnDisk.get(node.id) !== path) {
@@ -366,7 +402,7 @@ export async function saveProject(root: FileSystemDirectoryHandle, p: ProjectDat
         const hl = p.highlights[node.id];
         if (hl?.length) {
           const hlPath = path.replace(/\.[^.]+$/, ".highlights.json");
-          await writeFile(root, hlPath, JSON.stringify(hl, null, 2));
+          await put(hlPath, JSON.stringify(hl, null, 2));
           written.add(hlPath);
         }
       }
@@ -380,7 +416,7 @@ export async function saveProject(root: FileSystemDirectoryHandle, p: ProjectDat
     const walk = (list: BinderNode[]) => list.forEach((n) => (n.kind === "scene" ? scenes.push(n) : walk(n.children ?? [])));
     walk(p.sections.find((s) => s.id === "manuscript")?.nodes ?? []);
     const body = scenes.map((n) => htmlToFountain(p.docs[n.id] ?? "")).join("\n");
-    await writeFile(root, "script.fountain", `Title: ${p.title}\n\n${body}`);
+    await put("script.fountain", `Title: ${p.title}\n\n${body}`);
     written.add("script.fountain");
   }
 
@@ -400,19 +436,19 @@ export async function saveProject(root: FileSystemDirectoryHandle, p: ProjectDat
   }
 
   const json: ProjectJson = { format: FORMAT, version: FORMAT_VERSION, title: p.title, kind: p.kind, settings, sections };
-  await writeFile(root, "project.json", JSON.stringify(json, null, 2) + "\n");
-  await writeFile(root, "notebook.json", JSON.stringify(p.notes, null, 2) + "\n");
-  await writeFile(root, "boards.json", JSON.stringify(p.postits, null, 2) + "\n");
-  await writeFile(root, "timeline.json", JSON.stringify(p.timeline, null, 2) + "\n");
+  await put("project.json", JSON.stringify(json, null, 2) + "\n");
+  await put("notebook.json", JSON.stringify(p.notes, null, 2) + "\n");
+  await put("boards.json", JSON.stringify(p.postits, null, 2) + "\n");
+  await put("timeline.json", JSON.stringify(p.timeline, null, 2) + "\n");
   // Versions are kept as Markdown, like the scenes themselves: readable without Nonpaper.
   const versions = Object.fromEntries(
     Object.entries(p.versions)
       .filter(([, list]) => list.length)
       .map(([id, list]) => [id, list.map(({ html, ...v }) => ({ ...v, markdown: htmlToMarkdown(html) }))]),
   );
-  await writeFile(root, "versions.json", JSON.stringify(versions, null, 2) + "\n");
-  await writeFile(root, "ai-log.json", JSON.stringify(p.aiLog, null, 2) + "\n");
-  await writeFile(root, "submissions.json", JSON.stringify(p.submissions, null, 2) + "\n");
+  await put("versions.json", JSON.stringify(versions, null, 2) + "\n");
+  await put("ai-log.json", JSON.stringify(p.aiLog, null, 2) + "\n");
+  await put("submissions.json", JSON.stringify(p.submissions, null, 2) + "\n");
 
   // Remove files that belonged to renamed, moved or deleted items.
   for (const old of state.written) {
@@ -420,8 +456,74 @@ export async function saveProject(root: FileSystemDirectoryHandle, p: ProjectDat
     await removeFile(root, old);
     // The media is no longer on disk: an undo that brings it back must write it again.
     for (const [key, value] of state.mediaOnDisk) if (value === old || key.endsWith(`:${old}`)) state.mediaOnDisk.delete(key);
+    state.known.delete(old);
   }
   state.written = written;
+  return { conflicts };
+}
+
+/* ---------- Other devices ---------- */
+
+/**
+ * Files another device changed since this one last wrote or read them (a shared folder: iCloud, Dropbox,
+ * Syncthing). Rebuilt files do not count. A file that disappeared counts as changed.
+ */
+export async function externalChanges(root: FileSystemDirectoryHandle, state: SaveState): Promise<string[]> {
+  const changed: string[] = [];
+  for (const [path, known] of state.known) {
+    if (DERIVED.has(path)) continue;
+    const disk = await (await readFile(root, path))?.text();
+    if (disk !== known) changed.push(path);
+  }
+  return changed;
+}
+
+/** The text of a conflicting file, as the editor shows it. */
+export const conflictHtml = (c: Conflict) =>
+  c.path.endsWith(".fountain") ? fountainToHtml(c.theirs) : markdownToHtml(stripFrontMatter(c.theirs));
+
+/** A device with the project open: each one writes only its own file, so shared folders never clash over it. */
+export interface Presence {
+  id: string;
+  name: string;
+  /** ISO time of its last sign of life. */
+  seen: string;
+}
+
+/** Seen within this long: still open there. */
+export const PRESENCE_FRESH_MS = 90_000;
+
+export async function announce(root: FileSystemDirectoryHandle, me: Omit<Presence, "seen">) {
+  await writeFile(root, `devices/${me.id}.json`, JSON.stringify({ ...me, seen: new Date().toISOString() }) + "\n");
+}
+
+export async function leave(root: FileSystemDirectoryHandle, id: string) {
+  try {
+    await (await root.getDirectoryHandle("devices")).removeEntry(`${id}.json`);
+  } catch {
+    /* already gone */
+  }
+}
+
+/** The other devices that have the project open now. */
+export async function othersHere(root: FileSystemDirectoryHandle, myId: string, now = Date.now()): Promise<Presence[]> {
+  let dir: FileSystemDirectoryHandle;
+  try {
+    dir = await root.getDirectoryHandle("devices");
+  } catch {
+    return [];
+  }
+  const out: Presence[] = [];
+  for await (const name of (dir as unknown as { keys(): AsyncIterable<string> }).keys()) {
+    if (!name.endsWith(".json") || name === `${myId}.json`) continue;
+    try {
+      const p = JSON.parse(await (await (await dir.getFileHandle(name)).getFile()).text()) as Presence;
+      if (now - Date.parse(p.seen) < PRESENCE_FRESH_MS) out.push(p);
+    } catch {
+      /* half-synced file: next time */
+    }
+  }
+  return out;
 }
 
 /* ---------- Open ---------- */
@@ -429,9 +531,20 @@ export async function saveProject(root: FileSystemDirectoryHandle, p: ProjectDat
 export class NotAProjectError extends Error {}
 
 export async function loadProject(root: FileSystemDirectoryHandle): Promise<{ data: ProjectData; state: SaveState }> {
+  const state = newSaveState();
+  // Every text read is remembered as it was, to tell later whether another device changed it.
+  const text = async (f: File, path: string) => {
+    const t = await f.text();
+    state.known.set(path, t);
+    return t;
+  };
+  const readJson = async (path: string, fallback: string) => {
+    const f = await readFile(root, path);
+    return JSON.parse(f ? await text(f, path) : fallback);
+  };
   const pj = await readFile(root, "project.json");
   if (!pj) throw new NotAProjectError();
-  const json = JSON.parse(await pj.text()) as ProjectJson;
+  const json = JSON.parse(await text(pj, "project.json")) as ProjectJson;
   if (json.format !== FORMAT) throw new NotAProjectError();
 
   const data: ProjectData = {
@@ -440,23 +553,22 @@ export async function loadProject(root: FileSystemDirectoryHandle): Promise<{ da
     settings: json.settings,
     sections: [],
     docs: {},
-    notes: JSON.parse((await (await readFile(root, "notebook.json"))?.text()) ?? "{}"),
-    postits: JSON.parse((await (await readFile(root, "boards.json"))?.text()) ?? "{}"),
+    notes: (await readJson("notebook.json", "{}")),
+    postits: (await readJson("boards.json", "{}")),
     drawings: {},
     conceptMaps: {},
     highlights: {},
     storyboards: {},
     media: {},
-    timeline: { ...emptyTimeline(), ...JSON.parse((await (await readFile(root, "timeline.json"))?.text()) ?? "{}") },
+    timeline: { ...emptyTimeline(), ...(await readJson("timeline.json", "{}")) },
     versions: Object.fromEntries(
       Object.entries(
-        JSON.parse((await (await readFile(root, "versions.json"))?.text()) ?? "{}") as Record<string, (Omit<SceneVersion, "html"> & { markdown: string })[]>,
+        (await readJson("versions.json", "{}")) as Record<string, (Omit<SceneVersion, "html"> & { markdown: string })[]>,
       ).map(([id, list]) => [id, list.map(({ markdown, ...v }) => ({ ...v, html: markdownToHtml(markdown) }))]),
     ),
-    aiLog: JSON.parse((await (await readFile(root, "ai-log.json"))?.text()) ?? "[]"),
-    submissions: JSON.parse((await (await readFile(root, "submissions.json"))?.text()) ?? "[]"),
+    aiLog: (await readJson("ai-log.json", "[]")),
+    submissions: (await readJson("submissions.json", "[]")),
   };
-  const state = newSaveState();
 
   const restore = async (list: StoredNode[]): Promise<BinderNode[]> =>
     Promise.all(
@@ -468,17 +580,17 @@ export async function loadProject(root: FileSystemDirectoryHandle): Promise<{ da
         const f = await readFile(root, file);
         if (!f) return node;
         if (file.endsWith(".fountain")) {
-          data.docs[node.id] = fountainToHtml(await f.text());
+          data.docs[node.id] = fountainToHtml(await text(f, file));
           const marksPath = file.replace(/\.fountain$/, ".marks.json");
           const marks = await readFile(root, marksPath);
           if (marks) {
-            data.docs[node.id] = applyScriptMarks(data.docs[node.id], JSON.parse(await marks.text()));
+            data.docs[node.id] = applyScriptMarks(data.docs[node.id], JSON.parse(await text(marks, marksPath)));
             state.written.add(marksPath);
           }
           const sbPath = file.replace(/\.fountain$/, ".storyboard.json");
           const sb = await readFile(root, sbPath);
           if (sb) {
-            const shots: Shot[] = JSON.parse(await sb.text()).shots ?? [];
+            const shots: Shot[] = JSON.parse(await text(sb, sbPath)).shots ?? [];
             for (const shot of shots) {
               if (!shot.photo || shot.photo.startsWith("data:")) continue;
               const photoPath = shot.photo;
@@ -494,9 +606,9 @@ export async function loadProject(root: FileSystemDirectoryHandle): Promise<{ da
             state.written.add(sbPath);
           }
         }
-        else if (TEXT_KINDS.has(node.kind)) data.docs[node.id] = markdownToHtml(stripFrontMatter(await f.text()));
-        else if (node.kind === "map") data.conceptMaps[node.id] = JSON.parse(await f.text());
-        else if (node.kind === "drawing") data.drawings[node.id] = JSON.parse(await f.text()).elements ?? [];
+        else if (TEXT_KINDS.has(node.kind)) data.docs[node.id] = markdownToHtml(stripFrontMatter(await text(f, file)));
+        else if (node.kind === "map") data.conceptMaps[node.id] = JSON.parse(await text(f, file));
+        else if (node.kind === "drawing") data.drawings[node.id] = JSON.parse(await text(f, file)).elements ?? [];
         else if (node.kind === "media") {
           data.media[node.id] = f;
           node.src = URL.createObjectURL(f);
@@ -504,7 +616,7 @@ export async function loadProject(root: FileSystemDirectoryHandle): Promise<{ da
           const hlPath = file.replace(/\.[^.]+$/, ".highlights.json");
           const hl = await readFile(root, hlPath);
           if (hl) {
-            data.highlights[node.id] = JSON.parse(await hl.text());
+            data.highlights[node.id] = JSON.parse(await text(hl, hlPath));
             state.written.add(hlPath);
           }
         }
@@ -526,7 +638,11 @@ export async function loadProject(root: FileSystemDirectoryHandle): Promise<{ da
       state.mediaOnDisk.set(`cover:${artPath}`, `${src.length}:${src.slice(-48)}`);
     } else data.settings = { ...data.settings, cover: { ...data.settings.cover!, art: undefined } };
   }
-  if (json.kind === "screenplay") state.written.add("script.fountain");
+  if (json.kind === "screenplay") {
+    state.written.add("script.fountain");
+    const script = await readFile(root, "script.fountain");
+    if (script) await text(script, "script.fountain");
+  }
   return { data, state };
 }
 

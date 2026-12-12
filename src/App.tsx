@@ -46,6 +46,7 @@ import { Screenplay, type RevisionColour } from "./screenplay/elements";
 import { activeRevision } from "./screenplay/production";
 import { Citation, Footnote } from "./editor/notes";
 import { NotesFoot, focusNoteOf } from "./components/NotesFoot";
+import { defaultDeviceName, deviceId } from "./project/device";
 import { estimatePages } from "./screenplay/fountain";
 import { ScreenplayBar } from "./components/ScreenplayBar";
 import { screenplayAllDocs, screenplaySections } from "./data/sampleScreenplay";
@@ -62,6 +63,11 @@ import type { ZoteroItem } from "./integrations/zotero";
 import type { FileKind } from "./publish/package";
 import type { Shot } from "./storyboard/types";
 import {
+  announce,
+  conflictHtml,
+  externalChanges,
+  leave,
+  othersHere,
   createProjectFolder,
   lastProject,
   loadProject,
@@ -204,6 +210,14 @@ export default function App() {
   const [storyboards, setStoryboards] = useState<Record<string, Shot[]>>({});
   const [sceneView, setSceneView] = useState<"script" | "storyboard">("script");
   const [edits, setEdits] = useState(0);
+  const editsRef = useRef(0);
+  editsRef.current = edits;
+  /** Changes whenever another project folder is opened (the folder itself is a ref). */
+  const [folderKey, setFolderKey] = useState(0);
+  /** A message about other devices: their changes arrived, or both changed the same text. */
+  const [syncNote, setSyncNote] = useState<string | null>(null);
+  const [othersOpen, setOthersOpen] = useState<string[]>([]);
+  const savingRef = useRef(false);
   const markDirty = useCallback(() => setEdits((n) => n + 1), []);
   const changeDrawing = useCallback(
     (id: string, els: readonly unknown[]) => {
@@ -502,15 +516,85 @@ export default function App() {
   const save = async () => {
     if (!folder.current) return;
     setSaveStatus("saving");
+    savingRef.current = true;
     try {
-      await saveProject(folder.current, await collect(), saveState.current);
+      const { conflicts } = await saveProject(folder.current, await collect(), saveState.current);
+      if (conflicts.length) {
+        // Both devices changed the same text: ours stays, theirs becomes a version of the item.
+        const at = new Date().toISOString();
+        setVersions((v) => {
+          const next = { ...v };
+          conflicts.forEach((c, k) => {
+            if (c.nodeId) next[c.nodeId] = [...(next[c.nodeId] ?? []), { id: `v-${Date.now().toString(36)}-${k}`, at, label: t("sync.theirs"), html: conflictHtml(c) }];
+          });
+          return next;
+        });
+        setSyncNote(t("sync.conflicts", { count: conflicts.length }));
+      }
       setSaveStatus("saved");
     } catch {
       setSaveStatus("error");
+    } finally {
+      savingRef.current = false;
     }
   };
   const saveRef = useRef(save);
   saveRef.current = save;
+  const saveStatusRef = useRef(saveStatus);
+  saveStatusRef.current = saveStatus;
+
+  // Another device may write to the same folder (iCloud, Dropbox, Syncthing): look when the window comes
+  // back and every 15 seconds. Its changes are read in only while nothing here waits to be saved;
+  // otherwise the save finds them and keeps both.
+  const checkOthers = useRef(async () => {});
+  checkOthers.current = async () => {
+    const root = folder.current;
+    if (!root || savingRef.current || saveStatusRef.current !== "saved") return;
+    const changed = await externalChanges(root, saveState.current);
+    if (!changed.length) return;
+    const before = editsRef.current;
+    const { data, state } = await loadProject(root);
+    if (folder.current !== root || editsRef.current !== before || saveStatusRef.current !== "saved") return;
+    saveState.current = state;
+    applyProject(data, false, true);
+    setSyncNote(t("sync.updated"));
+  };
+  useEffect(() => {
+    const look = () => void checkOthers.current().catch((e) => console.warn("[sync]", e));
+    const id = window.setInterval(look, 15_000);
+    window.addEventListener("focus", look);
+    return () => {
+      window.clearInterval(id);
+      window.removeEventListener("focus", look);
+    };
+  }, []);
+  useEffect(() => {
+    if (!syncNote) return;
+    const id = window.setTimeout(() => setSyncNote(null), 10_000);
+    return () => window.clearTimeout(id);
+  }, [syncNote]);
+
+  // This device says it has the project open; the others are shown in the status bar.
+  useEffect(() => {
+    const root = folder.current;
+    setOthersOpen([]);
+    if (!root) return;
+    const me = { id: deviceId(), name: settings.deviceName?.trim() || defaultDeviceName() };
+    const beat = async () => {
+      await announce(root, me);
+      setOthersOpen((await othersHere(root, me.id)).map((d) => d.name));
+    };
+    const run = () => void beat().catch((e) => console.warn("[presence]", e));
+    run();
+    const id = window.setInterval(run, 30_000);
+    const bye = () => void leave(root, me.id);
+    window.addEventListener("beforeunload", bye);
+    return () => {
+      window.clearInterval(id);
+      window.removeEventListener("beforeunload", bye);
+      bye();
+    };
+  }, [folderKey, settings.deviceName]);
 
   // Autosave: a moment after the last change, the whole project is written to its folder.
   useEffect(() => {
@@ -520,7 +604,8 @@ export default function App() {
     return () => window.clearTimeout(id);
   }, [edits, sections, postits, timeline, notes, highlights, storyboards, versions, aiLog, submissions, settings.storyYear, settings.dailyGoal, settings.dictionary, settings.tics, settings.advisorReadsProject, settings.drawer, settings.manuscriptLanguage, settings.printLayout, settings.epubLayout, settings.cover, settings.publish, settings.production, settings.references, projectTitle]);
 
-  const applyProject = (data: ProjectData, sample = false) => {
+  /** `keep`: the same project read again (changes from another device), staying where the writer was. */
+  const applyProject = (data: ProjectData, sample = false, keep = false) => {
     setProjectKind(data.kind);
     projectKindRef.current = data.kind;
     headingRef.current = {};
@@ -541,8 +626,8 @@ export default function App() {
     setProofs(startProofs);
     setProofStates(Object.fromEntries(startProofs.map((p) => [p.id, "open" as ProofState])));
     setChecks({ busy: null });
-    setGalley(false);
-    if (data.kind !== "screenplay") setSceneView("script");
+    if (!keep) setGalley(false);
+    if (data.kind !== "screenplay" && !keep) setSceneView("script");
     setProjectTitle(data.title);
     setSettings((s) => ({ ...s, printLayout: undefined, epubLayout: undefined, cover: undefined, publish: undefined, production: undefined, references: undefined, tics: "", advisorReadsProject: false, drawer: undefined, ...data.settings }));
     const counts = Object.fromEntries(Object.entries(data.docs).map(([id, html]) => [id, countWords(htmlToText(html))]));
@@ -550,16 +635,25 @@ export default function App() {
     const scenes = data.sections.find((s) => s.id === "manuscript")?.nodes ?? [];
     const sceneIds = flatten(scenes).filter((n) => n.kind === "scene").map((n) => n.id);
     initialManuscriptWords.current = sceneIds.reduce((sum, id) => sum + (counts[id] ?? 0), 0);
-    const first = sceneIds[0] ?? flatten(data.sections.flatMap((s) => s.nodes))[0]?.id ?? "";
+    const all = flatten(data.sections.flatMap((s) => s.nodes));
+    const stay = keep && all.some((n) => n.id === docIdRef.current) ? docIdRef.current : null;
+    const first = stay ?? sceneIds[0] ?? all[0]?.id ?? "";
+    const { from, to } = editor?.state.selection ?? { from: 0, to: 0 };
     docIdRef.current = first;
     editor?.commands.setContent(docs.current[first] ?? "", { emitUpdate: false });
-    setSelectedId(first);
+    if (stay && editor) {
+      // The cursor stays where it was, as far as the new text allows.
+      const end = editor.state.doc.content.size;
+      editor.commands.setTextSelection({ from: Math.min(from, end), to: Math.min(to, end) });
+    }
+    if (!stay) setSelectedId(first);
     setIsSample(sample);
   };
 
   const openFolder = async (handle: FileSystemDirectoryHandle) => {
     const { data, state } = await loadProject(handle);
     folder.current = handle;
+    setFolderKey((k) => k + 1);
     saveState.current = state;
     applyProject(data);
     setSaveStatus("saved");
@@ -572,6 +666,7 @@ export default function App() {
     saveAs: async (title: string) => {
       const handle = await createProjectFolder(title);
       folder.current = handle;
+      setFolderKey((k) => k + 1);
       saveState.current = newSaveState();
       setProjectTitle(title);
       setIsSample(false);
@@ -581,6 +676,7 @@ export default function App() {
     create: async (title: string, kind: ProjectKind) => {
       const handle = await createProjectFolder(title);
       folder.current = handle;
+      setFolderKey((k) => k + 1);
       saveState.current = newSaveState();
       const sceneId = `sc-${Date.now()}`;
       const empty: ProjectData = {
@@ -620,6 +716,7 @@ export default function App() {
     // The two samples live in memory only, to see the difference between a novel and a screenplay.
     sample: (kind: ProjectKind) => {
       folder.current = null;
+      setFolderKey((k) => k + 1);
       saveState.current = newSaveState();
       setSaveStatus("sample");
       applyProject(
@@ -671,6 +768,7 @@ export default function App() {
         const root = await navigator.storage.getDirectory();
         const handle = await root.getDirectoryHandle(`${name}.non`, { create: true });
         folder.current = handle;
+        setFolderKey((k) => k + 1);
         saveState.current = newSaveState();
         setIsSample(false);
         await save();
@@ -1845,7 +1943,17 @@ export default function App() {
             <span className="block h-full bg-ink" style={{ width: `${Math.min(100, (written / Math.max(1, settings.dailyGoal)) * 100)}%` }} />
           </span>
         </span>
-        <span className="ml-auto">
+        {othersOpen.length > 0 && (
+          <span className="ml-auto text-pencil-blue" title={t("sync.othersHint")}>
+            {t("sync.others", { names: othersOpen.join(", "), count: othersOpen.length })}
+          </span>
+        )}
+        {syncNote && (
+          <span className={othersOpen.length ? "" : "ml-auto"} role="status">
+            {syncNote}
+          </span>
+        )}
+        <span className={othersOpen.length || syncNote ? "" : "ml-auto"}>
           {t(`project.status.${saveStatus}`, { name: folder.current?.name ?? "" })}
         </span>
       </footer>

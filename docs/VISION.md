@@ -71,7 +71,7 @@ The AI adapts to the type too (e.g. the proofreader does not "fix" the punctuati
 - Screenplay: Fountain
 - Export: Pandoc
 - AI: a single interface to the providers (Vercel AI SDK, OpenAI-compatible endpoints, OpenRouter, Ollama)
-- Future sync/cloud: Yjs (CRDT), planned in the architecture from the start
+- Sync between devices: a shared folder (done 12 December 2026, see "Sync between devices"). Live collaboration and a cloud service: Yjs (CRDT), later
 
 ## MVP (draft, to be defined)
 1. Tree binder (folders, scenes, research, characters) with one editor per scene
@@ -389,4 +389,14 @@ Blogs only get drafts, published by the writer from their site; social posts go 
 - **Saved** as Pandoc inline notes, `^[text]`, so the Markdown stays readable and converts with Pandoc; a note that cites a work keeps its key as a small `<sup data-note data-cite>` tag, and an in-text citation as `<span data-cite>`.
 - **Export**: DOCX has Word's own footnotes and closes with the bibliography (hanging indent). PDF and EPUB put the notes at the end of each chapter, numbered from 1 in each chapter, then the bibliography; in the EPUB each number links to its note and back (`doc-noteref`, `doc-backlink`). Markdown keeps `^[text]` and ends with the bibliography.
 - Later: footnotes at the bottom of each PDF page, and italics inside notes.
+
+## Sync between devices (12 December 2026)
+
+A `.non` project is plain files, so it travels with any shared folder: iCloud Drive, Dropbox, OneDrive, Syncthing. Nonpaper adds what those services cannot know (`src/project/format.ts`, `src/project/device.ts`):
+- **Only what changed is written.** The save state keeps each text file as Nonpaper last wrote or read it (`known`); an unchanged file is not written again, so the sync service only moves real changes.
+- **Changes from other devices are read in.** When the window comes back and every 15 seconds, files that differ from what this device knows were changed elsewhere; if nothing here waits to be saved, the project is read again, staying on the same item with the cursor where it was ("Updated with changes made on another device").
+- **Nothing is lost when both change the same file.** Before writing, the save reads the file: if another device changed it meanwhile, this device's text is written and the other one is kept, as a version of the item ("From the other device", in Versions, to compare or restore), or, for a file that is not an item's text, in `conflicts/<time>-<file>`.
+- **Presence.** Each open device writes only its own `devices/<id>.json` (name and last sign of life, every 30 seconds; removed on closing), so shared folders never clash over it. The status bar shows "Also open on: …" for devices seen in the last 90 seconds. The device's name is set in Settings › Connections.
+- Opening and saving again writes nothing (tested), so two devices never echo each other's saves. Rebuilt files (`script.fountain`) are never a conflict.
+- Checked in the browser with two windows sharing one folder: a change made in one appears in the other; a change on disk made while the other was typing became a version. Not yet tried with a real sync service between two computers, where files may arrive late or half-written (a half-written presence file is skipped; a half-written text would be read as a change and kept as a version on the next conflict).
 
