@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Bot, BookMarked, Cpu, Image, Languages, Mic, Minus, Palette, PenLine, Plus, SpellCheck, X } from "lucide-react";
+import { postingDefault } from "../integrations/posting";
 import { artProviders, type ArtProvider } from "../ai/coverArt";
 import { isDesktop } from "../desktop/tauriFs";
 import { agents } from "../data/sample";
@@ -513,7 +514,7 @@ function ImagesSection({ settings, onChange }: { settings: Settings; onChange: (
   );
 }
 
-/** Programs Nonpaper talks to: Zotero for references. */
+/** Programs and accounts Nonpaper talks to: Zotero for references, blogs and social for excerpts. */
 function LinksSection({ settings, onChange }: { settings: Settings; onChange: (patch: Partial<Settings>) => void }) {
   const { t } = useTranslation();
   const z = settings.zotero;
@@ -551,6 +552,58 @@ function LinksSection({ settings, onChange }: { settings: Settings; onChange: (p
       )}
       <Field label={t("settings.links.style")} hint={t("settings.links.styleHint")}>
         <input value={z.style} onChange={(e) => set({ style: e.target.value })} aria-label={t("settings.links.style")} className={input} />
+      </Field>
+      <PostingFields settings={settings} onChange={onChange} input={input} />
+    </>
+  );
+}
+
+/** Blog and social accounts, for sharing excerpts from Book › Publish. */
+function PostingFields({ settings, onChange, input }: { settings: Settings; onChange: (patch: Partial<Settings>) => void; input: string }) {
+  const { t } = useTranslation();
+  const p = settings.posting ?? postingDefault;
+  const set = (patch: Partial<typeof p>) => onChange({ posting: { ...p, ...patch } });
+  const secret = (id: string, label: string) => (
+    <input
+      type="password"
+      autoComplete="off"
+      value={settings.apiKeys[id] ?? ""}
+      onChange={(e) => onChange({ apiKeys: { ...settings.apiKeys, [id]: e.target.value } })}
+      aria-label={label}
+      placeholder={label}
+      className={input}
+    />
+  );
+  const text = (value: string, onValue: (v: string) => void, label: string, placeholder: string) => (
+    <input value={value} onChange={(e) => onValue(e.target.value)} aria-label={label} placeholder={placeholder} className={input} />
+  );
+  return (
+    <>
+      <p className="mt-7 mb-4 max-w-[60ch] text-[13.5px] text-graphite">{t("settings.posting.intro")}</p>
+      <Field label="WordPress" hint={t("settings.posting.wordpressHint")}>
+        <div className="flex flex-1 flex-col gap-1.5">
+          {text(p.wordpressSite, (wordpressSite) => set({ wordpressSite }), t("settings.posting.site", { name: "WordPress" }), "https://")}
+          {text(p.wordpressUser, (wordpressUser) => set({ wordpressUser }), t("settings.posting.user"), t("settings.posting.user"))}
+          {secret("wordpress", t("settings.posting.appPassword"))}
+        </div>
+      </Field>
+      <Field label="Ghost" hint={t("settings.posting.ghostHint")}>
+        <div className="flex flex-1 flex-col gap-1.5">
+          {text(p.ghostSite, (ghostSite) => set({ ghostSite }), t("settings.posting.site", { name: "Ghost" }), "https://")}
+          {secret("ghost", t("settings.posting.adminKey"))}
+        </div>
+      </Field>
+      <Field label="Mastodon" hint={t("settings.posting.mastodonHint")}>
+        <div className="flex flex-1 flex-col gap-1.5">
+          {text(p.mastodonInstance, (mastodonInstance) => set({ mastodonInstance }), t("settings.posting.instance"), "https://mastodon.social")}
+          {secret("mastodon", t("settings.posting.token"))}
+        </div>
+      </Field>
+      <Field label="Bluesky" hint={t("settings.posting.blueskyHint")}>
+        <div className="flex flex-1 flex-col gap-1.5">
+          {text(p.blueskyHandle, (blueskyHandle) => set({ blueskyHandle }), t("settings.posting.handle"), "nome.bsky.social")}
+          {secret("bluesky", t("settings.posting.appPassword"))}
+        </div>
       </Field>
     </>
   );

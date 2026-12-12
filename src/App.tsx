@@ -1513,6 +1513,10 @@ export default function App() {
               onPublish={(publish) => changeSettings({ publish })}
               printLayout={settings.printLayout}
               buildFile={bookFile}
+              onSetupLinks={() => {
+                setSettingsSection("links");
+                setSettingsOpen(true);
+              }}
               onSetupCover={() => {
                 setSettingsSection("images");
                 setSettingsOpen(true);
