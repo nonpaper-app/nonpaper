@@ -62,6 +62,8 @@ interface Props {
   settings: Settings;
   bookPages: () => Promise<{ pages: number; trim: { width: number; height: number } }>;
   onSetupCover: () => void;
+  /** Opens Settings › Connections. */
+  onSetupLinks: () => void;
   language: string;
   publish?: PublishInfo;
   onPublish: (p: PublishInfo) => void;
@@ -119,6 +121,8 @@ export function BookView(props: Props) {
               printLayout={props.printLayout}
               build={props.buildFile}
               onCover={() => props.onTab("cover")}
+              settings={props.settings}
+              onSetupLinks={props.onSetupLinks}
             />
           )}
           {props.tab === "log" && <Log log={props.aiLog} onCertificate={props.onCertificate} />}

@@ -336,6 +336,20 @@
       "userId": "ID utente",
       "style": "Stile delle citazioni",
       "styleHint": "Il nome di uno stile CSL: chicago-note-bibliography, apa, modern-language-association…"
+    },
+    "posting": {
+      "intro": "Blog e social, per condividere un estratto o un annuncio da Il libro › Pubblica. Sui blog arriva una bozza, che pubblichi tu dal sito; su Mastodon e Bluesky il post esce subito, dopo la tua conferma. Il testo è sempre tuo.",
+      "site": "Indirizzo del sito {{name}}",
+      "user": "Nome utente",
+      "appPassword": "Password per applicazioni",
+      "adminKey": "Chiave Admin API",
+      "instance": "Indirizzo del server",
+      "token": "Token di accesso",
+      "handle": "Nome utente (handle)",
+      "wordpressHint": "In WordPress: Utenti › Profilo › Password per applicazioni. Dal browser WordPress spesso blocca la chiamata: funziona nell'app desktop.",
+      "ghostHint": "In Ghost: Impostazioni › Integrazioni › Aggiungi integrazione personalizzata, poi copia la Admin API key. Funziona nell'app desktop.",
+      "mastodonHint": "Sul tuo server Mastodon: Preferenze › Sviluppo › Nuova applicazione, con il permesso write:statuses; copia il token di accesso.",
+      "blueskyHint": "In Bluesky: Impostazioni › Privacy e sicurezza › Password per app. Non usare la password del tuo account."
     }
   },
   "pdf": {
@@ -1324,5 +1338,23 @@
     "keep": "Tienila nella Ricerca",
     "madeBy": "Generata da {{model}}. Riferimento, non opera tua.",
     "caption": "Generata da {{model}} come riferimento: non è opera dell'autore."
+  },
+  "share": {
+    "title": "Condividi un estratto o un annuncio",
+    "none": "Collega il tuo blog o un account social per condividere da qui un estratto o un annuncio.",
+    "setup": "Impostazioni › Collegamenti",
+    "heading": "Titolo del post",
+    "text": "Testo da condividere",
+    "placeholder": "Scritto da te: un estratto, l'uscita del libro, dove trovarlo…",
+    "draft": "Crea la bozza su {{name}}",
+    "post": "Pubblica su {{name}}",
+    "confirm": "Conferma: pubblica ora su {{name}}",
+    "count": "{{n}} di {{max}} caratteri",
+    "blogHint": "Arriva come bozza: la rileggi e la pubblichi tu dal sito.",
+    "socialHint": "Il post esce subito ed è pubblico: il pulsante chiede una conferma.",
+    "drafted": "Bozza creata su {{name}}.",
+    "posted": "Pubblicato su {{name}}.",
+    "open": "Apri",
+    "missing": "Manca qualcosa nelle impostazioni di questo account (Impostazioni › Collegamenti)."
   }
 }

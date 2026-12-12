@@ -352,7 +352,13 @@ Before packing, the panel checks what a store would refuse: missing author or de
 
 **Later: web search for more research agents** (API facts checked on 12 December 2026). DeepSeek has server-side tools (`deepseek_web_search`, `deepseek_read_url`, citations in `annotations`); Qwen has `enable_search`, but lists no sources in OpenAI-compatible mode; Kimi is retiring its built-in `$web_search` in favour of `/v1/tools/search`.
 
-**Blogs and social, later.** WordPress (application passwords), Ghost (Admin API), Mastodon and Bluesky allow posting with a user token: an excerpt or an announcement can go there. Substack, Medium, Instagram and X are closed, paid or deprecated.
+**Blogs and social** (done 12 December 2026, `src/integrations/posting.ts`, Book › Publish › Share). The writer's own text (an excerpt, an announcement; it starts from the store description or the back cover, never from the AI):
+- **WordPress**: a *draft* through the REST API (`/wp-json/wp/v2/posts`), with an application password.
+- **Ghost**: a *draft* through the Admin API, with a custom integration's Admin API key signed into a 5-minute HS256 token (`aud: /admin/`, `Accept-Version: v5.0`).
+- **Mastodon**: a public post (`/api/v1/statuses`, token with `write:statuses`), 500 characters.
+- **Bluesky**: a post through the AT Protocol (`createSession` with an app password, then `createRecord`), 300 graphemes, links marked as facets in UTF-8 bytes.
+
+Blogs only get drafts, published by the writer from their site; social posts go out at once, so the button asks to confirm. WordPress and Ghost often refuse browser calls (CORS): they work in the desktop app, whose HTTP plugin may now reach any https address, since blogs and Mastodon servers are the writer's own. Tested against the documented request shapes (the Ghost token is checked with Node's HMAC); not yet against live accounts. Substack, Medium, Instagram and X are closed, paid or deprecated.
 
 ## Connections: Kindle, Calibre, Zotero (12 December 2026)
 

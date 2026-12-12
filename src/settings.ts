@@ -6,6 +6,7 @@ import type { CoverDesign } from "./cover/design";
 import type { PublishInfo } from "./publish/package";
 import type { Production } from "./screenplay/production";
 import { zoteroDefault, type ZoteroSettings } from "./integrations/zotero";
+import { postingDefault, type PostingSettings } from "./integrations/posting";
 
 export type TextSize = "s" | "m" | "l";
 
@@ -52,6 +53,8 @@ export interface Settings {
   /** Which image model makes cover pictures; OpenAI and Gemini use the research keys, FLUX its own ("bfl"). */
   /** Where references come from: the Zotero app on this computer, or zotero.org (key in apiKeys.zotero). */
   zotero: ZoteroSettings;
+  /** Blog and social accounts for sharing excerpts; their passwords and tokens are in apiKeys. */
+  posting: PostingSettings;
   coverArt: { provider: ArtProvider; models: Partial<Record<ArtProvider, string>>; localUrl: string };
 }
 
@@ -77,6 +80,7 @@ export const defaultSettings: Settings = {
   author: "",
   coverArt: { provider: "local", models: {}, localUrl: "http://127.0.0.1:7860" },
   zotero: zoteroDefault,
+  posting: postingDefault,
 };
 
 export const textScale: Record<TextSize, number> = { s: 0.9, m: 1, l: 1.14 };

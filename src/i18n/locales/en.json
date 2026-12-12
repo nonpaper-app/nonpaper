@@ -336,6 +336,20 @@
       "userId": "User ID",
       "style": "Citation style",
       "styleHint": "The name of a CSL style: chicago-note-bibliography, apa, modern-language-association…"
+    },
+    "posting": {
+      "intro": "Blogs and social accounts, to share an excerpt or an announcement from Book › Publish. Blogs get a draft, which you publish from your site; on Mastodon and Bluesky the post goes out at once, after you confirm. The text is always yours.",
+      "site": "{{name}} site address",
+      "user": "Username",
+      "appPassword": "App password",
+      "adminKey": "Admin API key",
+      "instance": "Server address",
+      "token": "Access token",
+      "handle": "Handle",
+      "wordpressHint": "In WordPress: Users › Profile › Application Passwords. WordPress often blocks calls from a browser: it works in the desktop app.",
+      "ghostHint": "In Ghost: Settings › Integrations › Add custom integration, then copy the Admin API key. It works in the desktop app.",
+      "mastodonHint": "On your Mastodon server: Preferences › Development › New application, with the write:statuses scope; copy the access token.",
+      "blueskyHint": "In Bluesky: Settings › Privacy and security › App passwords. Do not use your account password."
     }
   },
   "pdf": {
@@ -1324,5 +1338,23 @@
     "keep": "Keep it in Research",
     "madeBy": "Made by {{model}}. A reference, not your work.",
     "caption": "Made by {{model}} as a reference: not the author's work."
+  },
+  "share": {
+    "title": "Share an excerpt or an announcement",
+    "none": "Connect your blog or a social account to share an excerpt or an announcement from here.",
+    "setup": "Settings › Connections",
+    "heading": "Post title",
+    "text": "Text to share",
+    "placeholder": "Written by you: an excerpt, the book's release, where to find it…",
+    "draft": "Create the draft on {{name}}",
+    "post": "Post on {{name}}",
+    "confirm": "Confirm: post now on {{name}}",
+    "count": "{{n}} of {{max}} characters",
+    "blogHint": "It arrives as a draft: you reread it and publish it from your site.",
+    "socialHint": "The post goes out at once and is public: the button asks you to confirm.",
+    "drafted": "Draft created on {{name}}.",
+    "posted": "Posted on {{name}}.",
+    "open": "Open",
+    "missing": "Something is missing in this account's settings (Settings › Connections)."
   }
 }

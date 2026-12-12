@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BookDown, ExternalLink, Library, LoaderCircle, Package, Tablet } from "lucide-react";
 import { Segmented } from "./SettingsDialog";
+import { ShareSection } from "./ShareSection";
+import type { Settings } from "../settings";
 import {
   isbnValid,
   keywordList,
@@ -30,6 +32,8 @@ interface Props {
   printLayout?: PrintLayout;
   build: (kind: FileKind) => Promise<Uint8Array>;
   onCover: () => void;
+  settings: Settings;
+  onSetupLinks: () => void;
 }
 
 const Label = ({ children }: { children: React.ReactNode }) => <p className="mb-1.5 text-[12.5px] font-semibold text-graphite">{children}</p>;
@@ -42,7 +46,7 @@ const isManuscriptPage = (l?: PrintLayout) => !l || (Math.round(l.page.width) ==
  * Publish: the files each store asks for, checked and named, with the details ready to paste;
  * and the book handed to the writer's own reading devices and library (Kindle, Calibre).
  */
-export function PublishPanel({ title, author, language, info, onInfo, cover, printLayout, build, onCover }: Props) {
+export function PublishPanel({ title, author, language, info, onInfo, cover, printLayout, build, onCover, settings, onSetupLinks }: Props) {
   const { t } = useTranslation();
   const p = info ?? publishDefault;
   const set = (patch: Partial<PublishInfo>) => onInfo({ ...p, ...patch });
@@ -221,6 +225,8 @@ export function PublishPanel({ title, author, language, info, onInfo, cover, pri
           <p className="mt-2 max-w-[62ch] text-[12.5px] text-graphite">{t(isDesktop() ? "publish.devicesHint" : "publish.devicesHintBrowser")}</p>
           {note && <p className="mt-2 text-[13px]" role="status">{note}</p>}
         </div>
+
+        <ShareSection settings={settings} title={title} language={language} suggestion={info?.description || cover?.blurb || ""} onSetup={onSetupLinks} />
       </div>
     </section>
   );
