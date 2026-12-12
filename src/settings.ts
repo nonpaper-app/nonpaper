@@ -1,6 +1,8 @@
 import { agents } from "./data/sample";
 import type { LocalTask } from "./ai/ollama";
 import type { EpubLayout, PrintLayout } from "./export/layout";
+import type { CoverDesign } from "./cover/design";
+import type { PublishInfo } from "./publish/package";
 
 export type TextSize = "s" | "m" | "l";
 
@@ -18,6 +20,8 @@ export interface Settings {
   /** When Gemini's daily quota runs out, retry on Flash-Lite. Optional, off by default. */
   geminiFallback: boolean;
   ollamaUrl: string;
+  /** Base URL of the "OpenAI-compatible server" research agent. */
+  customAgentUrl: string;
   dictionary: string;
   /** The writer's pet words and phrases, one per line: the repetition check points them out. */
   tics: string;
@@ -37,6 +41,10 @@ export interface Settings {
   /** The book's layout, saved with the project; unset until the writer chooses one. */
   printLayout?: PrintLayout;
   epubLayout?: EpubLayout;
+  /** The cover, saved with the project. */
+  cover?: CoverDesign;
+  /** Store details (description, keywords, ISBN), saved with the project. */
+  publish?: PublishInfo;
 }
 
 export const defaultSettings: Settings = {
@@ -44,11 +52,13 @@ export const defaultSettings: Settings = {
   manuscriptLanguage: "it",
   dailyGoal: 1000,
   storyYear: 1923,
-  enabledAgents: agents.map((a) => a.id),
+  // The custom server is off until the writer sets it up.
+  enabledAgents: agents.filter((a) => a.id !== "custom").map((a) => a.id),
   apiKeys: {},
   agentModels: {},
   geminiFallback: false,
   ollamaUrl: "http://localhost:11434",
+  customAgentUrl: "http://localhost:1234/v1",
   dictionary: "Katerina\nMuggia\nSacchetta",
   tics: "",
   advisorReadsProject: false,

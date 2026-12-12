@@ -190,7 +190,7 @@ The rules still apply: the AI never writes into the text, and anyone using Ollam
 - Left free on subtle judgements it made false alarms. That is why continuity compares only clear-cut facts with an explicit yes/no verdict, ages are computed in code, and character proposals must be proper names.
 - Before sending a book out, a human reread or a large model is still worth it. Every finding is a proposal, so a wrong one costs one click.
 
-**Bigger free models.** antirez's DwarfStar (ds4) runs DeepSeek, GLM and Qwen open-weight models locally, but needs 64–96 GB or more. Planned: a generic "OpenAI-compatible local server" setting, so writers with that hardware can plug in ds4, LM Studio or llama.cpp.
+**Bigger free models.** antirez's DwarfStar (ds4) runs DeepSeek, GLM and Qwen open-weight models locally, but needs 64–96 GB or more. For writers with that hardware, Research has an **"OpenAI-compatible server"** agent (done 12 December 2026): address, optional key and model, for LM Studio (`http://localhost:1234/v1`), llama.cpp's `llama-server` (port 9931 by default now), vLLM, ds4 or a provider not listed. It has no web search, so its answers are marked as unverified. Ollama works through it too, but its own agent is better: through the OpenAI API Ollama lets Gemma 4 reason at length (four minutes for one question in our test).
 
 **Gemini's free tier.** Google no longer publishes fixed figures; AI Studio shows them per project. Recent unofficial readings give Flash about 5 requests a minute and **20 a day**, and Flash-Lite about 500 a day. Counters reset at midnight Pacific time and apply per project, not per key.
 - **Privacy is the real limit.** On the free tier Google may use what is sent to improve its products, and human reviewers may read it. So Gemini free is fine for research and **not for the manuscript**: we never send the manuscript there by default, and Settings › AI agents says so next to Gemini.
@@ -279,7 +279,52 @@ Export (project menu or ⌘E) builds the real file in the browser and previews i
 
 Checked in the prototype: 30 lines and at most 60 characters on every page of a 34-page cartella (and 8,640 × 14,400 twips of text area in DOCX); 27 lines × 65 characters in Shunn; the 14 × 21 book opens chapters on right-hand pages after a blank back of the title page, with running heads and outside folios on facing pages.
 
-Still to do: EPUB validated with epubcheck in CI, a cover image, PDF/A for archives, the screenplay in DOCX, the desktop save dialog instead of a download.
+Still to do: EPUB validated with epubcheck in CI, PDF/A for archives, the screenplay in DOCX, the desktop save dialog instead of a download.
+
+## Covers (12 December 2026)
+
+Book › Cover. The writer's own picture, or none (type only); the words set in the book's typefaces (`src/cover/`).
+
+**Two outputs.**
+- **Ebook front**: 1,600 × 2,560 px JPEG, KDP's ideal size. It also goes into the EPUB (`cover-image`, a cover page before the title page, `accessMode visual` with alt text).
+- **Print spread**: back, spine and front with 0.125 in (3.2 mm) bleed, drawn at 300 dpi into a PDF of the exact size, with TrimBox and BleedBox set. The back cover keeps a white area for the barcode, as printers ask.
+
+**Measured per platform** (`src/cover/spec.ts`, from their own documentation, checked 12 December 2026). Pages and trim come from the book's print layout (Export › PDF), so the spine follows the text.
+
+| | Spine | Text on the spine | Barcode area |
+|---|---|---|---|
+| Amazon KDP | pages × 0.002252 in (white), 0.0025 (cream), 0.002347 (colour) | from 79 pages | 2 × 1.2 in, 0.25 in from the edges |
+| IngramSpark | from its calculator: it publishes no paper thickness, the writer copies the width | from 48 pages | 1.75 × 1 in |
+| Lulu | pages ÷ 444 + 0.06 in | over 80 pages | not stated; KDP's, the larger |
+
+Page counts are rounded up to even. Under 300 dpi the panel warns that the picture may print soft.
+
+**Still to do.**
+- An image model to draw the picture, at the writer's choice (OpenAI, Gemini, FLUX, or Draw Things on the computer), as a fifth AI role that only makes pictures, never the cover's words. It ships only once tried with real keys and a local server. API facts checked on 12 December 2026: `gpt-image-1` and Imagen are shut down; Gemini images have no free tier; FLUX and Gemini images refuse browser calls (CORS), so they need the desktop app's HTTP plugin.
+- A CMYK PDF/X-1a for IngramSpark (today the PDF is RGB, which KDP accepts); an ISBN barcode drawn by Nonpaper for printers that do not add one; a spine direction option (bottom to top, as on some Italian books); the cover in the DOCX and PDF of the book.
+
+## Publishing (12 December 2026)
+
+Book › Publish (`src/publish/`, `src/components/PublishPanel.tsx`).
+
+**No automatic upload, by choice.** We checked the official documentation of every store:
+- Amazon KDP, Kobo Writing Life, Draft2Digital and StreetLib have no public upload API: web forms only. KDP also limits uploads to 2 titles per format per week. Automating their websites would break their terms and put the writer's account at risk.
+- Google Play Books takes ONIX feeds from a server the publisher hosts. Apple Books takes deliveries through its Transporter tool. PublishDrive has a distribution API, still to confirm with them. Lulu has a Print API, but for printing and shipping orders, not for publishing to its store.
+
+**What Nonpaper does instead: one package per store**, a ZIP with the files under plain names, a README with the steps, and "book details" ready to paste (title, subtitle, author, language, ISBN, keywords, categories, description, the answer to KDP's AI question).
+
+| Store | Files |
+|---|---|
+| Amazon KDP | EPUB, ebook cover JPG, interior PDF, full cover PDF |
+| IngramSpark | the same; it asks for PDF/X in CMYK, which we do not make yet: the README says so |
+| Lulu | interior PDF, full cover PDF |
+| Other ebook stores (Draft2Digital, StreetLib, Kobo, Google Play, Apple) | EPUB, ebook cover JPG |
+
+Before packing, the panel checks what a store would refuse: missing author or description, more than 7 keywords on KDP, an ISBN with a wrong check digit, an interior still laid out as a manuscript (A4/Letter), IngramSpark without the writer's own ISBN, no cover yet. Store details are saved with the project (`settings.publish`). The description is the writer's; if empty, the back-cover text.
+
+**Planned, shipping only once tried for real** (API facts checked on 12 December 2026): web search for DeepSeek (server-side tools `deepseek_web_search`, `deepseek_read_url`), Qwen (`enable_search`, which lists no sources in OpenAI-compatible mode) and Kimi (its new `/v1/tools/search`; the built-in `$web_search` is being retired); Send to Kindle (Amazon has no API: EPUB shown in Finder and Amazon's page opened) and Calibre (`calibredb add`) from the desktop app; Zotero search through its local API or zotero.org.
+
+**Blogs and social, later.** WordPress (application passwords), Ghost (Admin API), Mastodon and Bluesky allow posting with a user token: an excerpt or an announcement can go there. Substack, Medium, Instagram and X are closed, paid or deprecated.
 
 ## The AI at work, and tools without AI (12 December 2026)
 - **Proofreader** (local Ollama, structured output): typos, accents, grammar, punctuation and name consistency, read in chunks. A finding is kept only if its text appears verbatim in the scene. **Anachronisms** use the scene's year and places. **Repetitions** (echoes, -mente adverbs, the writer's own tics from Settings) run with no AI. Findings are marks for the session only: they are never saved into the text.

@@ -47,3 +47,15 @@ describe("errorKind", () => {
     expect(errorKind(Object.assign(new Error("x"), { status: 401 }))).toBe("key");
   });
 });
+
+describe("OpenAI-compatible server", () => {
+  it("needs an address and a model, not a key, and is marked as unverified", async () => {
+    await expect(askAgent("custom", "q", { keys: {}, models: {}, lang: "it", ollamaUrl: "", customUrl: "http://localhost:1234/v1" })).rejects.toBeInstanceOf(MissingKeyError);
+    const fetch = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ model: "m", choices: [{ message: { content: "Forse." } }] })));
+    vi.stubGlobal("fetch", fetch);
+    const a = await askAgent("custom", "q", { keys: {}, models: { custom: "qwen3-8b" }, lang: "it", ollamaUrl: "", customUrl: "http://localhost:1234/v1/" });
+    expect(fetch.mock.calls[0][0]).toBe("http://localhost:1234/v1/chat/completions");
+    expect((fetch.mock.calls[0][1] as RequestInit).headers).not.toHaveProperty("authorization");
+    expect(a.unverified).toBe(true);
+  });
+});

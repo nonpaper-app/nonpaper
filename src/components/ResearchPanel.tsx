@@ -48,7 +48,7 @@ export function ResearchPanel({ getSelection, onSave, enabledAgents, ask: askAge
     el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
   }, [draft]);
 
-  const nameOf = (a: { id: string; name: string }) => (a.id === "manuscript" ? t("research.manuscript") : a.name);
+  const nameOf = (a: { id: string; name: string }) => (a.id === "manuscript" ? t("research.manuscript") : a.id === "custom" ? t("research.custom") : a.name);
   const picked = available.filter((a) => chosen.includes(a.id));
   const toggle = (id: string) => setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
 
@@ -149,7 +149,7 @@ export function ResearchPanel({ getSelection, onSave, enabledAgents, ask: askAge
                       <p className="arrive text-[13px] text-graphite">
                         {r.error === "missing-key" ? (
                           <>
-                            {t(r.agentId === "ollama" || r.agentId === "manuscript" ? "research.noLocal" : "research.noKey")}{" "}
+                            {t(r.agentId === "ollama" || r.agentId === "manuscript" ? "research.noLocal" : r.agentId === "custom" ? "research.noCustom" : "research.noKey")}{" "}
                             <button type="button" onClick={() => onSetupAgent(r.agentId)} className="underline underline-offset-2 hover:text-ink">
                               {t("research.setup")}
                             </button>

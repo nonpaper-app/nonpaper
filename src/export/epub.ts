@@ -79,7 +79,8 @@ nav ol { list-style: none; padding-left: 1em; }
 `;
 }
 
-export async function toEpub(src: ExportSource, layout: EpubLayout, labels: EpubLabels): Promise<Uint8Array> {
+/** `cover`: the front cover as a JPEG (Copertina in the Book view); without it the book opens on the title page. */
+export async function toEpub(src: ExportSource, layout: EpubLayout, labels: EpubLabels & { cover?: string }, cover?: Uint8Array): Promise<Uint8Array> {
   const lang = src.language;
   const id = `urn:uuid:${crypto.randomUUID()}`;
   const modified = new Date().toISOString().replace(/\.\d+Z$/, "Z");
@@ -110,6 +111,15 @@ export async function toEpub(src: ExportSource, layout: EpubLayout, labels: Epub
       files[`OEBPS/${href}`] = new Uint8Array(await (await fetch(url)).arrayBuffer());
       items.push({ id: `font${i}`, href, type: "font/woff" });
     }
+  }
+  if (cover) {
+    files["OEBPS/images/cover.jpg"] = cover;
+    items.push({ id: "cover-image", href: "images/cover.jpg", type: "image/jpeg", props: "cover-image" });
+    add(
+      "cover",
+      "text/cover.xhtml",
+      xhtml(lang, labels.cover ?? src.title, `<section epub:type="cover" class="cover"><img src="../images/cover.jpg" alt="${esc(labels.cover ?? src.title)}" style="display:block;max-width:100%;max-height:100vh;margin:0 auto"/></section>`),
+    );
   }
   add(
     "titlepage",
@@ -178,7 +188,7 @@ ${navList}
 <nav epub:type="landmarks" id="landmarks" hidden="hidden">
 <h2>${esc(labels.landmarks)}</h2>
 <ol>
-<li><a epub:type="titlepage" href="text/title.xhtml">${esc(labels.titlePage)}</a></li>
+${cover ? `<li><a epub:type="cover" href="text/cover.xhtml">${esc(labels.cover ?? src.title)}</a></li>\n` : ""}<li><a epub:type="titlepage" href="text/title.xhtml">${esc(labels.titlePage)}</a></li>
 <li><a epub:type="toc" href="nav.xhtml">${esc(labels.contents)}</a></li>
 <li><a epub:type="bodymatter" href="${firstChapter}">${esc(labels.start)}</a></li>
 </ol>
@@ -208,7 +218,7 @@ ${toc.map((e, i) => `<navPoint id="np${i + 1}" playOrder="${i + 1}"><navLabel><t
 ${src.author ? `<dc:creator id="creator">${esc(src.author)}</dc:creator>\n<meta refines="#creator" property="role" scheme="marc:relators">aut</meta>` : ""}
 <dc:language>${lang}</dc:language>
 <meta property="dcterms:modified">${modified}</meta>
-<meta property="schema:accessMode">textual</meta>
+<meta property="schema:accessMode">textual</meta>${cover ? '\n<meta property="schema:accessMode">visual</meta>\n<meta property="schema:accessibilityFeature">alternativeText</meta>' : ""}
 <meta property="schema:accessModeSufficient">textual</meta>
 <meta property="schema:accessibilityFeature">structuralNavigation</meta>
 <meta property="schema:accessibilityFeature">tableOfContents</meta>
@@ -216,7 +226,7 @@ ${src.author ? `<dc:creator id="creator">${esc(src.author)}</dc:creator>\n<meta 
 <meta property="schema:accessibilityFeature">displayTransformability</meta>
 <meta property="schema:accessibilityHazard">none</meta>
 <meta property="schema:accessibilitySummary">${esc(labels.summary)}</meta>
-<meta name="generator" content="Nonpaper"/>
+<meta name="generator" content="Nonpaper"/>${cover ? '\n<meta name="cover" content="cover-image"/>' : ""}
 </metadata>
 <manifest>
 ${items.map((it) => `<item id="${it.id}" href="${it.href}" media-type="${it.type}"${it.props ? ` properties="${it.props}"` : ""}/>`).join("\n")}

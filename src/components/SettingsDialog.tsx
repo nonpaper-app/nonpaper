@@ -215,11 +215,12 @@ export function SettingsDialog({ open, startSection, onClose, theme, onTheme, ni
               <ul className="divide-y divide-rule border-y border-rule">
                 {agents.map((a) => {
                   const on = settings.enabledAgents.includes(a.id);
+                  const name = a.id === "manuscript" ? t("research.manuscript") : a.id === "custom" ? t("research.custom") : a.name;
                   return (
                     <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
                       <Switch
                         checked={on}
-                        label={a.name}
+                        label={name}
                         onChange={(v) =>
                           onChange({
                             enabledAgents: v
@@ -228,8 +229,27 @@ export function SettingsDialog({ open, startSection, onClose, theme, onTheme, ni
                           })
                         }
                       />
-                      <span className="w-24 text-[14px] font-medium">{a.id === "manuscript" ? t("research.manuscript") : a.name}</span>
-                      {a.id === "manuscript" ? (
+                      <span className="w-24 text-[14px] font-medium">{name}</span>
+                      {a.id === "custom" ? (
+                        <span className="flex min-w-0 flex-1 flex-wrap gap-2">
+                          <input
+                            aria-label={t("settings.customUrl")}
+                            title={t("settings.customUrl")}
+                            value={settings.customAgentUrl}
+                            onChange={(e) => onChange({ customAgentUrl: e.target.value })}
+                            className="min-w-0 flex-1 rounded-md border border-rule bg-transparent px-2.5 py-1 font-mono text-[12.5px] focus:border-pencil-blue focus:outline-none"
+                          />
+                          <input
+                            type="password"
+                            autoComplete="off"
+                            aria-label={t("settings.apiKey", { agent: name })}
+                            placeholder={t("settings.customKey")}
+                            value={settings.apiKeys.custom ?? ""}
+                            onChange={(e) => onChange({ apiKeys: { ...settings.apiKeys, custom: e.target.value } })}
+                            className="w-32 rounded-md border border-rule bg-transparent px-2.5 py-1 font-mono text-[12.5px] focus:border-pencil-blue focus:outline-none"
+                          />
+                        </span>
+                      ) : a.id === "manuscript" ? (
                         <span className="min-w-0 flex-1 text-[12.5px] text-graphite">{t("settings.manuscriptAgent")}</span>
                       ) : a.local ? (
                         <input
@@ -251,9 +271,9 @@ export function SettingsDialog({ open, startSection, onClose, theme, onTheme, ni
                       )}
                       {!a.local && (
                         <input
-                          aria-label={t("settings.agentModel", { agent: a.name })}
-                          title={t("settings.agentModel", { agent: a.name })}
-                          placeholder={defaultAgentModels[a.id]}
+                          aria-label={t("settings.agentModel", { agent: name })}
+                          title={t("settings.agentModel", { agent: name })}
+                          placeholder={a.id === "custom" ? t("settings.customModel") : defaultAgentModels[a.id]}
                           value={settings.agentModels[a.id] ?? ""}
                           onChange={(e) => onChange({ agentModels: { ...settings.agentModels, [a.id]: e.target.value } })}
                           className="w-36 rounded-md border border-rule bg-transparent px-2.5 py-1 font-mono text-[12px] focus:border-pencil-blue focus:outline-none"
@@ -427,3 +447,4 @@ function Switch({ checked, label, onChange }: { checked: boolean; label: string;
     </button>
   );
 }
+
