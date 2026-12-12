@@ -265,6 +265,24 @@ describe("the .non format", () => {
     for (const id of Object.keys(p.storyboards)) expect(visible(data.docs[id])).toBe(visible(p.docs[id]));
   });
 
+  it("keeps paragraph ids, dual cues and revision colours of a screenplay through save and open", async () => {
+    const p = screenplay();
+    const id = Object.keys(p.storyboards)[0];
+    p.docs[id] =
+      '<p data-sp="heading" data-pid="h1">EST. MOLO - ALBA</p>' +
+      '<p data-sp="character" data-pid="c1">CATERINA</p><p data-sp="dialogue" data-pid="d1">Il vaporetto per Muggia?</p>' +
+      '<p data-sp="character" data-pid="c2" data-dual="true">BRUNO</p>' +
+      '<p data-sp="dialogue" data-pid="d2">Oggi no.<span data-rev="blue"> Li ho contati.</span></p>';
+    const dir = new MemDir();
+    await saveProject(asRoot(dir), p, newSaveState());
+    expect(dir.list().some((f) => f.endsWith(".marks.json"))).toBe(true);
+    const { data } = await loadProject(asRoot(dir));
+    const html = data.docs[id];
+    for (const pid of ["h1", "c1", "d1", "c2", "d2"]) expect(html).toContain(`data-pid="${pid}"`);
+    expect(html).toContain('data-dual="true"');
+    expect(html).toMatch(/<span data-rev="blue">\s?Li ho contati\.<\/span>/);
+  });
+
   it("keeps storyboard photos as image files", async () => {
     const p = screenplay();
     const scene = Object.keys(p.storyboards)[0];

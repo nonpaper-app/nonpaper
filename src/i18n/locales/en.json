@@ -1313,5 +1313,16 @@
       "forbidden": "Zotero is open but does not let other programs read it: turn it on in Zotero, Settings › Advanced.",
       "missing": "The zotero.org user ID or key is missing."
     }
+  },
+  "reference": {
+    "open": "Reference picture",
+    "title": "Reference picture",
+    "intro": "A picture for mood, light and place, made by the model chosen in Settings › Images (now: {{provider}}). It is a proposal: kept, it goes to Research, marked as AI-generated.",
+    "describe": "Describe the reference",
+    "placeholder": "The Trieste pier at dawn, February 1923, bora wind, ice on the bollards…",
+    "generate": "Generate",
+    "keep": "Keep it in Research",
+    "madeBy": "Made by {{model}}. A reference, not your work.",
+    "caption": "Made by {{model}} as a reference: not the author's work."
   }
 }

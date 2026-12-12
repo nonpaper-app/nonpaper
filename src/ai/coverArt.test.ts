@@ -34,6 +34,16 @@ describe("cover art", () => {
     expect(art.by).toBe("local");
   });
 
+  it("makes reference pictures in landscape, still without lettering", async () => {
+    const fetch = vi.fn(async () => new Response(JSON.stringify({ images: [png] })));
+    vi.stubGlobal("fetch", fetch);
+    await makeArt({ provider: "local", description: "Trieste, molo, 1923", purpose: "reference" });
+    const body = JSON.parse((fetch.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
+    expect(body.width).toBeGreaterThan(body.height);
+    expect(body.prompt).toContain("Reference picture");
+    expect(body.prompt).toContain("Do not draw any text");
+  });
+
   it("refuses to call a paid service without a key", async () => {
     await expect(makeArt({ provider: "openai", description: "un faro" })).rejects.toThrow("missing key");
   });

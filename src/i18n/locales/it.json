@@ -1313,5 +1313,16 @@
       "forbidden": "Zotero è aperto ma non permette ad altri programmi di leggerlo: attivalo in Zotero, Impostazioni › Avanzate.",
       "missing": "Manca l'ID utente o la chiave di zotero.org."
     }
+  },
+  "reference": {
+    "open": "Immagine di riferimento",
+    "title": "Immagine di riferimento",
+    "intro": "Un'immagine per atmosfera, luce e luogo, fatta dal modello scelto in Impostazioni › Immagini (ora: {{provider}}). È una proposta: se la tieni va nella Ricerca, segnata come generata dall'AI.",
+    "describe": "Descrivi il riferimento",
+    "placeholder": "Il molo di Trieste all'alba, febbraio 1923, bora, ghiaccio sulle bitte…",
+    "generate": "Genera",
+    "keep": "Tienila nella Ricerca",
+    "madeBy": "Generata da {{model}}. Riferimento, non opera tua.",
+    "caption": "Generata da {{model}} come riferimento: non è opera dell'autore."
   }
 }

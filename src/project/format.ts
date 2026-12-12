@@ -2,7 +2,7 @@ import TurndownService from "turndown";
 import { marked } from "marked";
 import type { BinderNode, ConceptMap, Postit, Section } from "../data/sample";
 import type { PdfHighlight } from "../components/PdfView";
-import { fountainToHtml, htmlToFountain } from "../screenplay/fountain";
+import { applyScriptMarks, fountainToHtml, htmlToFountain, scriptMarks } from "../screenplay/fountain";
 import type { Shot } from "../storyboard/types";
 import { asHandle, isDesktop, pathOf, pickDesktopFolder } from "../desktop/tauriFs";
 import type { EpubLayout, PrintLayout } from "../export/layout";
@@ -284,6 +284,13 @@ export async function saveProject(root: FileSystemDirectoryHandle, p: ProjectDat
     for (const [path, node] of files) {
       if (path.endsWith(".fountain")) {
         await writeFile(root, path, htmlToFountain(p.docs[node.id] ?? ""));
+        // Paragraph ids and revision colours, which Fountain has no place for.
+        const marks = scriptMarks(p.docs[node.id] ?? "");
+        if (marks) {
+          const marksPath = path.replace(/\.fountain$/, ".marks.json");
+          await writeFile(root, marksPath, JSON.stringify(marks, null, 1));
+          written.add(marksPath);
+        }
         const shots = p.storyboards[node.id];
         if (shots?.length) {
           const sbPath = path.replace(/\.fountain$/, ".storyboard.json");
@@ -431,6 +438,12 @@ export async function loadProject(root: FileSystemDirectoryHandle): Promise<{ da
         if (!f) return node;
         if (file.endsWith(".fountain")) {
           data.docs[node.id] = fountainToHtml(await f.text());
+          const marksPath = file.replace(/\.fountain$/, ".marks.json");
+          const marks = await readFile(root, marksPath);
+          if (marks) {
+            data.docs[node.id] = applyScriptMarks(data.docs[node.id], JSON.parse(await marks.text()));
+            state.written.add(marksPath);
+          }
           const sbPath = file.replace(/\.fountain$/, ".storyboard.json");
           const sb = await readFile(root, sbPath);
           if (sb) {

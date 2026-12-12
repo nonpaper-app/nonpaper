@@ -108,3 +108,61 @@ export function estimatePages(html: string): number {
   }
   return lines / 55;
 }
+
+/**
+ * What Fountain cannot hold: each paragraph's lasting id (for locked pages) and the text written in each
+ * revision colour. Saved next to the scene as `<scene>.marks.json`, put back when the scene is read.
+ * Paragraphs are matched in order by their text, so a file edited in another program keeps what still matches.
+ */
+export interface ScriptMarks {
+  paragraphs: { pid?: string; text: string; revs?: { text: string; rev: string }[] }[];
+}
+
+const norm = (s: string) => s.replace(/\s+/g, " ").trim().replace(/^\(|\)$/g, "").toLowerCase();
+
+export function scriptMarks(html: string): ScriptMarks | null {
+  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
+  const paragraphs: ScriptMarks["paragraphs"] = [];
+  let any = false;
+  for (const p of doc.body.querySelectorAll<HTMLElement>("p[data-sp]")) {
+    const text = (p.textContent ?? "").replace(/\s+/g, " ").trim();
+    if (!text) continue; // Fountain keeps no empty paragraphs
+    const revs = [...p.querySelectorAll<HTMLElement>("[data-rev]")].map((s) => ({ text: s.textContent ?? "", rev: s.dataset.rev! })).filter((r) => r.text.trim());
+    if (p.dataset.pid || revs.length) any = true;
+    paragraphs.push({ ...(p.dataset.pid && { pid: p.dataset.pid }), text, ...(revs.length && { revs }) });
+  }
+  return any ? { paragraphs } : null;
+}
+
+export function applyScriptMarks(html: string, marks: ScriptMarks): string {
+  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
+  const ps = [...doc.body.querySelectorAll<HTMLElement>("p[data-sp]")];
+  let k = 0;
+  for (const p of ps) {
+    const text = norm(p.textContent ?? "");
+    // The next stored paragraph with the same text (skipping ones that were deleted elsewhere).
+    let j = k;
+    while (j < marks.paragraphs.length && norm(marks.paragraphs[j].text) !== text) j++;
+    if (j === marks.paragraphs.length) continue;
+    const m = marks.paragraphs[j];
+    k = j + 1;
+    if (m.pid) p.dataset.pid = m.pid;
+    for (const r of m.revs ?? []) {
+      // Wrap the first unmarked occurrence of the revised text.
+      const walker = doc.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
+        if (n.parentElement?.dataset.rev) continue;
+        const at = n.data.toLowerCase().indexOf(r.text.toLowerCase());
+        if (at < 0) continue;
+        const piece = n.splitText(at);
+        piece.splitText(r.text.length);
+        const span = doc.createElement("span");
+        span.dataset.rev = r.rev;
+        piece.replaceWith(span);
+        span.append(piece);
+        break;
+      }
+    }
+  }
+  return doc.body.innerHTML;
+}

@@ -33,6 +33,8 @@ export interface ArtRequest {
   /** For the local server. */
   url?: string;
   signal?: AbortSignal;
+  /** A cover picture (portrait, room for the title) or a reference picture for Research (landscape). */
+  purpose?: "cover" | "reference";
 }
 
 export interface Art {
@@ -42,8 +44,11 @@ export interface Art {
 }
 
 /** What every provider receives: the writer's description, and the rule that the picture carries no lettering. */
-export const artPrompt = (description: string) =>
-  `Artwork for a book cover, portrait orientation (2:3). ${description.trim()}
+export const artPrompt = (description: string, purpose: "cover" | "reference" = "cover") =>
+  purpose === "reference"
+    ? `Reference picture for a writer's research, landscape orientation (3:2): mood, light and place, true to the period and setting described. ${description.trim()}
+Do not draw any text, letters, words, numbers, logos or signatures.`
+    : `Artwork for a book cover, portrait orientation (2:3). ${description.trim()}
 Leave calm space in the upper third for a title that will be added later. Do not draw any text, letters, words, numbers, logos or signatures.`;
 
 const negative = "text, letters, words, typography, title, watermark, signature, logo";
@@ -87,14 +92,15 @@ const sleep = (ms: number, signal?: AbortSignal) =>
   });
 
 export async function makeArt(r: ArtRequest): Promise<Art> {
-  const prompt = artPrompt(r.description);
+  const wide = r.purpose === "reference";
+  const prompt = artPrompt(r.description, r.purpose);
   const p = artProviders.find((x) => x.id === r.provider)!;
   const model = r.model?.trim() || p.model;
   if (p.keyOf && !r.key?.trim()) throw new Error("missing key");
   const key = r.key?.trim() ?? "";
 
   if (r.provider === "openai") {
-    const data = await post("https://api.openai.com/v1/images/generations", { model, prompt, size: "1024x1536", n: 1 }, { authorization: `Bearer ${key}` }, r.signal);
+    const data = await post("https://api.openai.com/v1/images/generations", { model, prompt, size: wide ? "1536x1024" : "1024x1536", n: 1 }, { authorization: `Bearer ${key}` }, r.signal);
     const b64 = data.data?.[0]?.b64_json;
     if (!b64) throw new Error("no image");
     return { blob: b64ToBlob(b64), by: model, prompt };
@@ -103,7 +109,7 @@ export async function makeArt(r: ArtRequest): Promise<Art> {
   if (r.provider === "gemini") {
     const data = await post(
       "https://generativelanguage.googleapis.com/v1beta/interactions",
-      { model, input: [{ type: "text", text: prompt }], response_format: { type: "image", mime_type: "image/png", aspect_ratio: "2:3", image_size: "2K" } },
+      { model, input: [{ type: "text", text: prompt }], response_format: { type: "image", mime_type: "image/png", aspect_ratio: wide ? "3:2" : "2:3", image_size: "2K" } },
       { "x-goog-api-key": key, "Api-Revision": "2026-05-20" },
       r.signal,
     );
@@ -113,7 +119,7 @@ export async function makeArt(r: ArtRequest): Promise<Art> {
   }
 
   if (r.provider === "bfl") {
-    const job = await post(`https://api.bfl.ai/v1/${encodeURIComponent(model)}`, { prompt, width: 1248, height: 1872 }, { "x-key": key }, r.signal);
+    const job = await post(`https://api.bfl.ai/v1/${encodeURIComponent(model)}`, wide ? { prompt, width: 1872, height: 1248 } : { prompt, width: 1248, height: 1872 }, { "x-key": key }, r.signal);
     // The result is ready in a few seconds to a minute; its signed link expires after ten minutes.
     for (let i = 0; i < 240; i++) {
       await sleep(500, r.signal);
@@ -131,7 +137,7 @@ export async function makeArt(r: ArtRequest): Promise<Art> {
 
   // A local Stable Diffusion / FLUX server speaking the Automatic1111 API (Draw Things: Settings › API Server).
   const base = (r.url?.trim() || localArtUrl).replace(/\/+$/, "");
-  const data = await post(`${base}/sdapi/v1/txt2img`, { prompt, negative_prompt: negative, width: 832, height: 1248, steps: 28 }, {}, r.signal);
+  const data = await post(`${base}/sdapi/v1/txt2img`, { prompt, negative_prompt: negative, width: wide ? 1248 : 832, height: wide ? 832 : 1248, steps: 28 }, {}, r.signal);
   const b64 = data.images?.[0];
   if (!b64) throw new Error("no image");
   return { blob: b64ToBlob(b64.replace(/^data:image\/\w+;base64,/, "")), by: "local", prompt };

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowUp, Check, ChevronDown, LoaderCircle, TextSelect, BookMarked } from "lucide-react";
+import { ArrowUp, Check, ChevronDown, LoaderCircle, TextSelect, BookMarked, Image as ImageIcon } from "lucide-react";
 import { agents, defaultAgents, sampleQuestion } from "../data/sample";
 import { errorKind, type ResearchAnswer, type ResearchErrorKind } from "../ai/research";
 import { parseSceneLink } from "../ai/ask";
@@ -20,13 +20,15 @@ interface Props {
   onSetupAgent: (agentId: string) => void;
   /** Opens the Zotero search in place of the questions. */
   onZotero: () => void;
+  /** Opens the reference picture maker. */
+  onReference: () => void;
 }
 
 // The conversation outlives the tab: switching to Notebook and back keeps it.
 let kept: { thread: Exchange[]; draft: string; chosen: string[] | null } = { thread: [], draft: sampleQuestion, chosen: null };
 
 /** Research as a notebook: questions and answers stay in order, you write at the bottom. */
-export function ResearchPanel({ getSelection, onSave, enabledAgents, ask: askAgent, onOpenPassage, onSetupAgent, onZotero }: Props) {
+export function ResearchPanel({ getSelection, onSave, enabledAgents, ask: askAgent, onOpenPassage, onSetupAgent, onZotero, onReference }: Props) {
   const { t } = useTranslation();
   const available = agents.filter((a) => enabledAgents.includes(a.id));
   const [thread, setThread] = useState<Exchange[]>(kept.thread);
@@ -97,6 +99,10 @@ export function ResearchPanel({ getSelection, onSave, enabledAgents, ask: askAge
         <button type="button" onClick={onZotero} className="float-right mt-2 ml-2 inline-flex items-center gap-1 text-[12px] text-graphite hover:text-ink">
           <BookMarked size={12} aria-hidden />
           {t("zotero.open")}
+        </button>
+        <button type="button" onClick={onReference} className="float-right mt-2 ml-2 inline-flex items-center gap-1 text-[12px] text-graphite hover:text-ink">
+          <ImageIcon size={12} aria-hidden />
+          {t("reference.open")}
         </button>
         {thread.length === 0 ? (
           <p className="max-w-[34ch] pt-2 font-book text-[15.5px] leading-snug text-graphite italic">{t("research.intro")}</p>

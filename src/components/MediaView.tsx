@@ -24,6 +24,7 @@ export function MediaView({ node }: { node: BinderNode }) {
         </div>
       )}
       <figcaption className="mt-3 text-center font-book text-[15px] text-graphite italic">{node.title}</figcaption>
+      {node.aiBy && <p className="mt-1 text-center text-[12.5px] text-graphite">{t("reference.caption", { model: node.aiBy })}</p>}
     </figure>
   );
 }
