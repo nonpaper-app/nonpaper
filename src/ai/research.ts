@@ -18,6 +18,8 @@ export interface ResearchAnswer {
   sources: Source[];
   /** The model that answered. */
   by: string;
+  /** Answered without web search (e.g. Gemini's free tier has no search quota): to check before trusting. */
+  unverified?: boolean;
 }
 
 /** Default models, editable in Settings → AI agents. Names change often: the writer can always type a newer one. */
@@ -61,11 +63,27 @@ const hostTitle = (url: string) => {
 
 const uniq = (sources: Source[]) => sources.filter((s, i) => s.url && sources.findIndex((x) => x.url === s.url) === i).slice(0, 8);
 
+export class HttpError extends Error {
+  constructor(
+    readonly status: number,
+    body: string,
+  ) {
+    super(`${status} ${body.slice(0, 200)}`);
+  }
+}
+
 async function postJson(url: string, body: unknown, headers: Record<string, string>, signal?: AbortSignal) {
   const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body), signal });
-  if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`);
+  if (!r.ok) throw new HttpError(r.status, await r.text());
   return r.json();
 }
+
+/**
+ * Where Gemini goes when its daily quota runs out (HTTP 429), if the writer allows it.
+ * On the free tier Flash allows only about 20 requests a day, Flash-Lite far more: a lighter answer beats none.
+ * See docs/VISION.md, "Gemini's free tier".
+ */
+export const GEMINI_FALLBACK = "gemini-flash-lite-latest";
 
 async function askClaude(question: string, key: string, model: string, lang: string, signal?: AbortSignal): Promise<ResearchAnswer> {
   // The writer's own key, used from their own computer: that is what the browser flag is for.
@@ -98,13 +116,14 @@ async function askClaude(question: string, key: string, model: string, lang: str
   return { text: text.trim(), sources: uniq(sources), by: response.model };
 }
 
-async function askGemini(question: string, key: string, model: string, lang: string, signal?: AbortSignal): Promise<ResearchAnswer> {
+async function askGemini(question: string, key: string, model: string, lang: string, signal?: AbortSignal, search = true): Promise<ResearchAnswer> {
+  const system = search ? researchSystem(lang) : `${researchSystem(lang)}\nYou cannot search the web now: answer from what you know and say what needs checking.`;
   const data = await postJson(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
     {
-      systemInstruction: { parts: [{ text: researchSystem(lang) }] },
+      systemInstruction: { parts: [{ text: system }] },
       contents: [{ role: "user", parts: [{ text: question }] }],
-      tools: [{ google_search: {} }],
+      ...(search ? { tools: [{ google_search: {} }] } : {}),
     },
     { "x-goog-api-key": key },
     signal,
@@ -112,7 +131,52 @@ async function askGemini(question: string, key: string, model: string, lang: str
   const cand = data.candidates?.[0];
   const text = (cand?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? "").join("");
   const chunks = (cand?.groundingMetadata?.groundingChunks ?? []) as { web?: { uri: string; title?: string } }[];
-  return { text: text.trim(), sources: uniq(chunks.flatMap((c) => (c.web ? [{ title: c.web.title ?? hostTitle(c.web.uri), url: c.web.uri }] : []))), by: model };
+  return {
+    text: text.trim(),
+    sources: uniq(chunks.flatMap((c) => (c.web ? [{ title: c.web.title ?? hostTitle(c.web.uri), url: c.web.uri }] : []))),
+    by: model,
+    ...(search ? {} : { unverified: true }),
+  };
+}
+
+const isQuota = (e: unknown) => e instanceof HttpError && e.status === 429;
+
+/**
+ * Gemini, step by step when the quota runs out (HTTP 429):
+ * 1. the chosen model with Google Search, which gives sources;
+ * 2. the same model without search: on the free tier search grounding has no quota of its own, plain answers do;
+ * 3. if the writer allows it, Flash-Lite without search, which has far more free requests.
+ * Each step is a lesser answer, and says so: no sources, marked as not checked on the web.
+ */
+async function askGeminiChain(question: string, key: string, model: string, o: AskOptions): Promise<ResearchAnswer> {
+  try {
+    return await askGemini(question, key, model, o.lang, o.signal);
+  } catch (e) {
+    if (!isQuota(e)) throw e;
+  }
+  try {
+    return await askGemini(question, key, model, o.lang, o.signal, false);
+  } catch (e) {
+    if (!isQuota(e) || !o.geminiFallback || model === GEMINI_FALLBACK) throw e;
+  }
+  return askGemini(question, key, GEMINI_FALLBACK, o.lang, o.signal, false);
+}
+
+/** What went wrong, in words the writer can act on. Never the provider's raw error. */
+export type ResearchErrorKind = "missing-key" | "quota" | "key" | "model" | "network" | "server" | "other";
+
+export function errorKind(e: unknown): ResearchErrorKind {
+  if (e instanceof MissingKeyError) return "missing-key";
+  if (e instanceof DOMException && e.name === "AbortError") return "other";
+  // fetch rejects with a TypeError when the network or CORS blocks the call.
+  if (e instanceof TypeError) return "network";
+  const status = e instanceof HttpError ? e.status : typeof (e as { status?: unknown })?.status === "number" ? (e as { status: number }).status : 0;
+  if (status === 429) return "quota";
+  if (status === 401 || status === 403) return "key";
+  if (status === 400 && /api[_ ]?key/i.test(String((e as Error).message))) return "key";
+  if (status === 404) return "model";
+  if (status >= 500) return "server";
+  return "other";
 }
 
 async function askOpenAi(question: string, key: string, model: string, lang: string, signal?: AbortSignal): Promise<ResearchAnswer> {
@@ -156,6 +220,8 @@ export interface AskOptions {
   models: Record<string, string>;
   lang: string;
   ollamaUrl: string;
+  /** When Gemini is out of quota, ask Flash-Lite instead. Off unless the writer turns it on. */
+  geminiFallback?: boolean;
   /** The local model, already resolved. */
   localModel?: string | null;
   signal?: AbortSignal;
@@ -171,7 +237,7 @@ export async function askAgent(agent: string, question: string, o: AskOptions): 
   if (!key) throw new MissingKeyError();
   const model = o.models[agent]?.trim() || defaultAgentModels[agent];
   if (agent === "claude") return askClaude(question, key, model, o.lang, o.signal);
-  if (agent === "gemini") return askGemini(question, key, model, o.lang, o.signal);
+  if (agent === "gemini") return askGeminiChain(question, key, model, o);
   if (agent === "gpt") return askOpenAi(question, key, model, o.lang, o.signal);
   if (agent in openAiCompatible) return askCompatible(agent, question, key, model, o.lang, o.signal);
   throw new Error(`unknown agent ${agent}`);
