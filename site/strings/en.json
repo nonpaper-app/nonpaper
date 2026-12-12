@@ -412,5 +412,16 @@
       ]
     ]
   },
-  "ctaDownload": "Download the app"
+  "ctaDownload": "Download the app",
+  "dlMacArm": "Mac (M1 and later)",
+  "dlMacIntel": "Intel Mac",
+  "dlWindows": "Windows",
+  "dlLinux": "Linux (AppImage)",
+  "dlLinuxDeb": ".deb",
+  "dlUnsigned": "The app is not signed by Apple or Microsoft: the first time, the system asks you to confirm (on a Mac: System Settings → Privacy & Security → Open Anyway).",
+  "dlHow": "How to install it",
+  "dlForMac": "Download for Mac",
+  "dlForWindows": "Download for Windows",
+  "dlForLinux": "Download for Linux",
+  "dlOthers": "Other systems:"
 }

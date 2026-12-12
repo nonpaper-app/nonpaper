@@ -1416,5 +1416,10 @@
     "others_one": "Also open on: {{names}}",
     "others_other": "Also open on: {{names}}",
     "othersHint": "Avoid writing the same scene in two places: if it happens, Nonpaper keeps both versions."
+  },
+  "update": {
+    "available": "Nonpaper {{version}} is available.",
+    "download": "Download",
+    "skip": "Skip this version"
   }
 }

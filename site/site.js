@@ -1,3 +1,34 @@
+// Download links: straight to the files of the latest release, with a button for the visitor's system.
+// Shown only once GitHub confirms there is a release with files, so no link leads nowhere.
+(() => {
+  const box = document.querySelector(".downloads");
+  if (!box) return;
+  // Apple Silicon or Intel: Chrome, Edge and Arc can tell; Safari can't, and most Macs sold since 2020 are Apple Silicon.
+  const arch = navigator.userAgentData?.getHighEntropyValues?.(["architecture"]).then((v) => v.architecture).catch(() => "") ?? Promise.resolve("");
+  Promise.all([fetch(`https://api.github.com/repos/${box.dataset.repo}/releases/latest`).then((r) => (r.ok ? r.json() : null)), arch])
+    .then(([rel, cpu]) => {
+      if (!rel?.assets?.length) return;
+      const links = [...box.querySelectorAll("a[data-asset]")];
+      for (const a of links) {
+        const file = rel.assets.find((f) => f.name.endsWith(a.dataset.asset));
+        if (file) a.href = file.browser_download_url;
+        else a.remove();
+      }
+      const ua = navigator.userAgent;
+      const os = /Mac/.test(ua) && !/iPhone|iPad/.test(ua) ? "mac" : /Windows/.test(ua) ? "windows" : /Linux/.test(ua) && !/Android/.test(ua) ? "linux" : "";
+      const want = { mac: cpu === "x86" ? "_x64.dmg" : "_aarch64.dmg", windows: "-setup.exe", linux: ".AppImage" }[os];
+      const mine = links.find((a) => a.isConnected && a.dataset.asset === want);
+      const btn = box.querySelector(".dl-main a");
+      if (mine) {
+        btn.href = mine.href;
+        btn.textContent = btn.dataset[`label${os[0].toUpperCase()}${os.slice(1)}`];
+        mine.remove();
+      } else btn.parentElement.remove();
+      box.hidden = false;
+    })
+    .catch(() => {});
+})();
+
 // Nonpaper website: the scroll story and the night clock.
 // The stage is one app window drawn at 820×560. Each step shows one layer; elements that share
 // a data-k key morph from where they were in the old layer to where they are in the new one.
