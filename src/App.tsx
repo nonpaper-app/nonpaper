@@ -923,6 +923,7 @@ export default function App() {
     const answer = await askAgent(agentId, question, {
       keys: settings.apiKeys,
       models: settings.agentModels,
+      geminiFallback: settings.geminiFallback,
       lang: i18n.language,
       ollamaUrl: settings.ollamaUrl,
       localModel,

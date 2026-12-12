@@ -70,9 +70,18 @@
     "noKey": "Manca la chiave API di questo servizio.",
     "noLocal": "Serve l'AI locale (Ollama).",
     "setup": "Aggiungila",
-    "error": "Non ha risposto: {{error}}",
     "notFound": "Non l'ho trovato nel manoscritto.",
-    "passagesOnly": "Senza AI locale ti mostro i passi che ne parlano:"
+    "passagesOnly": "Senza AI locale ti mostro i passi che ne parlano:",
+    "errors": {
+      "quota": "Ha finito le domande disponibili per ora. Con il piano gratuito si riparte dopo qualche minuto, o il giorno dopo alle 9.",
+      "key": "La chiave non è valida o non ha accesso a questo servizio.",
+      "checkKey": "Controllala",
+      "model": "Il modello indicato nelle Impostazioni non esiste più: lascia vuoto il campo per usare quello consigliato.",
+      "network": "Non riesco a raggiungere il servizio. Controlla la connessione; nell'app desktop alcuni servizi possono essere bloccati.",
+      "server": "Il servizio ha un problema in questo momento. Riprova tra poco.",
+      "other": "Non ha risposto. Riprova tra poco."
+    },
+    "unverified": "Risposta senza ricerca sul web: nessuna fonte, da verificare."
   },
   "advisor": {
     "intro": "Il consulente commenta e fa domande. Non riscrive il tuo testo.",
@@ -288,7 +297,13 @@
     "agentModel": "Modello di {{agent}}",
     "manuscriptAgent": "Risponde citando solo i passi del tuo libro. Usa l'AI locale; senza, ti mostra i passi.",
     "tics": "Le mie parole tic",
-    "ticsHint": "Una per riga: le parole o i modi di dire che ti scappano troppo spesso («improvvisamente», «sembrò»). Il controllo delle ripetizioni li segna."
+    "ticsHint": "Una per riga: le parole o i modi di dire che ti scappano troppo spesso («improvvisamente», «sembrò»). Il controllo delle ripetizioni li segna.",
+    "gemini": {
+      "title": "Gemini, piano gratuito",
+      "privacy": "Con il piano gratuito Google può usare ciò che invii per migliorare i suoi prodotti, e delle persone possono leggerlo. Va bene per le ricerche; per il manoscritto usa l'AI locale o un piano a pagamento. Il piano gratuito ha anche pochi accessi: circa 20 domande al giorno su Flash.",
+      "fallback": "Quando Gemini esaurisce le domande del giorno, chiedi a Flash-Lite",
+      "fallbackHint": "Facoltativo. {{model}} ha molti più accessi gratuiti ma risponde in modo più semplice; la risposta dice sempre quale modello l'ha data."
+    }
   },
   "pdf": {
     "loading": "Apro il PDF…",

@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowUp, Check, ChevronDown, LoaderCircle, TextSelect } from "lucide-react";
 import { agents, defaultAgents, sampleQuestion } from "../data/sample";
-import { MissingKeyError, type ResearchAnswer } from "../ai/research";
+import { errorKind, type ResearchAnswer, type ResearchErrorKind } from "../ai/research";
 import { parseSceneLink } from "../ai/ask";
 import { Menu } from "./Menu";
 
-type Answer = { agentId: string; answer: ResearchAnswer | null; error?: string; saved: boolean };
+type Answer = { agentId: string; answer: ResearchAnswer | null; error?: ResearchErrorKind; saved: boolean };
 type Exchange = { id: number; question: string; answers: Answer[] };
 
 interface Props {
@@ -69,7 +69,11 @@ export function ResearchPanel({ getSelection, onSave, enabledAgents, ask: askAge
       aborts.current.push(ctrl);
       askAgent(a.id, question, ctrl.signal).then(
         (answer) => settle(a.id, { answer }),
-        (e: unknown) => settle(a.id, { error: e instanceof MissingKeyError ? "missing-key" : e instanceof Error ? e.message : String(e) }),
+        (e: unknown) => {
+          // The provider's own message is for developers: the console keeps it, the writer gets plain words.
+          console.warn(`[research] ${a.id}:`, e);
+          settle(a.id, { error: errorKind(e) });
+        },
       );
     }
     requestAnimationFrame(() => end.current?.scrollIntoView({ block: "end" }));
@@ -150,8 +154,15 @@ export function ResearchPanel({ getSelection, onSave, enabledAgents, ask: askAge
                               {t("research.setup")}
                             </button>
                           </>
+                        ) : r.error === "key" ? (
+                          <>
+                            {t("research.errors.key")}{" "}
+                            <button type="button" onClick={() => onSetupAgent(r.agentId)} className="underline underline-offset-2 hover:text-ink">
+                              {t("research.errors.checkKey")}
+                            </button>
+                          </>
                         ) : (
-                          t("research.error", { error: r.error })
+                          t(`research.errors.${r.error}`)
                         )}
                       </p>
                     )}
@@ -164,6 +175,7 @@ export function ResearchPanel({ getSelection, onSave, enabledAgents, ask: askAge
                             {r.answer.sources.length ? t("research.passagesOnly") : t("research.notFound")}
                           </p>
                         )}
+                        {r.answer.unverified && <p className="mt-1 text-[12px] text-graphite italic">{t("research.unverified")}</p>}
                         {r.answer.sources.length > 0 && (
                           <p className="mt-1.5 text-[12px] text-graphite">
                             <span className="sr-only">{t("research.sources")}: </span>

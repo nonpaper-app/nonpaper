@@ -70,9 +70,18 @@
     "noKey": "This service's API key is missing.",
     "noLocal": "This needs the local AI (Ollama).",
     "setup": "Add it",
-    "error": "No answer: {{error}}",
     "notFound": "I didn't find it in the manuscript.",
-    "passagesOnly": "Without the local AI, here are the passages about it:"
+    "passagesOnly": "Without the local AI, here are the passages about it:",
+    "errors": {
+      "quota": "It has used up the requests available for now. On the free tier it starts again in a few minutes, or the next day.",
+      "key": "The key is not valid or has no access to this service.",
+      "checkKey": "Check it",
+      "model": "The model set in Settings no longer exists: leave the field empty to use the recommended one.",
+      "network": "Cannot reach the service. Check the connection; in the desktop app some services may be blocked.",
+      "server": "The service has a problem right now. Try again shortly.",
+      "other": "No answer. Try again shortly."
+    },
+    "unverified": "Answered without web search: no sources, to be checked."
   },
   "advisor": {
     "intro": "The advisor comments and asks questions. It never rewrites your text.",
@@ -288,7 +297,13 @@
     "agentModel": "{{agent}} model",
     "manuscriptAgent": "Answers only by quoting passages of your book. Uses the local AI; without it, shows the passages.",
     "tics": "My pet words",
-    "ticsHint": "One per line: the words or phrases you use too often («suddenly», «seemed»). The repetition check marks them."
+    "ticsHint": "One per line: the words or phrases you use too often («suddenly», «seemed»). The repetition check marks them.",
+    "gemini": {
+      "title": "Gemini, free tier",
+      "privacy": "On the free tier Google may use what you send to improve its products, and people may read it. Fine for research; for the manuscript use the local AI or a paid plan. The free tier also allows few requests: about 20 questions a day on Flash.",
+      "fallback": "When Gemini runs out of questions for the day, ask Flash-Lite",
+      "fallbackHint": "Optional. {{model}} allows many more free requests but gives simpler answers; the answer always says which model gave it."
+    }
   },
   "pdf": {
     "loading": "Opening the PDF…",

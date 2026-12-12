@@ -177,6 +177,32 @@ Features that require an agent (blue «Con AI» / "With AI" label in the interfa
 
 The rules still apply: the AI never writes into the text, and anyone using Ollama locally must be able to do everything for free.
 
+### Which AI for which job, and why (12 December 2026)
+
+| Job | Default | Why |
+|---|---|---|
+| Proofreader, advisor, continuity, characters, "Your manuscript" | **Local model with Ollama** (Gemma 4 12B) | They read the manuscript. Locally it never leaves the computer, it costs nothing and has no daily limit. |
+| Research | **Cloud agents** with the writer's key | Questions about the world ("the port of Trieste in 1923"), not the book. These need web search, which the local model cannot do. |
+
+**Local model.** Gemma 4 12B (Google, **Apache 2.0** since Gemma 4: free and open, commercial use allowed) is about 7.7 GB and runs well on a Mac with 16–18 GB.
+- In our tests it found real typos, wrote a sensible critique in good Italian and answered questions about the manuscript correctly.
+- It is not a full proofreader: on its first pass it missed «perchè», and it sometimes explains a right correction with the wrong reason.
+- Left free on subtle judgements it made false alarms. That is why continuity compares only clear-cut facts with an explicit yes/no verdict, ages are computed in code, and character proposals must be proper names.
+- Before sending a book out, a human reread or a large model is still worth it. Every finding is a proposal, so a wrong one costs one click.
+
+**Bigger free models.** antirez's DwarfStar (ds4) runs DeepSeek, GLM and Qwen open-weight models locally, but needs 64–96 GB or more. Planned: a generic "OpenAI-compatible local server" setting, so writers with that hardware can plug in ds4, LM Studio or llama.cpp.
+
+**Gemini's free tier.** Google no longer publishes fixed figures; AI Studio shows them per project. Recent unofficial readings give Flash about 5 requests a minute and **20 a day**, and Flash-Lite about 500 a day. Counters reset at midnight Pacific time and apply per project, not per key.
+- **Privacy is the real limit.** On the free tier Google may use what is sent to improve its products, and human reviewers may read it. So Gemini free is fine for research and **not for the manuscript**: we never send the manuscript there by default, and Settings › AI agents says so next to Gemini.
+- 20 a day is too few for proofreading anyway, because each scene is split into chunks of about 3,500 characters and each chunk is one request.
+- **Search grounding is not free.** Tested with a real free-tier key on 12 December 2026: every request with the `google_search` tool got 429 at once, on Flash and on Flash-Lite. The same question without the tool got 200 from Flash. So on the free tier Gemini answers from what it knows, with no sources.
+- **The chain** (`askGeminiChain` in `src/ai/research.ts`):
+  1. the chosen model with Google Search, which gives sources;
+  2. on 429, the same model without search. The answer is marked "no web search: no sources, to be checked", and the prompt asks it to say what needs checking;
+  3. on another 429, and only if the **optional fallback** is on (off by default; Settings › AI agents), `gemini-flash-lite-latest` without search, which has a larger daily quota.
+- Other errors are never hidden behind the chain. Every error reaches the writer as a plain sentence (quota, key, model, network, server), never as raw JSON; the details go to the console.
+- What the test showed: Flash without search answered well (the 1923 tram on the Rive) and, as asked, pointed to what to check in the archives. It still named a source that we could not confirm, which is exactly why these answers are marked as unverified.
+
 ## Brand
 
 Decided on 4 December 2026: a **folded N** symbol (a strip of paper folded twice; the diagonal, the back of the sheet, is at 45% transparency) and the name **"nonpaper"** in lowercase in **Fraunces** (weight 600, opsz 72, SOFT 100). The symbol alone serves as the favicon and app icon. Components: `src/components/Logo.tsx`, `public/favicon.svg`.

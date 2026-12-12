@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Bot, Cpu, Languages, Mic, Minus, Palette, PenLine, Plus, SpellCheck, X } from "lucide-react";
 import { agents } from "../data/sample";
-import { defaultAgentModels } from "../ai/research";
+import { GEMINI_FALLBACK, defaultAgentModels } from "../ai/research";
 import { uiLanguages } from "../i18n";
 import { themePreview, themes, type NightSchedule, type Theme } from "../theme";
 import type { Settings, TextSize } from "../settings";
@@ -263,6 +263,22 @@ export function SettingsDialog({ open, startSection, onClose, theme, onTheme, ni
                   );
                 })}
               </ul>
+              <div className="mt-4 rounded-md border border-rule px-3 py-2.5">
+                <p className="text-[13px] font-medium">{t("settings.gemini.title")}</p>
+                <p className="mt-1 max-w-[62ch] text-[12.5px] text-graphite">{t("settings.gemini.privacy")}</p>
+                <label className="mt-2 flex items-start gap-2 text-[13px]">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5"
+                    checked={settings.geminiFallback}
+                    onChange={(e) => onChange({ geminiFallback: e.target.checked })}
+                  />
+                  <span>
+                    {t("settings.gemini.fallback")}
+                    <span className="block text-[12.5px] text-graphite">{t("settings.gemini.fallbackHint", { model: GEMINI_FALLBACK })}</span>
+                  </span>
+                </label>
+              </div>
               <p className="mt-3 text-[12.5px] text-graphite">{t("settings.keysNotice")}</p>
             </>
           )}

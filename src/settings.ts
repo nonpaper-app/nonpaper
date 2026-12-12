@@ -15,6 +15,8 @@ export interface Settings {
   apiKeys: Record<string, string>;
   /** The model each research agent uses, when the writer changes the default. */
   agentModels: Record<string, string>;
+  /** When Gemini's daily quota runs out, retry on Flash-Lite. Optional, off by default. */
+  geminiFallback: boolean;
   ollamaUrl: string;
   dictionary: string;
   /** The writer's pet words and phrases, one per line: the repetition check points them out. */
@@ -45,6 +47,7 @@ export const defaultSettings: Settings = {
   enabledAgents: agents.map((a) => a.id),
   apiKeys: {},
   agentModels: {},
+  geminiFallback: false,
   ollamaUrl: "http://localhost:11434",
   dictionary: "Katerina\nMuggia\nSacchetta",
   tics: "",
