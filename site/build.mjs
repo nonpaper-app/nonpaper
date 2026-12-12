@@ -265,7 +265,18 @@ function page(t) {
         <a class="btn" href="${app}">${esc(t.ctaTry)}</a>
         <a class="link" href="${REPO}">${esc(t.ctaCode)}</a>
       </p>
-      <p class="note">${esc(t.ctaNote)} <a href="${REPO}/releases/latest">${esc(t.ctaDownload)}</a></p>
+      <p class="note">${esc(t.ctaNote)}</p>
+      <div class="downloads" data-repo="${REPO.replace("https://github.com/", "")}" hidden>
+        <p class="dl-main"><a class="btn" data-for="" href="${REPO}/releases/latest" data-label-mac="${esc(t.dlForMac)}" data-label-windows="${esc(t.dlForWindows)}" data-label-linux="${esc(t.dlForLinux)}">${esc(t.ctaDownload)}</a></p>
+        <p class="dl-links">${esc(t.dlOthers)}
+          <a data-asset="_aarch64.dmg" href="${REPO}/releases/latest">${esc(t.dlMacArm)}</a>
+          <a data-asset="_x64.dmg" href="${REPO}/releases/latest">${esc(t.dlMacIntel)}</a>
+          <a data-asset="-setup.exe" href="${REPO}/releases/latest">${esc(t.dlWindows)}</a>
+          <a data-asset=".AppImage" href="${REPO}/releases/latest">${esc(t.dlLinux)}</a>
+          <a data-asset=".deb" href="${REPO}/releases/latest">${esc(t.dlLinuxDeb)}</a>
+        </p>
+        <p class="dl-help">${esc(t.dlUnsigned)} <a href="${REPO}#option-2-the-app-for-mac-windows-or-linux">${esc(t.dlHow)}</a></p>
+      </div>
       <p class="scroll-hint">${esc(t.hint)}</p>
     </header>${steps}
   </div>

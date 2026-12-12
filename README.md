@@ -61,6 +61,7 @@ The browser version needs **Chrome, Edge or Arc**. Safari and Firefox cannot sav
    - **Windows**: if a blue "Windows protected your PC" window appears, click **More info** → **Run anyway**.
    - **Linux**: for the AppImage, right-click → Properties → Permissions → "Allow executing file as program", then double-click it.
 3. You only have to do this once.
+4. When a new version comes out, the app says so at the bottom of the window, with a link to download it. It checks GitHub at most once a day and sends nothing about you.
 
 ### Where are my files?
 

@@ -423,3 +423,11 @@ The proofreader's AI is optional; spelling is not. **Spelling** (Revision › Pr
 - Vite uses the CommonJS build of `hunspell-asm` (alias in `vite.config.ts`): its ES build calls the Emscripten runtime as a namespace. Checked in the production build.
 - Other languages need their dictionary; until then the check says so.
 
+## Distribution without Apple or Microsoft certificates (12 December 2026)
+
+Nonpaper is non-profit and will not pay for a developer certificate.
+- **Signing.** The desktop builds are ad-hoc signed on Mac (`signingIdentity: "-"`), so macOS shows the usual "unidentified developer" step ("Open Anyway"), not "damaged".
+- **Releases.** Pushing a `v*` tag builds every system. The release stays a draft while the files upload, then the `publish` job makes it public.
+- **Website.** It asks GitHub for the latest release and shows a button for the visitor's system, with the other systems as links. On a Mac the button picks Apple Silicon or Intel where the browser says which, otherwise Apple Silicon. Without a release the box stays hidden.
+- **Updates.** An unsigned app cannot replace itself safely without its own update keys, so the app only tells the writer. At most once a day, `src/desktop/updates.ts` asks GitHub for the latest release, and the status bar offers "Download" or "Skip this version". Tauri's updater, with a free key pair of our own (no Apple), could later install updates in place.
+

@@ -1,4 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { openUrl } from "./publish/handoff";
+import { checkForUpdate, skipUpdate, type Update } from "./desktop/updates";
 import { useTranslation } from "react-i18next";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -217,6 +219,11 @@ export default function App() {
   const [folderKey, setFolderKey] = useState(0);
   /** A message about other devices: their changes arrived, or both changed the same text. */
   const [syncNote, setSyncNote] = useState<string | null>(null);
+  /** A newer release on GitHub (desktop only, checked at most once a day). */
+  const [update, setUpdate] = useState<Update | null>(null);
+  useEffect(() => {
+    void checkForUpdate().then(setUpdate).catch(() => {});
+  }, []);
   const [othersOpen, setOthersOpen] = useState<string[]>([]);
   const savingRef = useRef(false);
   const markDirty = useCallback(() => setEdits((n) => n + 1), []);
@@ -2007,12 +2014,30 @@ export default function App() {
             {t("sync.others", { names: othersOpen.join(", "), count: othersOpen.length })}
           </span>
         )}
+        {update && (
+          <span className={othersOpen.length ? "flex items-center gap-2" : "ml-auto flex items-center gap-2"} role="status">
+            {t("update.available", { version: update.version })}
+            <button type="button" onClick={() => void openUrl(update.url)} className="text-pencil-blue underline underline-offset-2">
+              {t("update.download")}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                skipUpdate(update.version);
+                setUpdate(null);
+              }}
+              className="hover:text-ink"
+            >
+              {t("update.skip")}
+            </button>
+          </span>
+        )}
         {syncNote && (
-          <span className={othersOpen.length ? "" : "ml-auto"} role="status">
+          <span className={othersOpen.length || update ? "" : "ml-auto"} role="status">
             {syncNote}
           </span>
         )}
-        <span className={othersOpen.length || syncNote ? "" : "ml-auto"}>
+        <span className={othersOpen.length || syncNote || update ? "" : "ml-auto"}>
           {t(`project.status.${saveStatus}`, { name: folder.current?.name ?? "" })}
         </span>
       </footer>
