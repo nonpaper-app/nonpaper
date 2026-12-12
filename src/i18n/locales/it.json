@@ -260,7 +260,9 @@
       "agents": "Agent AI",
       "proof": "Correttore",
       "local": "AI locale",
-      "dictation": "Dettatura"
+      "dictation": "Dettatura",
+      "images": "Immagini",
+      "links": "Collegamenti"
     },
     "theme": "Stile",
     "textSize": "Dimensione del testo",
@@ -306,9 +308,35 @@
       "fallback": "Quando Gemini esaurisce le domande del giorno, chiedi a Flash-Lite",
       "fallbackHint": "Facoltativo. {{model}} ha molti più accessi gratuiti ma risponde in modo più semplice; la risposta dice sempre quale modello l'ha data."
     },
+    "images": {
+      "intro": "Il modello che disegna le immagini di copertina. Fa solo l'immagine: titolo, autore e retro li compone Nonpaper con le tue parole.",
+      "provider": "Chi disegna",
+      "about": {
+        "openai": "OpenAI Images, a pagamento. Usa la chiave GPT della Ricerca.",
+        "gemini": "Gemini immagini, a pagamento (non c'è un piano gratuito). Usa la chiave Gemini della Ricerca. Funziona solo nell'app desktop.",
+        "bfl": "FLUX di Black Forest Labs, a pagamento, con una chiave sua. Funziona solo nell'app desktop.",
+        "local": "Un server sul tuo computer, gratis e senza inviare nulla: Draw Things (Impostazioni › API Server), Forge o Automatic1111, con l'API di Automatic1111."
+      },
+      "localUrl": "Indirizzo del server locale",
+      "localHint": "Draw Things usa di solito http://127.0.0.1:7860.",
+      "model": "Modello",
+      "modelHint": "Lascia vuoto per il modello consigliato. I nomi cambiano spesso: puoi scriverne uno più recente.",
+      "sharedKey": "Usa la chiave {{agent}} che hai inserito in Agent AI.",
+      "noKey": "Manca la chiave {{agent}}: aggiungila in Agent AI."
+    },
     "customUrl": "Indirizzo del server compatibile OpenAI (LM Studio: http://localhost:1234/v1)",
     "customKey": "Chiave (se serve)",
-    "customModel": "modello"
+    "customModel": "modello",
+    "links": {
+      "intro": "Programmi con cui Nonpaper lavora. Zotero: cerchi nella tua bibliografia e porti un riferimento nella Ricerca. Nonpaper legge soltanto, non modifica la tua libreria.",
+      "local": "Zotero sul computer",
+      "web": "zotero.org",
+      "localHint": "Zotero 7 o successivo, aperto. In Zotero: Impostazioni › Avanzate › «Consenti ad altre applicazioni di questo computer di comunicare con Zotero».",
+      "webHint": "La tua libreria online. L'ID utente e la chiave sono su zotero.org/settings/keys: basta una chiave di sola lettura.",
+      "userId": "ID utente",
+      "style": "Stile delle citazioni",
+      "styleHint": "Il nome di uno stile CSL: chicago-note-bibliography, apa, modern-language-association…"
+    }
   },
   "pdf": {
     "loading": "Apro il PDF…",
@@ -960,7 +988,8 @@
         "researcher": "Ricercatore",
         "sketch": "Storyboard",
         "continuity": "Continuità",
-        "characters": "Personaggi"
+        "characters": "Personaggi",
+        "cover": "Illustratore di copertina"
       },
       "outcomes": {
         "proposed": "Proposta",
@@ -1050,16 +1079,34 @@
   },
   "cover": {
     "title": "Copertina",
-    "intro": "L'immagine è tua, oppure nessuna: copertina solo testo. Titolo, autore e retro sono le tue parole, composte con i caratteri del libro. Per la stampa la copertina intera si misura sulla piattaforma: dorso calcolato dalle pagine e dalla carta.",
+    "intro": "L'immagine può essere tua, fatta da un modello AI che scegli tu, o nessuna. Titolo, autore e retro sono le tue parole, composte con i caratteri del libro. Per la stampa la copertina intera si misura sulla piattaforma: dorso calcolato dalle pagine e dalla carta.",
     "picture": "Immagine",
+    "sources": {
+      "upload": "La tua",
+      "ai": "Generata con AI"
+    },
     "upload": "Scegli un'immagine",
     "uploadHint": "JPG o PNG. Per la stampa serve almeno 300 dpi: circa 1.900 × 2.800 pixel per un 15 × 21.",
+    "describe": "Descrivi l'immagine",
+    "describePlaceholder": "Per esempio: un faro spento nella bora, Trieste nel 1923, mare grigio, luce dell'alba, stile incisione.",
+    "generate": "Genera",
+    "generating": "Sto disegnando…",
+    "stop": "Ferma",
+    "with": "Con {{model}}.",
+    "change": "Cambia",
+    "desktopOnly": "Questo servizio rifiuta le chiamate da una pagina web: funziona nell'app desktop.",
+    "aiNote": "Il modello disegna solo l'immagine, senza scritte. Ogni proposta finisce nel registro AI; se la tieni, nel certificato di autorialità risulta generata con AI.",
+    "proposalAlt": "Immagine proposta per la copertina",
+    "proposalBy": "Proposta da {{model}}.",
+    "keep": "Tieni",
+    "discard": "Scarta",
     "fit": {
       "full": "Tutta la copertina",
       "band": "In alto",
       "none": "Solo testo"
     },
     "removePicture": "Togli l'immagine",
+    "madeBy": "Generata con AI ({{model}})",
     "words": "Testo e caratteri",
     "fromProject": "Titolo «{{title}}» e autore «{{author}}» vengono dal progetto.",
     "noAuthor": "nessuno",
@@ -1092,6 +1139,7 @@
     "noSpineText": "Troppo poche pagine per scrivere sul dorso.",
     "measuring": "Conto le pagine del libro…",
     "lowDpi": "L'immagine in stampa avrà {{dpi}} dpi: sotto i 300 può risultare sfocata.",
+    "kdpDisclose": "Su KDP, alla pubblicazione, dichiara che la copertina contiene immagini generate con AI.",
     "views": {
       "ebook": "Ebook",
       "print": "Stampa"
@@ -1102,7 +1150,15 @@
     "savePrint": "Salva la copertina per la stampa (PDF)",
     "printNote": "Il PDF ha le misure esatte, con abbondanza e area bianca per il codice a barre. È in RGB: KDP lo accetta; per IngramSpark serve ancora un PDF/X in CMYK.",
     "ebookFile": "copertina ebook",
-    "printFile": "copertina stampa"
+    "printFile": "copertina stampa",
+    "providers": {
+      "openai": "OpenAI",
+      "gemini": "Gemini",
+      "bfl": "FLUX",
+      "local": "Sul tuo computer"
+    },
+    "withLocal": "Con il server sul tuo computer ({{url}}).",
+    "localDown": "Il server di immagini sul tuo computer non risponde ({{url}}). È acceso? In Draw Things: Impostazioni › API Server, con l'API di Automatic1111."
   },
   "publish": {
     "title": "Pubblica",
@@ -1148,6 +1204,23 @@
     },
     "makeCover": "Fai la copertina",
     "package": "Prepara il pacchetto",
+    "open": "Apri {{store}}",
+    "devices": "Sui tuoi dispositivi",
+    "epubOnly": "Salva l'EPUB",
+    "devicesHint": "Kindle: Nonpaper mostra l'EPUB nel Finder e apre la pagina «Invia a Kindle» di Amazon, dove trascinarlo. Calibre: il libro viene aggiunto alla tua libreria.",
+    "devicesHintBrowser": "Nel browser l'EPUB viene salvato e si apre la pagina «Invia a Kindle» di Amazon. L'aggiunta diretta a Calibre funziona nell'app desktop.",
+    "kindle": {
+      "button": "Invia a Kindle",
+      "revealed": "L'EPUB è nel Finder: trascinalo nella pagina di Amazon che si è aperta.",
+      "downloaded": "L'EPUB è stato salvato: caricalo nella pagina di Amazon che si è aperta."
+    },
+    "calibre": {
+      "button": "Aggiungi a Calibre",
+      "added": "Il libro è nella tua libreria di Calibre.",
+      "opened": "Calibre era aperto: gli ho passato il libro, che lo aggiunge dalla sua finestra.",
+      "missing": "Non trovo Calibre su questo computer.",
+      "browser": "L'EPUB è stato salvato: aprilo con Calibre per aggiungerlo. Dall'app desktop si aggiunge da solo."
+    },
     "failed": "Qualcosa non ha funzionato: riprova. Il dettaglio è nella console.",
     "files": {
       "coverJpg": "copertina ebook",
@@ -1167,6 +1240,7 @@
       "categories": "Categorie",
       "description": "Descrizione",
       "ai": "Contenuti generati con AI",
+      "aiCover": "Testo: no. Immagini: sì, la copertina è generata con AI. Traduzione: no.",
       "aiNone": "Testo: no. Immagini: no. Traduzione: no."
     },
     "readme": {
@@ -1174,7 +1248,27 @@
       "ingram": "IngramSpark ({{url}})\n\nCartaceo: PDF degli interni e PDF della copertina intera. IngramSpark chiede PDF/X-1a o PDF/X-3 in CMYK: controlla i file con la loro verifica, o convertili prima.\nLo spessore del dorso viene dal loro calcolatore: inseriscilo in Nonpaper (Il libro › Copertina) prima di preparare il pacchetto.\nEbook: EPUB e copertina JPG.",
       "lulu": "Lulu ({{url}})\n\nCarica il PDF degli interni, poi la copertina intera in un unico PDF. Lulu verifica le misure dopo il caricamento.",
       "ebook": "Negozi ebook ({{url}} e gli altri)\n\nDraft2Digital, StreetLib, Kobo Writing Life, Google Play Libri e Apple Books chiedono l'EPUB e la copertina JPG.\nI dati da incollare sono nel file «dati del libro».",
+      "kdpAi": "Domanda sui contenuti AI: la copertina è generata con AI. KDP chiede di dichiararlo, anche se l'hai ritoccata.",
       "checks": "Da sistemare prima di caricare:"
+    }
+  },
+  "zotero": {
+    "open": "Zotero",
+    "back": "Torna alle domande",
+    "title": "Dalla tua bibliografia",
+    "introLocal": "Cerca nella libreria di Zotero su questo computer.",
+    "introWeb": "Cerca nella tua libreria su zotero.org.",
+    "search": "Cerca in Zotero",
+    "placeholder": "Titolo, autore o anno",
+    "none": "Nessun riferimento trovato.",
+    "add": "Aggiungi alla Ricerca",
+    "added": "Aggiunto",
+    "copy": "Copia la citazione",
+    "setup": "Impostazioni",
+    "errors": {
+      "offline": "Zotero non risponde: è aperto? Nel browser la chiamata può essere bloccata; nell'app desktop funziona.",
+      "forbidden": "Zotero è aperto ma non permette ad altri programmi di leggerlo: attivalo in Zotero, Impostazioni › Avanzate.",
+      "missing": "Manca l'ID utente o la chiave di zotero.org."
     }
   }
 }

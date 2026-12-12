@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { LoaderCircle, Package } from "lucide-react";
+import { BookDown, ExternalLink, Library, LoaderCircle, Package, Tablet } from "lucide-react";
 import { Segmented } from "./SettingsDialog";
 import {
   isbnValid,
@@ -14,7 +14,9 @@ import {
   type PublishInfo,
   type Store,
 } from "../publish/package";
+import { addToCalibre, openUrl, sendToKindle, type CalibreOutcome } from "../publish/handoff";
 import { download, fileName } from "../export/source";
+import { isDesktop } from "../desktop/tauriFs";
 import type { CoverDesign } from "../cover/design";
 import type { PrintLayout } from "../export/layout";
 
@@ -51,6 +53,7 @@ export function PublishPanel({ title, author, language, info, onInfo, cover, pri
   const description = p.description.trim() || cover?.blurb.trim() || "";
   const keywords = keywordList(p.keywords);
   const files = storeFiles[store];
+  const aiCover = cover?.art?.source === "ai";
 
   // What is missing or wrong before uploading: the stores would refuse it, or the reader would see it.
   const checks: string[] = [];
@@ -81,7 +84,7 @@ export function PublishPanel({ title, author, language, info, onInfo, cover, pri
       [t("publish.details.keywords"), keywords.join("\n")],
       [t("publish.details.categories"), p.categories.trim()],
       [t("publish.details.description"), description],
-      [t("publish.details.ai"), t("publish.details.aiNone")],
+      [t("publish.details.ai"), t(aiCover ? "publish.details.aiCover" : "publish.details.aiNone")],
     ];
     return rows.map(([k, v]) => `${k}\n${v || "—"}\n`).join("\n");
   };
@@ -105,10 +108,23 @@ export function PublishPanel({ title, author, language, info, onInfo, cover, pri
       for (const kind of files) built[kind] = await build(kind);
       const readme = [
         t(`publish.readme.${store}`, { url: storeUrls[store] }),
+        aiCover && store === "kdp" ? `\n${t("publish.readme.kdpAi")}` : "",
         checks.length ? `\n${t("publish.readme.checks")}\n${checks.map((c) => `- ${c}`).join("\n")}` : "",
       ].join("\n");
       const zip = storePackage(built, names, { readmeName: `${t("publish.files.readme")}.txt`, readme, detailsName: `${t("publish.files.details")}.txt`, details: details() });
       await download(new Blob([zip as BlobPart], { type: "application/zip" }), fileName(`${title} – ${t(`publish.stores.${store}`)}`, "zip"));
+    });
+
+  const kindle = () =>
+    run("kindle", async () => {
+      const how = await sendToKindle(await build("epub"), names.epub, language);
+      setNote(t(`publish.kindle.${how}`));
+    });
+
+  const calibre = () =>
+    run("calibre", async () => {
+      const outcome: CalibreOutcome = await addToCalibre(await build("epub"), names.epub);
+      setNote(t(`publish.calibre.${outcome}`));
     });
 
   return (
@@ -178,10 +194,33 @@ export function PublishPanel({ title, author, language, info, onInfo, cover, pri
               {busy === "package" ? <LoaderCircle size={14} className="animate-spin" aria-hidden /> : <Package size={14} aria-hidden />}
               {t("publish.package")}
             </button>
+            <button type="button" onClick={() => void openUrl(storeUrls[store])} className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13.5px] shadow-[0_0_0_1px_var(--color-rule)] hover:bg-desk-deep">
+              <ExternalLink size={14} aria-hidden />
+              {t("publish.open", { store: t(`publish.stores.${store}`) })}
+            </button>
           </div>
-          {note && <p className="mt-2 text-[13px] text-pencil-red" role="status">{note}</p>}
         </div>
 
+        {/* Reading devices */}
+        <div>
+          <Label>{t("publish.devices")}</Label>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" disabled={!!busy} onClick={kindle} className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13.5px] shadow-[0_0_0_1px_var(--color-rule)] hover:bg-desk-deep disabled:opacity-40">
+              {busy === "kindle" ? <LoaderCircle size={14} className="animate-spin" aria-hidden /> : <Tablet size={14} aria-hidden />}
+              {t("publish.kindle.button")}
+            </button>
+            <button type="button" disabled={!!busy} onClick={calibre} className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13.5px] shadow-[0_0_0_1px_var(--color-rule)] hover:bg-desk-deep disabled:opacity-40">
+              {busy === "calibre" ? <LoaderCircle size={14} className="animate-spin" aria-hidden /> : <Library size={14} aria-hidden />}
+              {t("publish.calibre.button")}
+            </button>
+            <button type="button" disabled={!!busy} onClick={() => run("epub", async () => void (await download(new Blob([(await build("epub")) as BlobPart], { type: "application/epub+zip" }), names.epub)))} className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13.5px] shadow-[0_0_0_1px_var(--color-rule)] hover:bg-desk-deep disabled:opacity-40">
+              <BookDown size={14} aria-hidden />
+              {t("publish.epubOnly")}
+            </button>
+          </div>
+          <p className="mt-2 max-w-[62ch] text-[12.5px] text-graphite">{t(isDesktop() ? "publish.devicesHint" : "publish.devicesHintBrowser")}</p>
+          {note && <p className="mt-2 text-[13px]" role="status">{note}</p>}
+        </div>
       </div>
     </section>
   );

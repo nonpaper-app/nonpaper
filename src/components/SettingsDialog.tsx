@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Bot, Cpu, Languages, Mic, Minus, Palette, PenLine, Plus, SpellCheck, X } from "lucide-react";
+import { Bot, BookMarked, Cpu, Image, Languages, Mic, Minus, Palette, PenLine, Plus, SpellCheck, X } from "lucide-react";
+import { artProviders, type ArtProvider } from "../ai/coverArt";
+import { isDesktop } from "../desktop/tauriFs";
 import { agents } from "../data/sample";
 import { GEMINI_FALLBACK, defaultAgentModels } from "../ai/research";
 import { uiLanguages } from "../i18n";
@@ -9,7 +11,7 @@ import type { Settings, TextSize } from "../settings";
 import { LocalAiSection } from "./LocalAiSection";
 import { DictationSection } from "./DictationSection";
 
-type SectionId = "appearance" | "language" | "writing" | "dictation" | "agents" | "local" | "proof";
+type SectionId = "appearance" | "language" | "writing" | "dictation" | "agents" | "images" | "links" | "local" | "proof";
 
 const sections: { id: SectionId; icon: typeof Palette }[] = [
   { id: "appearance", icon: Palette },
@@ -17,6 +19,8 @@ const sections: { id: SectionId; icon: typeof Palette }[] = [
   { id: "writing", icon: PenLine },
   { id: "dictation", icon: Mic },
   { id: "agents", icon: Bot },
+  { id: "images", icon: Image },
+  { id: "links", icon: BookMarked },
   { id: "local", icon: Cpu },
   { id: "proof", icon: SpellCheck },
 ];
@@ -303,6 +307,10 @@ export function SettingsDialog({ open, startSection, onClose, theme, onTheme, ni
             </>
           )}
 
+          {section === "images" && <ImagesSection settings={settings} onChange={onChange} />}
+
+          {section === "links" && <LinksSection settings={settings} onChange={onChange} />}
+
           {section === "local" && (
             <>
               <p className="mb-5 max-w-[60ch] text-[13.5px] text-graphite">{t("localAi.intro")}</p>
@@ -448,3 +456,102 @@ function Switch({ checked, label, onChange }: { checked: boolean; label: string;
   );
 }
 
+/** Which image model draws cover pictures. Keys for OpenAI and Gemini are the research ones. */
+function ImagesSection({ settings, onChange }: { settings: Settings; onChange: (patch: Partial<Settings>) => void }) {
+  const { t } = useTranslation();
+  const c = settings.coverArt;
+  const set = (patch: Partial<Settings["coverArt"]>) => onChange({ coverArt: { ...c, ...patch } });
+  const info = artProviders.find((p) => p.id === c.provider)!;
+  const input = "min-w-0 flex-1 rounded-md border border-rule bg-transparent px-2.5 py-1 font-mono text-[12.5px] focus:border-pencil-blue focus:outline-none";
+  return (
+    <>
+      <p className="mb-5 max-w-[60ch] text-[13.5px] text-graphite">{t("settings.images.intro")}</p>
+      <Field label={t("settings.images.provider")}>
+        <Segmented<ArtProvider>
+          value={c.provider}
+          onChange={(provider) => set({ provider })}
+          options={artProviders.map((p) => ({ value: p.id, label: t(`cover.providers.${p.id}`) }))}
+        />
+        <p className="mt-2 max-w-[60ch] text-[12.5px] text-graphite">{t(`settings.images.about.${c.provider}`)}</p>
+        {info.desktopOnly && !isDesktop() && <p className="mt-1 text-[12.5px] text-pencil-red">{t("cover.desktopOnly")}</p>}
+      </Field>
+      {c.provider === "local" ? (
+        <Field label={t("settings.images.localUrl")} hint={t("settings.images.localHint")}>
+          <input value={c.localUrl} onChange={(e) => set({ localUrl: e.target.value })} aria-label={t("settings.images.localUrl")} className={input} />
+        </Field>
+      ) : (
+        <>
+          {c.provider === "bfl" ? (
+            <Field label={t("settings.apiKey", { agent: "FLUX" })}>
+              <input
+                type="password"
+                autoComplete="off"
+                placeholder={t("settings.apiKeyPlaceholder")}
+                value={settings.apiKeys.bfl ?? ""}
+                onChange={(e) => onChange({ apiKeys: { ...settings.apiKeys, bfl: e.target.value } })}
+                aria-label={t("settings.apiKey", { agent: "FLUX" })}
+                className={input}
+              />
+            </Field>
+          ) : (
+            <p className="mb-7 text-[13px] text-graphite">
+              {settings.apiKeys[info.keyOf!]?.trim() ? t("settings.images.sharedKey", { agent: info.keyOf === "gpt" ? "GPT" : "Gemini" }) : t("settings.images.noKey", { agent: info.keyOf === "gpt" ? "GPT" : "Gemini" })}
+            </p>
+          )}
+          <Field label={t("settings.images.model")} hint={t("settings.images.modelHint")}>
+            <input
+              value={c.models[c.provider] ?? ""}
+              placeholder={info.model}
+              onChange={(e) => set({ models: { ...c.models, [c.provider]: e.target.value } })}
+              aria-label={t("settings.images.model")}
+              className={input}
+            />
+          </Field>
+        </>
+      )}
+    </>
+  );
+}
+
+/** Programs Nonpaper talks to: Zotero for references. */
+function LinksSection({ settings, onChange }: { settings: Settings; onChange: (patch: Partial<Settings>) => void }) {
+  const { t } = useTranslation();
+  const z = settings.zotero;
+  const set = (patch: Partial<Settings["zotero"]>) => onChange({ zotero: { ...z, ...patch } });
+  const input = "min-w-0 flex-1 rounded-md border border-rule bg-transparent px-2.5 py-1 font-mono text-[12.5px] focus:border-pencil-blue focus:outline-none";
+  return (
+    <>
+      <p className="mb-5 max-w-[60ch] text-[13.5px] text-graphite">{t("settings.links.intro")}</p>
+      <Field label="Zotero" hint={t(z.source === "local" ? "settings.links.localHint" : "settings.links.webHint")}>
+        <Segmented
+          value={z.source}
+          onChange={(source) => set({ source })}
+          options={[
+            { value: "local", label: t("settings.links.local") },
+            { value: "web", label: t("settings.links.web") },
+          ]}
+        />
+      </Field>
+      {z.source === "web" && (
+        <>
+          <Field label={t("settings.links.userId")}>
+            <input value={z.userId} onChange={(e) => set({ userId: e.target.value })} inputMode="numeric" aria-label={t("settings.links.userId")} className={input} />
+          </Field>
+          <Field label={t("settings.apiKey", { agent: "Zotero" })}>
+            <input
+              type="password"
+              autoComplete="off"
+              value={settings.apiKeys.zotero ?? ""}
+              onChange={(e) => onChange({ apiKeys: { ...settings.apiKeys, zotero: e.target.value } })}
+              aria-label={t("settings.apiKey", { agent: "Zotero" })}
+              className={input}
+            />
+          </Field>
+        </>
+      )}
+      <Field label={t("settings.links.style")} hint={t("settings.links.styleHint")}>
+        <input value={z.style} onChange={(e) => set({ style: e.target.value })} aria-label={t("settings.links.style")} className={input} />
+      </Field>
+    </>
+  );
+}

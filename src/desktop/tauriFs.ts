@@ -7,7 +7,7 @@
 import { exists, mkdir, readFile, remove, writeFile } from "@tauri-apps/plugin-fs";
 import { open } from "@tauri-apps/plugin-dialog";
 
-export const isDesktop = () => "__TAURI_INTERNALS__" in window;
+export const isDesktop = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
 const join = (dir: string, name: string) => `${dir.replace(/\/+$/, "")}/${name}`;
 const baseName = (path: string) => path.replace(/\/+$/, "").split("/").pop() ?? path;

@@ -288,19 +288,19 @@ describe("the .non format", () => {
   it("keeps the cover picture as an image file, and its design in project.json", async () => {
     const p = novel();
     const art = `data:image/jpeg;base64,${Buffer.from("not really a jpeg").toString("base64")}`;
-    p.settings = { ...p.settings, cover: { ...coverDefault, blurb: "Trieste, 1923.", art: { src: art } } };
+    p.settings = { ...p.settings, cover: { ...coverDefault, blurb: "Trieste, 1923.", art: { src: art, source: "ai", by: "flux-2-pro", prompt: "a lighthouse" } } };
     const dir = new MemDir();
     const state = newSaveState();
     await saveProject(asRoot(dir), p, state);
     expect(await dir.read("media/cover/art.jpg")).toBe("not really a jpeg");
     expect(JSON.parse(await dir.read("project.json")).settings.cover.art.src).toBe("media/cover/art.jpg");
     const { data } = await loadProject(asRoot(dir));
-    expect(data.settings.cover?.art).toEqual({ src: art });
+    expect(data.settings.cover?.art).toEqual({ src: art, source: "ai", by: "flux-2-pro", prompt: "a lighthouse" });
     expect(data.settings.cover?.blurb).toBe("Trieste, 1923.");
 
     // A PNG replaces the JPEG: the old file goes.
     const png = `data:image/png;base64,${Buffer.from("a png now").toString("base64")}`;
-    p.settings = { ...p.settings, cover: { ...p.settings.cover!, art: { src: png } } };
+    p.settings = { ...p.settings, cover: { ...p.settings.cover!, art: { src: png, source: "upload" } } };
     await saveProject(asRoot(dir), p, state);
     expect(dir.list().filter((f) => f.startsWith("media/cover/") && !f.endsWith("/"))).toEqual(["media/cover/art.png"]);
   });

@@ -8,7 +8,7 @@ Open source, local-first writing software inspired by Scrivener, for novelists, 
 Designed for the "old style" writer who needs to do research. In the future it will also be usable via the web and the cloud.
 
 ## Guiding principle: the AI never writes in place of the author
-The AI has only four roles:
+The AI has only five roles:
 
 1. **Researcher**
    - One question sent to several selectable agents (Perplexity, Claude, GPT, Gemini, DeepSeek, Qwen, Kimi, local Ollama), with the answers side by side and their sources.
@@ -27,6 +27,10 @@ The AI has only four roles:
 4. **Sketch artist** (planned, see "AI help with storyboards and drawings")
    - Not everyone can draw: from a scene it proposes shots and rough, editable sketches; from a description, a plan or a map.
    - Like the proofreader, everything it makes is a proposal to keep or discard, and it never touches the text.
+
+5. **Cover illustrator** (12 December 2026, see "Covers")
+   - From the writer's description, a picture for the front cover, with the model the writer chooses (or none: their own picture, or type only).
+   - It only ever makes the picture: title, author and back-cover text are the writer's words, set by Nonpaper in real typefaces. Each picture is a proposal to keep or discard, logged, and named as AI-generated in the authorship certificate.
 
 **Excluded by choice:** "continue writing", "generate a scene", "rewrite in the style of X", text expansion.
 Manifesto: *the tool does not write for you.*
@@ -283,7 +287,7 @@ Still to do: EPUB validated with epubcheck in CI, PDF/A for archives, the screen
 
 ## Covers (12 December 2026)
 
-Book › Cover. The writer's own picture, or none (type only); the words set in the book's typefaces (`src/cover/`).
+Book › Cover. The writer's picture, one made by an image model, or none; the words set in the book's typefaces (`src/cover/`).
 
 **Two outputs.**
 - **Ebook front**: 1,600 × 2,560 px JPEG, KDP's ideal size. It also goes into the EPUB (`cover-image`, a cover page before the title page, `accessMode visual` with alt text).
@@ -299,8 +303,21 @@ Book › Cover. The writer's own picture, or none (type only); the words set in 
 
 Page counts are rounded up to even. Under 300 dpi the panel warns that the picture may print soft.
 
+**The cover illustrator** (`src/ai/coverArt.ts`). The writer picks who draws in Settings › Images:
+
+| Provider | Cost | Notes |
+|---|---|---|
+| OpenAI Images (`gpt-image-2.6-*`) | paid, GPT key | works from the browser; base64 answer |
+| Gemini images ("Nano Banana", `/v1beta/interactions`) | paid only: no free tier for images | refuses browser calls: desktop app |
+| FLUX (Black Forest Labs) | paid, own key | asynchronous (poll until Ready); refuses browser calls: desktop app |
+| On the computer: Draw Things, Forge, Automatic1111 | free, nothing leaves the computer | Automatic1111 API, `http://127.0.0.1:7860` by default |
+
+- The prompt always says: no text, letters, logos; calm space for the title. Image models misspell letters, and the book's words are the writer's.
+- Model names are defaults the writer can overwrite: they change every few months (`gpt-image-1` and Imagen were shut down in 2026).
+- The desktop app sends these calls through the Tauri HTTP plugin (`src/desktop/http.ts`), limited to the hosts listed in `src-tauri/capabilities/default.json`.
+- **KDP disclosure.** KDP asks to declare AI-generated content, and says it includes "cover and interior images and artwork", even after edits. When the kept picture is AI-made and the platform is KDP, the panel reminds the writer; the AI log and the certificate record it (role "cover").
+
 **Still to do.**
-- An image model to draw the picture, at the writer's choice (OpenAI, Gemini, FLUX, or Draw Things on the computer), as a fifth AI role that only makes pictures, never the cover's words. It ships only once tried with real keys and a local server. API facts checked on 12 December 2026: `gpt-image-1` and Imagen are shut down; Gemini images have no free tier; FLUX and Gemini images refuse browser calls (CORS), so they need the desktop app's HTTP plugin.
 - A CMYK PDF/X-1a for IngramSpark (today the PDF is RGB, which KDP accepts); an ISBN barcode drawn by Nonpaper for printers that do not add one; a spine direction option (bottom to top, as on some Italian books); the cover in the DOCX and PDF of the book.
 
 ## Publishing (12 December 2026)
@@ -322,9 +339,19 @@ Book › Publish (`src/publish/`, `src/components/PublishPanel.tsx`).
 
 Before packing, the panel checks what a store would refuse: missing author or description, more than 7 keywords on KDP, an ISBN with a wrong check digit, an interior still laid out as a manuscript (A4/Letter), IngramSpark without the writer's own ISBN, no cover yet. Store details are saved with the project (`settings.publish`). The description is the writer's; if empty, the back-cover text.
 
-**Planned, shipping only once tried for real** (API facts checked on 12 December 2026): web search for DeepSeek (server-side tools `deepseek_web_search`, `deepseek_read_url`), Qwen (`enable_search`, which lists no sources in OpenAI-compatible mode) and Kimi (its new `/v1/tools/search`; the built-in `$web_search` is being retired); Send to Kindle (Amazon has no API: EPUB shown in Finder and Amazon's page opened) and Calibre (`calibredb add`) from the desktop app; Zotero search through its local API or zotero.org.
+**Later: web search for more research agents** (API facts checked on 12 December 2026). DeepSeek has server-side tools (`deepseek_web_search`, `deepseek_read_url`, citations in `annotations`); Qwen has `enable_search`, but lists no sources in OpenAI-compatible mode; Kimi is retiring its built-in `$web_search` in favour of `/v1/tools/search`.
 
 **Blogs and social, later.** WordPress (application passwords), Ghost (Admin API), Mastodon and Bluesky allow posting with a user token: an excerpt or an announcement can go there. Substack, Medium, Instagram and X are closed, paid or deprecated.
+
+## Connections: Kindle, Calibre, Zotero (12 December 2026)
+
+- **Send to Kindle.** Amazon has no public API: only e-mail (to the device's @kindle.com address, from an approved sender; EPUB yes, MOBI no longer, 50 MB) or its web page. The desktop app writes the EPUB to a temporary folder, shows it in Finder and opens amazon.it/sendtokindle (amazon.com for English), where the writer drags it. The browser saves it and opens the page.
+- **Calibre.** The desktop app runs `calibredb add` (`src-tauri/src/handoff.rs`) and the book lands in the writer's library. While Calibre is open its library is locked: then the EPUB is opened with Calibre, which adds it from its own window. A Rust test adds a real EPUB with the installed `calibredb` to a throwaway library (calibre 8.10; its messages are translated, so an open Calibre window is detected by process, not by text). In the browser the EPUB is saved, to open with Calibre.
+- **Zotero** (`src/integrations/zotero.ts`), read only. Search the library from Research › Zotero, then add a reference as a research note (bibliography entry, abstract, link) or copy its citation, in the CSL style the writer chooses. Two sources:
+  - Zotero 7+ on the computer, through its local API at `localhost:23119`, which needs "Allow other applications…" in Zotero's settings;
+  - zotero.org, with the user ID and a read-only key.
+
+  Inserting citations into the text as footnotes is for the essay type (v1.x).
 
 ## The AI at work, and tools without AI (12 December 2026)
 - **Proofreader** (local Ollama, structured output): typos, accents, grammar, punctuation and name consistency, read in chunks. A finding is kept only if its text appears verbatim in the scene. **Anachronisms** use the scene's year and places. **Repetitions** (echoes, -mente adverbs, the writer's own tics from Settings) run with no AI. Findings are marks for the session only: they are never saved into the text.
