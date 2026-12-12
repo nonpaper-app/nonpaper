@@ -213,7 +213,19 @@
     "place": "Clicca sulla mappa per segnare dove si trova «{{title}}».",
     "move": "Clicca sulla mappa per spostare il segnaposto.",
     "attribution": "Mappa © contributori OpenStreetMap",
-    "offline": "La mappa richiede la connessione: il resto della scheda funziona anche offline."
+    "offline": "Fuori dalla zona salvata, la mappa richiede la connessione.",
+    "area": {
+      "take": "Salva la zona dei luoghi nel progetto, per usare la mappa senza connessione",
+      "starting": "Preparo la zona…",
+      "progress": "Scarico la mappa: {{done}} di {{total}} riquadri",
+      "stop": "Interrompi",
+      "saved": "Zona dei luoghi salvata nel progetto il {{date}} ({{size}} MB): lì la mappa funziona anche offline.",
+      "update": "Aggiorna la zona",
+      "remove": "Togli dal progetto",
+      "noPlaces": "Segna almeno un luogo sulla mappa per salvarne la zona.",
+      "desktopOnly": "Salvare la zona per l'uso offline si fa dall'app desktop.",
+      "failed": "Non è andata: {{error}}"
+    }
   },
   "travel": {
     "title": "Viaggia nel luogo",

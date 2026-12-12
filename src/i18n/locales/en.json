@@ -213,7 +213,19 @@
     "place": "Click the map to mark where “{{title}}” is.",
     "move": "Click the map to move the pin.",
     "attribution": "Map © OpenStreetMap contributors",
-    "offline": "The map needs a connection: the rest of the sheet works offline."
+    "offline": "Outside the saved area, the map needs a connection.",
+    "area": {
+      "take": "Save the area of the places in the project, to use the map without a connection",
+      "starting": "Preparing the area…",
+      "progress": "Downloading the map: {{done}} of {{total}} tiles",
+      "stop": "Stop",
+      "saved": "Area of the places saved in the project on {{date}} ({{size}} MB): there the map works offline too.",
+      "update": "Update the area",
+      "remove": "Remove from the project",
+      "noPlaces": "Put at least one place on the map to save its area.",
+      "desktopOnly": "Saving the area for offline use is done in the desktop app.",
+      "failed": "That didn't work: {{error}}"
+    }
   },
   "travel": {
     "title": "Travel to this place",

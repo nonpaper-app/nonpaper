@@ -10,6 +10,7 @@ import { emptyTimeline, type Timeline } from "../timeline/types";
 import type { AiEvent } from "../ai/log";
 import type { CoverDesign } from "../cover/design";
 import type { Production } from "../screenplay/production";
+import type { MapArea } from "../maps/area";
 import type { PublishInfo } from "../publish/package";
 
 /**
@@ -27,6 +28,7 @@ import type { PublishInfo } from "../publish/package";
  *     ai-log.json                     every AI proposal and what the writer did with it
  *     submissions.json                where the manuscript was sent and what they answered
  *     maps/<slug>.json                concept maps
+ *     atlas/places.pmtiles            the offline map of the places (settings.mapArea describes it)
  *     drawings/<slug>.excalidraw      drawings (opens in excalidraw.com too)
  *     media/<slug>.<ext>              photos and PDFs
  *     media/<slug>.highlights.json    PDF highlights, next to their PDF
@@ -59,6 +61,8 @@ export interface ProjectSettings {
   production?: Production;
   /** Works cited in notes and in the text (essays), by Zotero key: the bibliography is made from these. */
   references?: Record<string, CitedWork>;
+  /** The area of the story's places taken for offline maps; its tiles are in atlas/places.pmtiles. */
+  mapArea?: MapArea;
 }
 
 export interface CitedWork {
@@ -115,6 +119,8 @@ export interface ProjectData {
   versions: Record<string, SceneVersion[]>;
   aiLog: AiEvent[];
   submissions: Submission[];
+  /** The map of the story's places for offline use (PMTiles), described by settings.mapArea. */
+  atlasTiles?: Blob;
 }
 
 /** What project.json stores for each node: content lives in its own file. */
@@ -128,6 +134,9 @@ interface ProjectJson {
   settings: ProjectSettings;
   sections: { id: Section["id"]; nodes: StoredNode[] }[];
 }
+
+/** The offline map of the story's places (see src/maps/area.ts). */
+export const ATLAS_TILES = "atlas/places.pmtiles";
 
 const TEXT_KINDS = new Set(["scene", "note", "character", "place"]);
 
@@ -435,6 +444,16 @@ export async function saveProject(root: FileSystemDirectoryHandle, p: ProjectDat
     settings = { ...settings, cover: { ...settings.cover!, art: { ...art, src: artPath } } };
   }
 
+  // The offline map of the places: written once per download, like photos.
+  if (p.atlasTiles && p.settings.mapArea) {
+    const mark = p.settings.mapArea.at;
+    if (state.mediaOnDisk.get(`atlas:${ATLAS_TILES}`) !== mark) {
+      await writeFile(root, ATLAS_TILES, p.atlasTiles);
+      state.mediaOnDisk.set(`atlas:${ATLAS_TILES}`, mark);
+    }
+    written.add(ATLAS_TILES);
+  } else if (settings.mapArea) settings = { ...settings, mapArea: undefined };
+
   const json: ProjectJson = { format: FORMAT, version: FORMAT_VERSION, title: p.title, kind: p.kind, settings, sections };
   await put("project.json", JSON.stringify(json, null, 2) + "\n");
   await put("notebook.json", JSON.stringify(p.notes, null, 2) + "\n");
@@ -637,6 +656,14 @@ export async function loadProject(root: FileSystemDirectoryHandle): Promise<{ da
       state.written.add(artPath);
       state.mediaOnDisk.set(`cover:${artPath}`, `${src.length}:${src.slice(-48)}`);
     } else data.settings = { ...data.settings, cover: { ...data.settings.cover!, art: undefined } };
+  }
+  if (data.settings.mapArea) {
+    const tiles = await readFile(root, ATLAS_TILES);
+    if (tiles) {
+      data.atlasTiles = tiles;
+      state.written.add(ATLAS_TILES);
+      state.mediaOnDisk.set(`atlas:${ATLAS_TILES}`, data.settings.mapArea.at);
+    } else data.settings = { ...data.settings, mapArea: undefined };
   }
   if (json.kind === "screenplay") {
     state.written.add("script.fountain");

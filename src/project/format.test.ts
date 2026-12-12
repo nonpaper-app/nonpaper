@@ -349,6 +349,32 @@ describe("the .non format", () => {
     expect(dir.list().filter((f) => f.startsWith("media/cover/") && !f.endsWith("/"))).toEqual(["media/cover/art.png"]);
   });
 
+  it("keeps the offline map of the places in the project, and drops it when taken away", async () => {
+    const p = novel();
+    const area = { bounds: { west: 13.73, south: 45.62, east: 13.8, north: 45.67 }, build: "20261212", at: "2026-12-12T15:34:25.407Z", tiles: 98, bytes: 9 };
+    p.settings = { ...p.settings, mapArea: area };
+    p.atlasTiles = new Blob(["PMTiles\u0003x"]);
+    const dir = new MemDir();
+    const state = newSaveState();
+    await saveProject(asRoot(dir), p, state);
+    expect(await dir.read("atlas/places.pmtiles")).toBe("PMTiles\u0003x");
+    expect(JSON.parse(await dir.read("project.json")).settings.mapArea).toEqual(area);
+    const { data } = await loadProject(asRoot(dir));
+    expect(data.settings.mapArea).toEqual(area);
+    expect(await data.atlasTiles!.text()).toBe("PMTiles\u0003x");
+
+    // Saved again unchanged: the tiles are not rewritten.
+    const atlas = await dir.at("atlas");
+    const before = (atlas as unknown as { entries: Map<string, MemFile> }).entries.get("places.pmtiles")!.data;
+    await saveProject(asRoot(dir), { ...p }, state);
+    expect((atlas as unknown as { entries: Map<string, MemFile> }).entries.get("places.pmtiles")!.data).toBe(before);
+
+    // Taken away: the file goes, and so does the description.
+    await saveProject(asRoot(dir), { ...p, atlasTiles: undefined, settings: { ...p.settings, mapArea: undefined } }, state);
+    expect(dir.list().some((f) => f.startsWith("atlas/places"))).toBe(false);
+    expect(JSON.parse(await dir.read("project.json")).settings.mapArea).toBeUndefined();
+  });
+
   it("keeps PDFs and their highlights, and moves them with a rename", async () => {
     const p = novel();
     section(p, "research").nodes.push({ id: "md-1", title: "Giornale 1923", kind: "media", mime: "application/pdf" });
