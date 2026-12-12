@@ -1,20 +1,28 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
+import { ImagePlus, LoaderCircle, Sparkles, Trash2 } from "lucide-react";
 import { Segmented } from "./SettingsDialog";
 import { coverDefault, swatches, type CoverDesign } from "../cover/design";
 import { coverGeometry, type CoverGeometry } from "../cover/spec";
 import { drawSpread, ebookCoverBlob, loadImage, printCoverPdf, printDpi } from "../cover/render";
+import { artProviders, makeArt, type ArtProvider } from "../ai/coverArt";
+import { errorKind } from "../ai/research";
+import { isDesktop } from "../desktop/tauriFs";
 import { download, fileName } from "../export/source";
 import { fontIds, fontNames } from "../export/layout";
+import type { AiEvent } from "../ai/log";
+import type { Settings } from "../settings";
 
 interface Props {
   title: string;
   author: string;
   cover?: CoverDesign;
   onCover: (c: CoverDesign) => void;
+  settings: Settings;
   /** Pages and trim size of the book as it is laid out for print (Export › PDF). */
   bookPages: () => Promise<{ pages: number; trim: { width: number; height: number } }>;
+  onLog: (e: Omit<AiEvent, "id" | "at">) => void;
+  onSetup: () => void;
 }
 
 const blobToDataUrl = (b: Blob) =>
@@ -31,7 +39,7 @@ const Label = ({ children }: { children: React.ReactNode }) => <p className="mb-
  * The cover: a picture (the writer's, an AI's, or none), the title and author set in the book's typeface,
  * the writer's back-cover text, and the print spread measured for KDP, IngramSpark or Lulu.
  */
-export function CoverPanel({ title, author, cover, onCover, bookPages }: Props) {
+export function CoverPanel({ title, author, cover, onCover, settings, bookPages, onLog, onSetup }: Props) {
   const { t } = useTranslation();
   const d = cover ?? coverDefault;
   const set = (patch: Partial<CoverDesign>) => onCover({ ...d, ...patch });
@@ -85,6 +93,55 @@ export function CoverPanel({ title, author, cover, onCover, bookPages }: Props) 
 
   // The picture.
   const fileInput = useRef<HTMLInputElement>(null);
+  const [source, setSource] = useState<"upload" | "ai">(d.art?.source ?? "upload");
+  const [prompt, setPrompt] = useState(d.art?.prompt ?? "");
+  const [proposal, setProposal] = useState<{ src: string; by: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const abort = useRef<AbortController | null>(null);
+
+  const provider: ArtProvider = settings.coverArt.provider;
+  const info = artProviders.find((p) => p.id === provider)!;
+  const needsDesktop = info.desktopOnly && !isDesktop();
+
+  const generate = async () => {
+    abort.current?.abort();
+    const ctl = new AbortController();
+    abort.current = ctl;
+    setBusy(true);
+    setError(null);
+    try {
+      const art = await makeArt({
+        provider,
+        description: prompt,
+        key: info.keyOf ? settings.apiKeys[info.keyOf] : undefined,
+        model: settings.coverArt.models[provider],
+        url: settings.coverArt.localUrl,
+        signal: ctl.signal,
+      });
+      const src = await blobToDataUrl(art.blob);
+      setProposal({ src, by: art.by });
+      onLog({ role: "cover", by: art.by, about: "cover", what: prompt.slice(0, 80), outcome: "proposed" });
+    } catch (e) {
+      if (ctl.signal.aborted) return;
+      console.warn("[cover]", e);
+      setError(String((e as Error).message) === "missing key" ? "missing-key" : errorKind(e));
+    } finally {
+      if (abort.current === ctl) setBusy(false);
+    }
+  };
+
+  const keep = () => {
+    if (!proposal) return;
+    set({ art: { src: proposal.src, source: "ai", by: proposal.by, prompt }, artFit: d.artFit === "none" ? "full" : d.artFit });
+    onLog({ role: "cover", by: proposal.by, about: "cover", what: prompt.slice(0, 80), outcome: "kept" });
+    setProposal(null);
+  };
+  const discard = () => {
+    if (!proposal) return;
+    onLog({ role: "cover", by: proposal.by, about: "cover", what: prompt.slice(0, 80), outcome: "discarded" });
+    setProposal(null);
+  };
 
   const saveEbook = async () => download(await ebookCoverBlob(d, text), fileName(`${title} – ${t("cover.ebookFile")}`, "jpg"));
   const savePrint = async () => {
@@ -105,7 +162,16 @@ export function CoverPanel({ title, author, cover, onCover, bookPages }: Props) 
           {/* Picture */}
           <div>
             <Label>{t("cover.picture")}</Label>
-            <div>
+            <Segmented
+              value={source}
+              onChange={setSource}
+              options={[
+                { value: "upload", label: t("cover.sources.upload") },
+                { value: "ai", label: t("cover.sources.ai") },
+              ]}
+            />
+            {source === "upload" && (
+              <div className="mt-3">
                 <input
                   ref={fileInput}
                   type="file"
@@ -114,7 +180,7 @@ export function CoverPanel({ title, author, cover, onCover, bookPages }: Props) 
                   onChange={async (e) => {
                     const f = e.target.files?.[0];
                     e.target.value = "";
-                    if (f) set({ art: { src: await blobToDataUrl(f) }, artFit: d.artFit === "none" ? "full" : d.artFit });
+                    if (f) set({ art: { src: await blobToDataUrl(f), source: "upload" }, artFit: d.artFit === "none" ? "full" : d.artFit });
                   }}
                 />
                 <button type="button" onClick={() => fileInput.current?.click()} className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13.5px] shadow-[0_0_0_1px_var(--color-rule)] hover:bg-desk-deep">
@@ -123,6 +189,64 @@ export function CoverPanel({ title, author, cover, onCover, bookPages }: Props) 
                 </button>
                 <p className="mt-1.5 text-[12.5px] text-graphite">{t("cover.uploadHint")}</p>
               </div>
+            )}
+            {source === "ai" && (
+              <div className="mt-3 space-y-2">
+                <textarea
+                  value={prompt}
+                  onChange={(e) => setPrompt(e.target.value)}
+                  rows={3}
+                  aria-label={t("cover.describe")}
+                  placeholder={t("cover.describePlaceholder")}
+                  className="w-full rounded-md border border-rule bg-paper px-2.5 py-1.5 text-[13.5px] focus:border-pencil-blue focus:outline-none"
+                />
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={busy || !prompt.trim() || needsDesktop}
+                    onClick={generate}
+                    className="inline-flex items-center gap-1.5 rounded-md bg-ink px-3 py-1.5 text-[13.5px] font-medium text-paper disabled:opacity-40"
+                  >
+                    {busy ? <LoaderCircle size={14} className="animate-spin" aria-hidden /> : <Sparkles size={14} aria-hidden />}
+                    {busy ? t("cover.generating") : t("cover.generate")}
+                  </button>
+                  {busy && (
+                    <button type="button" onClick={() => (abort.current?.abort(), setBusy(false))} className="rounded-md px-2 py-1 text-[13px] hover:bg-desk-deep">
+                      {t("cover.stop")}
+                    </button>
+                  )}
+                  <span className="text-[12.5px] text-graphite">
+                    {provider === "local" ? t("cover.withLocal", { url: settings.coverArt.localUrl }) : t("cover.with", { model: settings.coverArt.models[provider] || info.model })}{" "}
+                    <button type="button" onClick={onSetup} className="underline underline-offset-2 hover:text-ink">
+                      {t("cover.change")}
+                    </button>
+                  </span>
+                </div>
+                {needsDesktop && <p className="text-[12.5px] text-pencil-red">{t("cover.desktopOnly")}</p>}
+                {error && (
+                  <p className="text-[12.5px] text-pencil-red">
+                    {error === "missing-key" ? t("research.noKey") : provider === "local" && error === "network" ? t("cover.localDown", { url: settings.coverArt.localUrl }) : t(`research.errors.${error}`)}
+                  </p>
+                )}
+                <p className="text-[12px] leading-snug text-graphite">{t("cover.aiNote")}</p>
+                {proposal && (
+                  <div className="flex items-end gap-3 rounded-md border border-rule p-2">
+                    <img src={proposal.src} alt={t("cover.proposalAlt")} className="h-40 rounded-sm" />
+                    <div className="space-y-1.5">
+                      <p className="text-[12.5px] text-graphite">{t("cover.proposalBy", { model: proposal.by })}</p>
+                      <div className="flex gap-1.5">
+                        <button type="button" onClick={keep} className="rounded-md bg-ink px-2.5 py-1 text-[13px] text-paper">
+                          {t("cover.keep")}
+                        </button>
+                        <button type="button" onClick={discard} className="rounded-md px-2.5 py-1 text-[13px] shadow-[0_0_0_1px_var(--color-rule)] hover:bg-desk-deep">
+                          {t("cover.discard")}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
             {d.art && (
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 <Segmented
@@ -134,6 +258,7 @@ export function CoverPanel({ title, author, cover, onCover, bookPages }: Props) 
                   <Trash2 size={13} aria-hidden />
                   {t("cover.removePicture")}
                 </button>
+                {d.art.source === "ai" && <span className="text-[12px] text-graphite">{t("cover.madeBy", { model: d.art.by })}</span>}
               </div>
             )}
           </div>
@@ -230,6 +355,7 @@ export function CoverPanel({ title, author, cover, onCover, bookPages }: Props) 
               <p className="text-[13px] text-graphite">{t("cover.measuring")}</p>
             )}
             {dpi !== null && dpi < 300 && <p className="text-[12.5px] text-pencil-red">{t("cover.lowDpi", { dpi })}</p>}
+            {d.art?.source === "ai" && d.platform === "kdp" && <p className="text-[12.5px] text-graphite">{t("cover.kdpDisclose")}</p>}
           </div>
         </div>
 

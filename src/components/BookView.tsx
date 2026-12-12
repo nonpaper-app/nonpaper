@@ -6,6 +6,7 @@ import { PublishPanel } from "./PublishPanel";
 import type { FileKind, PublishInfo } from "../publish/package";
 import type { PrintLayout } from "../export/layout";
 import type { CoverDesign } from "../cover/design";
+import type { Settings } from "../settings";
 import { sceneStats } from "../text/pacing";
 import { checkContinuity, type Fact, type Issue } from "../ai/continuity";
 import { proposeCharacters, type CharacterProposal } from "../ai/characters";
@@ -58,7 +59,9 @@ interface Props {
   author: string;
   cover?: CoverDesign;
   onCover: (c: CoverDesign) => void;
+  settings: Settings;
   bookPages: () => Promise<{ pages: number; trim: { width: number; height: number } }>;
+  onSetupCover: () => void;
   language: string;
   publish?: PublishInfo;
   onPublish: (p: PublishInfo) => void;
@@ -98,7 +101,10 @@ export function BookView(props: Props) {
               author={props.author}
               cover={props.cover}
               onCover={props.onCover}
+              settings={props.settings}
               bookPages={props.bookPages}
+              onLog={props.onLog}
+              onSetup={props.onSetupCover}
             />
           )}
           {props.tab === "publish" && (

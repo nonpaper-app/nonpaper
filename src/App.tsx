@@ -52,6 +52,8 @@ import { ExportDialog } from "./components/ExportDialog";
 import { chaptersOf, type ExportSource } from "./export/source";
 import { epubDefault, presets } from "./export/layout";
 import { coverDefault } from "./cover/design";
+import { ZoteroPanel } from "./components/ZoteroPanel";
+import type { ZoteroItem } from "./integrations/zotero";
 import type { FileKind } from "./publish/package";
 import type { Shot } from "./storyboard/types";
 import {
@@ -175,6 +177,7 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [settingsSection, setSettingsSection] = useState<string | undefined>(undefined);
+  const [zoteroOpen, setZoteroOpen] = useState(false);
   const [settings, setSettings] = useState<Settings>(defaultSettings);
   const [projectTitle, setProjectTitle] = useState(sampleTitle);
   // The sample project lives only in memory; a real project lives in a `.non` folder.
@@ -1053,6 +1056,7 @@ export default function App() {
           sketch: t("book.log.roles.sketch"),
           continuity: t("book.log.roles.continuity"),
           characters: t("book.log.roles.characters"),
+          cover: t("book.log.roles.cover"),
         },
         proposals: (n) => t("certificate.proposals", { count: n }),
         corrections: (o) => t("certificate.corrections", o),
@@ -1093,6 +1097,19 @@ export default function App() {
     if (!editor) return "";
     const { from, to } = editor.state.selection;
     return editor.state.doc.textBetween(from, to, " ").trim();
+  };
+
+  /** A reference from Zotero becomes a research note: bibliography entry, abstract, link. */
+  const addReference = (it: ZoteroItem) => {
+    const id = `rs-${Date.now()}`;
+    docs.current[id] =
+      `<p><strong>${escapeHtml(it.title)}</strong></p>` +
+      (it.bib ? `<p>${escapeHtml(it.bib)}</p>` : "") +
+      (it.abstract ? `<blockquote><p>${escapeHtml(it.abstract)}</p></blockquote>` : "") +
+      (it.url ? `<p><a href="${escapeHtml(it.url)}">${escapeHtml(it.url)}</a></p>` : "") +
+      `<p>Zotero</p>`;
+    setWordCounts((w) => ({ ...w, [id]: countWords(`${it.bib} ${it.abstract ?? ""}`) }));
+    setSections((secs) => secs.map((s) => (s.id === "research" ? { ...s, nodes: [...s.nodes, { id, kind: "note", title: it.title || it.citation }] } : s)));
   };
 
   const saveResearch = (agentName: string, question: string, answer: ResearchAnswer) => {
@@ -1451,12 +1468,17 @@ export default function App() {
               author={settings.author}
               cover={settings.cover}
               onCover={(cover) => changeSettings({ cover })}
+              settings={settings}
               bookPages={bookPages}
               language={settings.manuscriptLanguage}
               publish={settings.publish}
               onPublish={(publish) => changeSettings({ publish })}
               printLayout={settings.printLayout}
               buildFile={bookFile}
+              onSetupCover={() => {
+                setSettingsSection("images");
+                setSettingsOpen(true);
+              }}
             />
           )}
 
@@ -1589,8 +1611,21 @@ export default function App() {
                   onDelete={(vid) => setVersions((v) => ({ ...v, [docNode.id]: (v[docNode.id] ?? []).filter((x) => x.id !== vid) }))}
                 />
               )}
-              {activeTab === "research" && (
+              {activeTab === "research" && zoteroOpen && (
+                <ZoteroPanel
+                  zotero={settings.zotero}
+                  apiKey={settings.apiKeys.zotero}
+                  onBack={() => setZoteroOpen(false)}
+                  onAdd={addReference}
+                  onSetup={() => {
+                    setSettingsSection("links");
+                    setSettingsOpen(true);
+                  }}
+                />
+              )}
+              {activeTab === "research" && !zoteroOpen && (
                 <ResearchPanel
+                  onZotero={() => setZoteroOpen(true)}
                   getSelection={getSelection}
                   onSave={saveResearch}
                   enabledAgents={settings.enabledAgents}

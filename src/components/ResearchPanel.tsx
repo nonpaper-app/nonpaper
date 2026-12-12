@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowUp, Check, ChevronDown, LoaderCircle, TextSelect } from "lucide-react";
+import { ArrowUp, Check, ChevronDown, LoaderCircle, TextSelect, BookMarked } from "lucide-react";
 import { agents, defaultAgents, sampleQuestion } from "../data/sample";
 import { errorKind, type ResearchAnswer, type ResearchErrorKind } from "../ai/research";
 import { parseSceneLink } from "../ai/ask";
@@ -18,13 +18,15 @@ interface Props {
   /** Opens a passage of the manuscript cited by «your manuscript». */
   onOpenPassage: (docId: string, paragraph: number) => void;
   onSetupAgent: (agentId: string) => void;
+  /** Opens the Zotero search in place of the questions. */
+  onZotero: () => void;
 }
 
 // The conversation outlives the tab: switching to Notebook and back keeps it.
 let kept: { thread: Exchange[]; draft: string; chosen: string[] | null } = { thread: [], draft: sampleQuestion, chosen: null };
 
 /** Research as a notebook: questions and answers stay in order, you write at the bottom. */
-export function ResearchPanel({ getSelection, onSave, enabledAgents, ask: askAgent, onOpenPassage, onSetupAgent }: Props) {
+export function ResearchPanel({ getSelection, onSave, enabledAgents, ask: askAgent, onOpenPassage, onSetupAgent, onZotero }: Props) {
   const { t } = useTranslation();
   const available = agents.filter((a) => enabledAgents.includes(a.id));
   const [thread, setThread] = useState<Exchange[]>(kept.thread);
@@ -92,6 +94,10 @@ export function ResearchPanel({ getSelection, onSave, enabledAgents, ask: askAge
   return (
     <div className="flex h-full flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-4">
+        <button type="button" onClick={onZotero} className="float-right mt-2 ml-2 inline-flex items-center gap-1 text-[12px] text-graphite hover:text-ink">
+          <BookMarked size={12} aria-hidden />
+          {t("zotero.open")}
+        </button>
         {thread.length === 0 ? (
           <p className="max-w-[34ch] pt-2 font-book text-[15.5px] leading-snug text-graphite italic">{t("research.intro")}</p>
         ) : (

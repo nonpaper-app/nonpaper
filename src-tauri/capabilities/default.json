@@ -85,6 +85,58 @@
           "path": "/Volumes/**"
         }
       ]
+    },
+    {
+      "identifier": "http:default",
+      "allow": [
+        {
+          "url": "https://api.openai.com/*"
+        },
+        {
+          "url": "https://api.bfl.ai/*"
+        },
+        {
+          "url": "https://api.eu.bfl.ai/*"
+        },
+        {
+          "url": "https://api.us.bfl.ai/*"
+        },
+        {
+          "url": "https://*.bfl.ai/*"
+        },
+        {
+          "url": "https://generativelanguage.googleapis.com/*"
+        },
+        {
+          "url": "https://api.zotero.org/*"
+        },
+        {
+          "url": "http://localhost:*/*"
+        },
+        {
+          "url": "http://127.0.0.1:*/*"
+        }
+      ]
+    },
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        {
+          "url": "https://www.amazon.*/*"
+        },
+        {
+          "url": "https://*.amazon.*/*"
+        },
+        {
+          "url": "https://kdp.amazon.com/*"
+        },
+        {
+          "url": "https://myaccount.ingramspark.com/*"
+        },
+        {
+          "url": "https://www.lulu.com/*"
+        }
+      ]
     }
   ]
 }

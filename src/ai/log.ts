@@ -4,7 +4,7 @@
  * It never stores the writer's text, only short references to it.
  */
 
-export type AiRole = "proofreader" | "advisor" | "researcher" | "sketch" | "continuity" | "characters";
+export type AiRole = "proofreader" | "advisor" | "researcher" | "sketch" | "continuity" | "characters" | "cover";
 export type AiOutcome = "proposed" | "accepted" | "rejected" | "seen" | "saved" | "kept" | "discarded" | "lapsed";
 
 export interface AiEvent {

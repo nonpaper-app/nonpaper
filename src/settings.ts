@@ -1,8 +1,10 @@
 import { agents } from "./data/sample";
 import type { LocalTask } from "./ai/ollama";
 import type { EpubLayout, PrintLayout } from "./export/layout";
+import type { ArtProvider } from "./ai/coverArt";
 import type { CoverDesign } from "./cover/design";
 import type { PublishInfo } from "./publish/package";
+import { zoteroDefault, type ZoteroSettings } from "./integrations/zotero";
 
 export type TextSize = "s" | "m" | "l";
 
@@ -45,6 +47,10 @@ export interface Settings {
   cover?: CoverDesign;
   /** Store details (description, keywords, ISBN), saved with the project. */
   publish?: PublishInfo;
+  /** Which image model makes cover pictures; OpenAI and Gemini use the research keys, FLUX its own ("bfl"). */
+  /** Where references come from: the Zotero app on this computer, or zotero.org (key in apiKeys.zotero). */
+  zotero: ZoteroSettings;
+  coverArt: { provider: ArtProvider; models: Partial<Record<ArtProvider, string>>; localUrl: string };
 }
 
 export const defaultSettings: Settings = {
@@ -67,6 +73,8 @@ export const defaultSettings: Settings = {
   dictationModel: "qwen3-asr-0.6b",
   dictationUrl: "http://localhost:8000/v1",
   author: "",
+  coverArt: { provider: "local", models: {}, localUrl: "http://127.0.0.1:7860" },
+  zotero: zoteroDefault,
 };
 
 export const textScale: Record<TextSize, number> = { s: 0.9, m: 1, l: 1.14 };

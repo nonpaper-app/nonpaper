@@ -6,8 +6,15 @@ import type { PaperStock, Platform } from "./spec";
  * image file in media/cover/, like storyboard photos. In memory `art.src` is a data URL.
  */
 export interface CoverDesign {
-  /** The writer's own picture. */
-  art?: { src: string };
+  art?: {
+    src: string;
+    /** "upload": the writer's own picture; "ai": made by an image model, to be declared as AI-generated. */
+    source: "upload" | "ai";
+    /** The model that made it. */
+    by?: string;
+    /** The description the writer gave the model. */
+    prompt?: string;
+  };
   /** How the picture sits on the front: across the whole front, in a band at the top, or not at all. */
   artFit: "full" | "band" | "none";
   background: string;

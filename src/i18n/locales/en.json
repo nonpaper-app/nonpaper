@@ -260,7 +260,9 @@
       "agents": "AI agents",
       "proof": "Proofreader",
       "local": "Local AI",
-      "dictation": "Dictation"
+      "dictation": "Dictation",
+      "images": "Images",
+      "links": "Connections"
     },
     "theme": "Style",
     "textSize": "Text size",
@@ -306,9 +308,35 @@
       "fallback": "When Gemini runs out of questions for the day, ask Flash-Lite",
       "fallbackHint": "Optional. {{model}} allows many more free requests but gives simpler answers; the answer always says which model gave it."
     },
+    "images": {
+      "intro": "The model that draws cover pictures. It only makes the picture: Nonpaper sets the title, author and back cover in your words.",
+      "provider": "Who draws",
+      "about": {
+        "openai": "OpenAI Images, paid. It uses the GPT key from Research.",
+        "gemini": "Gemini images, paid (there is no free tier). It uses the Gemini key from Research. Works only in the desktop app.",
+        "bfl": "FLUX by Black Forest Labs, paid, with its own key. Works only in the desktop app.",
+        "local": "A server on your computer, free and nothing is sent: Draw Things (Settings › API Server), Forge or Automatic1111, with the Automatic1111 API."
+      },
+      "localUrl": "Local server address",
+      "localHint": "Draw Things usually uses http://127.0.0.1:7860.",
+      "model": "Model",
+      "modelHint": "Leave empty for the recommended model. Names change often: you can type a newer one.",
+      "sharedKey": "Uses the {{agent}} key you entered in AI agents.",
+      "noKey": "The {{agent}} key is missing: add it in AI agents."
+    },
     "customUrl": "Address of the OpenAI-compatible server (LM Studio: http://localhost:1234/v1)",
     "customKey": "Key (if needed)",
-    "customModel": "model"
+    "customModel": "model",
+    "links": {
+      "intro": "Programs Nonpaper works with. Zotero: search your bibliography and bring a reference into Research. Nonpaper only reads; it never changes your library.",
+      "local": "Zotero on this computer",
+      "web": "zotero.org",
+      "localHint": "Zotero 7 or later, open. In Zotero: Settings › Advanced › “Allow other applications on this computer to communicate with Zotero”.",
+      "webHint": "Your online library. The user ID and the key are at zotero.org/settings/keys: a read-only key is enough.",
+      "userId": "User ID",
+      "style": "Citation style",
+      "styleHint": "The name of a CSL style: chicago-note-bibliography, apa, modern-language-association…"
+    }
   },
   "pdf": {
     "loading": "Opening the PDF…",
@@ -960,7 +988,8 @@
         "researcher": "Researcher",
         "sketch": "Storyboard",
         "continuity": "Continuity",
-        "characters": "Characters"
+        "characters": "Characters",
+        "cover": "Cover illustrator"
       },
       "outcomes": {
         "proposed": "Proposed",
@@ -1050,16 +1079,34 @@
   },
   "cover": {
     "title": "Cover",
-    "intro": "The picture is yours, or none: a type-only cover. Title, author and back cover are your words, set in the book's typefaces. For print, the full cover is measured for the platform: the spine comes from the pages and the paper.",
+    "intro": "The picture can be yours, made by an AI model you choose, or none. Title, author and back cover are your words, set in the book's typefaces. For print, the full cover is measured for the platform: the spine comes from the pages and the paper.",
     "picture": "Picture",
+    "sources": {
+      "upload": "Your own",
+      "ai": "Made with AI"
+    },
     "upload": "Choose a picture",
     "uploadHint": "JPG or PNG. Print needs at least 300 dpi: about 1,900 × 2,800 pixels for 6 × 9 in.",
+    "describe": "Describe the picture",
+    "describePlaceholder": "For example: a dark lighthouse in the bora wind, Trieste in 1923, grey sea, dawn light, engraving style.",
+    "generate": "Generate",
+    "generating": "Drawing…",
+    "stop": "Stop",
+    "with": "With {{model}}.",
+    "change": "Change",
+    "desktopOnly": "This service refuses calls from a web page: it works in the desktop app.",
+    "aiNote": "The model only draws the picture, with no lettering. Every proposal goes into the AI log; if you keep it, the authorship certificate lists it as AI-generated.",
+    "proposalAlt": "Picture proposed for the cover",
+    "proposalBy": "Proposed by {{model}}.",
+    "keep": "Keep",
+    "discard": "Discard",
     "fit": {
       "full": "Whole cover",
       "band": "At the top",
       "none": "Type only"
     },
     "removePicture": "Remove the picture",
+    "madeBy": "Made with AI ({{model}})",
     "words": "Words and type",
     "fromProject": "Title “{{title}}” and author “{{author}}” come from the project.",
     "noAuthor": "none",
@@ -1092,6 +1139,7 @@
     "noSpineText": "Too few pages for text on the spine.",
     "measuring": "Counting the pages of the book…",
     "lowDpi": "The picture will print at {{dpi}} dpi: below 300 it may look soft.",
+    "kdpDisclose": "On KDP, when you publish, declare that the cover contains AI-generated images.",
     "views": {
       "ebook": "Ebook",
       "print": "Print"
@@ -1102,7 +1150,15 @@
     "savePrint": "Save the print cover (PDF)",
     "printNote": "The PDF has the exact size, with bleed and a white area for the barcode. It is RGB: KDP accepts it; IngramSpark still needs a CMYK PDF/X.",
     "ebookFile": "ebook cover",
-    "printFile": "print cover"
+    "printFile": "print cover",
+    "providers": {
+      "openai": "OpenAI",
+      "gemini": "Gemini",
+      "bfl": "FLUX",
+      "local": "On your computer"
+    },
+    "withLocal": "With the server on your computer ({{url}}).",
+    "localDown": "The image server on your computer does not answer ({{url}}). Is it running? In Draw Things: Settings › API Server, with the Automatic1111 API."
   },
   "publish": {
     "title": "Publish",
@@ -1148,6 +1204,23 @@
     },
     "makeCover": "Make the cover",
     "package": "Prepare the package",
+    "open": "Open {{store}}",
+    "devices": "On your devices",
+    "epubOnly": "Save the EPUB",
+    "devicesHint": "Kindle: Nonpaper shows the EPUB in Finder and opens Amazon's Send to Kindle page, to drag it there. Calibre: the book is added to your library.",
+    "devicesHintBrowser": "In the browser the EPUB is saved and Amazon's Send to Kindle page opens. Adding straight to Calibre works in the desktop app.",
+    "kindle": {
+      "button": "Send to Kindle",
+      "revealed": "The EPUB is in Finder: drag it into the Amazon page that just opened.",
+      "downloaded": "The EPUB was saved: upload it on the Amazon page that just opened."
+    },
+    "calibre": {
+      "button": "Add to Calibre",
+      "added": "The book is in your Calibre library.",
+      "opened": "Calibre was open: the book was handed to it, and it adds it from its own window.",
+      "missing": "Calibre was not found on this computer.",
+      "browser": "The EPUB was saved: open it with Calibre to add it. The desktop app adds it by itself."
+    },
     "failed": "Something went wrong: try again. The details are in the console.",
     "files": {
       "coverJpg": "ebook cover",
@@ -1167,6 +1240,7 @@
       "categories": "Categories",
       "description": "Description",
       "ai": "AI-generated content",
+      "aiCover": "Text: no. Images: yes, the cover is AI-generated. Translation: no.",
       "aiNone": "Text: no. Images: no. Translation: no."
     },
     "readme": {
@@ -1174,7 +1248,27 @@
       "ingram": "IngramSpark ({{url}})\n\nPrint: interior PDF and full cover PDF. IngramSpark asks for PDF/X-1a or PDF/X-3 in CMYK: check the files with their validator, or convert them first.\nThe spine width comes from their calculator: enter it in Nonpaper (Book › Cover) before preparing the package.\nEbook: EPUB and JPG cover.",
       "lulu": "Lulu ({{url}})\n\nUpload the interior PDF, then the full cover as one PDF. Lulu checks the sizes after upload.",
       "ebook": "Ebook stores ({{url}} and others)\n\nDraft2Digital, StreetLib, Kobo Writing Life, Google Play Books and Apple Books ask for the EPUB and the JPG cover.\nThe details to paste are in the “book details” file.",
+      "kdpAi": "AI content question: the cover is AI-generated. KDP asks you to declare it, even if you edited it.",
       "checks": "To fix before uploading:"
+    }
+  },
+  "zotero": {
+    "open": "Zotero",
+    "back": "Back to the questions",
+    "title": "From your bibliography",
+    "introLocal": "Search the Zotero library on this computer.",
+    "introWeb": "Search your library on zotero.org.",
+    "search": "Search Zotero",
+    "placeholder": "Title, author or year",
+    "none": "No references found.",
+    "add": "Add to Research",
+    "added": "Added",
+    "copy": "Copy the citation",
+    "setup": "Settings",
+    "errors": {
+      "offline": "Zotero does not answer: is it open? The browser may block the call; the desktop app works.",
+      "forbidden": "Zotero is open but does not let other programs read it: turn it on in Zotero, Settings › Advanced.",
+      "missing": "The zotero.org user ID or key is missing."
     }
   }
 }
