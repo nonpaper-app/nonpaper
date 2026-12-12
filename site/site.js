@@ -1,30 +1,47 @@
-// Download links: straight to the files of the latest release, with a button for the visitor's system.
-// Shown only once GitHub confirms there is a release with files, so no link leads nowhere.
+// Download: once GitHub confirms a release with files, a button for the visitor's system leads,
+// "Try it in the browser" steps back to a secondary button, and the other systems follow as links.
+// Without a release nothing changes, so no link leads nowhere.
 (() => {
-  const box = document.querySelector(".downloads");
-  if (!box) return;
+  const row = document.querySelector(".hero .ctas[data-repo]");
+  if (!row) return;
+  const hero = row.parentElement;
+  const btn = row.querySelector(".dl-main");
+  const others = hero.querySelector(".dl-links");
+  const help = hero.querySelector(".dl-help");
   // Apple Silicon or Intel: Chrome, Edge and Arc can tell; Safari can't, and most Macs sold since 2020 are Apple Silicon.
   const arch = navigator.userAgentData?.getHighEntropyValues?.(["architecture"]).then((v) => v.architecture).catch(() => "") ?? Promise.resolve("");
-  Promise.all([fetch(`https://api.github.com/repos/${box.dataset.repo}/releases/latest`).then((r) => (r.ok ? r.json() : null)), arch])
+  Promise.all([fetch(`https://api.github.com/repos/${row.dataset.repo}/releases/latest`).then((r) => (r.ok ? r.json() : null)), arch])
     .then(([rel, cpu]) => {
       if (!rel?.assets?.length) return;
-      const links = [...box.querySelectorAll("a[data-asset]")];
+      const links = [...others.querySelectorAll("a[data-asset]")];
       for (const a of links) {
         const file = rel.assets.find((f) => f.name.endsWith(a.dataset.asset));
         if (file) a.href = file.browser_download_url;
         else a.remove();
       }
       const ua = navigator.userAgent;
-      const os = /Mac/.test(ua) && !/iPhone|iPad/.test(ua) ? "mac" : /Windows/.test(ua) ? "windows" : /Linux/.test(ua) && !/Android/.test(ua) ? "linux" : "";
+      const os = /Mac/.test(ua) && !/iPhone|iPad/.test(ua) && navigator.maxTouchPoints < 2 ? "mac" : /Windows/.test(ua) ? "windows" : /Linux/.test(ua) && !/Android/.test(ua) ? "linux" : "";
       const want = { mac: cpu === "x86" ? "_x64.dmg" : "_aarch64.dmg", windows: "-setup.exe", linux: ".AppImage" }[os];
       const mine = links.find((a) => a.isConnected && a.dataset.asset === want);
-      const btn = box.querySelector(".dl-main a");
+      const ver = others.querySelector(".dl-version");
+      ver.textContent = ver.dataset.text.replace("{v}", rel.tag_name.replace(/^v/, ""));
       if (mine) {
         btn.href = mine.href;
         btn.textContent = btn.dataset[`label${os[0].toUpperCase()}${os.slice(1)}`];
+        btn.hidden = false;
         mine.remove();
-      } else btn.parentElement.remove();
-      box.hidden = false;
+        // The .deb is for Linux users who already have the AppImage button: keep it; on other systems one Linux link is enough.
+        row.querySelector(".try").classList.add("ghost");
+        help.querySelector("span").textContent = help.dataset[os];
+        help.hidden = false;
+      } else {
+        const also = others.querySelector(".dl-also");
+        also.textContent = also.dataset.none;
+      }
+      if (os !== "linux") others.querySelector('[data-asset=".deb"]')?.remove();
+      const left = [...others.querySelectorAll("a[data-asset]")];
+      left.forEach((a, i) => a.insertAdjacentText("afterend", i === left.length - 1 ? "." : i === left.length - 2 ? (document.documentElement.lang === "it" ? " e" : " and") : ","));
+      others.hidden = false;
     })
     .catch(() => {});
 })();
