@@ -1,4 +1,6 @@
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, PDFHexString, PDFName, PDFNumber, PDFString, concatTransformationMatrix, drawObject, popGraphicsState, pushGraphicsState } from "pdf-lib";
+import { zlibSync } from "fflate";
+import { ean13Modules, isbnDigits, isbnLabel } from "./ean13";
 import { fontFiles } from "../export/pdf";
 import { fontNames, type FontId } from "../export/layout";
 import type { CoverDesign } from "./design";
@@ -13,6 +15,8 @@ import { ebookCover, type CoverGeometry, type Rect } from "./spec";
 export interface CoverText {
   title: string;
   author: string;
+  /** The print ISBN, when valid: drawn as a barcode if the design asks for it. */
+  isbn?: string;
 }
 
 const DPI = 300;
@@ -186,14 +190,20 @@ export async function drawSpread(d: CoverDesign, t: CoverText, g: CoverGeometry,
   const front = px(g.front);
   drawFront(ctx, d, t, img, front, { x: front.x, y: 0, width: front.width + b, height: canvas.height });
 
-  // Spine: title and author running top to bottom, as on most books in Europe and America.
+  // Spine: title and author running top to bottom (English and most American books), or bottom to top
+  // (many Italian, French and German books).
   const spine = px(g.spineRect);
   ctx.fillStyle = d.background;
   ctx.fillRect(spine.x, 0, spine.width, canvas.height);
   if (g.spineText) {
     ctx.save();
-    ctx.translate(spine.x + spine.width / 2, spine.y);
-    ctx.rotate(Math.PI / 2);
+    if (d.spineDirection === "up") {
+      ctx.translate(spine.x + spine.width / 2, spine.y + spine.height);
+      ctx.rotate(-Math.PI / 2);
+    } else {
+      ctx.translate(spine.x + spine.width / 2, spine.y);
+      ctx.rotate(Math.PI / 2);
+    }
     ctx.fillStyle = d.ink;
     ctx.textBaseline = "middle";
     const size = Math.min(spine.width * 0.42, spine.height * 0.05);
@@ -225,11 +235,79 @@ export async function drawSpread(d: CoverDesign, t: CoverText, g: CoverGeometry,
   }
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(code.x, code.y, code.width, code.height);
+  if (d.drawBarcode && t.isbn) drawBarcode(ctx, t.isbn, code, scale);
   return canvas;
 }
 
-/** The print cover as a PDF of the spread's exact size, with trim and bleed boxes set. */
-export async function printCoverPdf(d: CoverDesign, t: CoverText, g: CoverGeometry): Promise<Uint8Array> {
+/**
+ * The ISBN barcode in the white area: EAN-13 at 100% magnification (37.29 mm wide with its quiet zones,
+ * bars 22.85 mm tall), the ISBN above it in readable digits and the 13 digits below. Pure black on white.
+ */
+function drawBarcode(ctx: CanvasRenderingContext2D, isbn: string, box: Rect, scale: number) {
+  const digits = isbnDigits(isbn);
+  const modules = ean13Modules(digits);
+  const x = 0.33 * scale; // one module, 0.33 mm
+  const quiet = 11 * x;
+  const width = 95 * x + quiet + 7 * x;
+  const bars = 22.85 * scale;
+  const font = 2.75 * scale;
+  const left = box.x + (box.width - width) / 2 + quiet;
+  const top = box.y + (box.height - (bars + font * 2.2)) / 2 + font * 1.2;
+  ctx.fillStyle = "#000000";
+  ctx.font = `400 ${font}px sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText(isbnLabel(isbn), left + 47.5 * x, top - font * 0.35);
+  for (let i = 0; i < 95; i++) {
+    if (modules[i] !== "1") continue;
+    // Guard bars run 5 modules longer, under the digits.
+    const guard = i < 3 || (i >= 45 && i < 50) || i >= 92;
+    ctx.fillRect(left + i * x, top, x, bars - (guard ? 0 : 5 * x));
+  }
+  const base = top + bars - 5 * x + font * 0.95;
+  ctx.textAlign = "right";
+  ctx.fillText(digits[0], left - 2 * x, base);
+  ctx.textAlign = "center";
+  ctx.fillText(digits.slice(1, 7), left + 24 * x, base);
+  ctx.fillText(digits.slice(7), left + 71 * x, base);
+}
+
+/**
+ * RGB to CMYK for print: grey component replacement (black from the darkest channel), then total ink
+ * kept at or under `limit` (IngramSpark asks for 240%). Without an ICC transform the colours are close,
+ * not exact: a printed proof shows the real ones.
+ */
+export function rgbToCmyk(rgba: Uint8ClampedArray, limit = 2.4): Uint8Array {
+  const out = new Uint8Array((rgba.length / 4) * 4);
+  for (let i = 0, j = 0; i < rgba.length; i += 4, j += 4) {
+    const r = rgba[i] / 255, g = rgba[i + 1] / 255, b = rgba[i + 2] / 255;
+    const k = 1 - Math.max(r, g, b);
+    let c = 0, m = 0, y = 0;
+    if (k < 1) {
+      c = (1 - r - k) / (1 - k);
+      m = (1 - g - k) / (1 - k);
+      y = (1 - b - k) / (1 - k);
+    }
+    const cmy = c + m + y;
+    if (cmy + k > limit && cmy > 0) {
+      const f = Math.max(0, limit - k) / cmy;
+      c *= f; m *= f; y *= f;
+    }
+    out[j] = Math.round(c * 255);
+    out[j + 1] = Math.round(m * 255);
+    out[j + 2] = Math.round(y * 255);
+    out[j + 3] = Math.round(k * 255);
+  }
+  return out;
+}
+
+/**
+ * The print cover as a PDF of the spread's exact size, with trim and bleed boxes set.
+ * `cmyk`: PDF/X-1a:2003 for IngramSpark and other offset printers: one CMYK image, no transparency,
+ * PDF 1.4, output intent for U.S. Web Coated (SWOP), the registered condition "CGATS TR 001".
+ */
+export async function printCoverPdf(d: CoverDesign, t: CoverText, g: CoverGeometry, opts: { cmyk?: boolean } = {}): Promise<Uint8Array> {
+  if (opts.cmyk) return printCoverPdfX(d, t, g);
   const canvas = await drawSpread(d, t, g);
   const jpeg = await new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("canvas"))), "image/jpeg", 0.95));
   const doc = await PDFDocument.create();
@@ -250,4 +328,59 @@ export function printDpi(img: { naturalWidth: number; naturalHeight: number }, g
   const w = (g.front.width + g.bleed) / 25.4;
   const h = (fit === "band" ? g.front.height * 0.6 + g.bleed : g.height) / 25.4;
   return Math.round(Math.min(img.naturalWidth / w, img.naturalHeight / h));
+}
+
+async function printCoverPdfX(d: CoverDesign, t: CoverText, g: CoverGeometry): Promise<Uint8Array> {
+  const canvas = await drawSpread(d, t, g);
+  const rgba = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
+  const doc = await PDFDocument.create({ updateMetadata: false });
+  const ctx = doc.context;
+  const now = new Date();
+  doc.setTitle(t.title);
+  if (t.author) doc.setAuthor(t.author);
+  doc.setCreator("Nonpaper");
+  doc.setProducer("Nonpaper");
+  doc.setCreationDate(now);
+  doc.setModificationDate(now);
+  const info = ctx.lookup(ctx.trailerInfo.Info) as import("pdf-lib").PDFDict;
+  info.set(PDFName.of("GTS_PDFXVersion"), PDFString.of("PDF/X-1:2003"));
+  info.set(PDFName.of("GTS_PDFXConformance"), PDFString.of("PDF/X-1a:2003"));
+  info.set(PDFName.of("Trapped"), PDFName.of("False"));
+  doc.catalog.set(
+    PDFName.of("OutputIntents"),
+    ctx.obj([
+      ctx.obj({
+        Type: "OutputIntent",
+        S: "GTS_PDFX",
+        OutputConditionIdentifier: PDFString.of("CGATS TR 001"),
+        OutputCondition: PDFString.of("U.S. Web Coated (SWOP) v2"),
+        RegistryName: PDFString.of("http://www.color.org"),
+        Info: PDFString.of("U.S. Web Coated (SWOP) v2"),
+      }),
+    ]),
+  );
+  const id = PDFHexString.of([...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join(""));
+  ctx.trailerInfo.ID = ctx.obj([id, id]);
+
+  const image = ctx.stream(zlibSync(rgbToCmyk(rgba), { level: 6 }), {
+    Type: "XObject",
+    Subtype: "Image",
+    Width: PDFNumber.of(canvas.width),
+    Height: PDFNumber.of(canvas.height),
+    ColorSpace: "DeviceCMYK",
+    BitsPerComponent: PDFNumber.of(8),
+    Filter: "FlateDecode",
+  });
+  const ref = ctx.register(image);
+  const pt = 72 / 25.4;
+  const w = g.width * pt, h = g.height * pt;
+  const page = doc.addPage([w, h]);
+  const name = page.node.newXObject("Cover", ref);
+  page.pushOperators(pushGraphicsState(), concatTransformationMatrix(w, 0, 0, h, 0, 0), drawObject(name), popGraphicsState());
+  page.setBleedBox(0, 0, w, h);
+  page.setTrimBox(g.bleed * pt, g.bleed * pt, (g.width - 2 * g.bleed) * pt, (g.height - 2 * g.bleed) * pt);
+  const bytes = await doc.save({ useObjectStreams: false });
+  // pdf-lib always writes a 1.7 header; PDF/X-1a:2003 is PDF 1.4. Same length, so no offset moves.
+  bytes.set(new TextEncoder().encode("%PDF-1.4"), 0);
+  return bytes;
 }

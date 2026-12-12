@@ -103,6 +103,7 @@ export function BookView(props: Props) {
               onCover={props.onCover}
               settings={props.settings}
               bookPages={props.bookPages}
+              isbn={props.publish?.isbnPrint}
               onLog={props.onLog}
               onSetup={props.onSetupCover}
             />

@@ -27,6 +27,8 @@ interface Props {
   onEpubLayout: (l: EpubLayout) => void;
   /** The front cover as a JPEG, if the writer made one (Book › Cover). */
   cover?: () => Promise<Uint8Array | undefined>;
+  /** Whether the writer made a cover: offers it as the first page of the PDF and the DOCX. */
+  hasCover?: boolean;
 }
 
 const formats: Record<ExportSource["kind"], { id: Format; icon: LucideIcon; ext: string }[]> = {
@@ -45,13 +47,14 @@ const formats: Record<ExportSource["kind"], { id: Format; icon: LucideIcon; ext:
 };
 
 /** Export: pick a format and its standard, see the real result, save the file. */
-export function ExportDialog({ open, onClose, source, docs, author, onAuthor, printLayout, onPrintLayout, epubLayout, onEpubLayout, cover }: Props) {
+export function ExportDialog({ open, onClose, source, docs, author, onAuthor, printLayout, onPrintLayout, epubLayout, onEpubLayout, cover, hasCover }: Props) {
   const { t, i18n } = useTranslation();
   const ref = useRef<HTMLDialogElement>(null);
   const [src, setSrc] = useState<ExportSource | null>(null);
   const [format, setFormat] = useState<Format>("pdf");
   const [paper, setPaper] = useState<Paper>(i18n.language.startsWith("it") ? "a4" : "letter");
   const [titlePage, setTitlePage] = useState(true);
+  const [coverPage, setCoverPage] = useState(true);
   const [sceneNumbers, setSceneNumbers] = useState(false);
   const [preview, setPreview] = useState<{ url?: string; text?: string; blob: Blob } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -105,7 +108,10 @@ export function ExportDialog({ open, onClose, source, docs, author, onAuthor, pr
           blob = new Blob([part(await screenplayPdf(full, { paper, titlePage, sceneNumbers, labels }))], { type: "application/pdf" });
         } else if (current.id === "pdf") {
           const { manuscriptPdf } = await import("../export/manuscriptPdf");
-          blob = new Blob([part(await manuscriptPdf(full, layout, labels))], { type: "application/pdf" });
+          let pdf = await manuscriptPdf(full, layout, labels);
+          const jpeg = coverPage ? await cover?.() : undefined;
+          if (jpeg) pdf = await (await import("../export/coverPage")).withCoverPage(pdf, jpeg);
+          blob = new Blob([part(pdf)], { type: "application/pdf" });
         } else if (current.id === "storyboard") {
           const { storyboardPdf } = await import("../export/storyboardPdf");
           blob = new Blob(
@@ -120,7 +126,7 @@ export function ExportDialog({ open, onClose, source, docs, author, onAuthor, pr
           );
         } else if (current.id === "docx") {
           const { manuscriptDocx } = await import("../export/docx");
-          blob = await manuscriptDocx(full, layout, labels);
+          blob = await manuscriptDocx(full, layout, labels, coverPage ? await cover?.() : undefined);
         } else if (current.id === "epub") {
           const { toEpub } = await import("../export/epub");
           blob = new Blob(
@@ -165,7 +171,7 @@ export function ExportDialog({ open, onClose, source, docs, author, onAuthor, pr
       window.clearTimeout(id);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, full, current.id, layout, ebook, paper, titlePage, sceneNumbers, labels]);
+  }, [open, full, current.id, layout, ebook, paper, titlePage, sceneNumbers, labels, coverPage]);
 
   const usesStandard = kind === "novel" && (current.id === "pdf" || current.id === "docx");
   const usesPaper = kind === "screenplay" && (current.id === "pdf" || current.id === "storyboard");
@@ -250,6 +256,12 @@ export function ExportDialog({ open, onClose, source, docs, author, onAuthor, pr
                     {t("export.sceneNumbers")}
                   </label>
                 </div>
+              )}
+              {hasCover && kind !== "screenplay" && (current.id === "pdf" || current.id === "docx") && (
+                <label className="flex items-center gap-2 text-[13.5px]">
+                  <input type="checkbox" checked={coverPage} onChange={(e) => setCoverPage(e.target.checked)} className="accent-pencil-blue" />
+                  {t("export.coverPage")}
+                </label>
               )}
               {current.id === "epub" && <p className="text-[12px] leading-snug text-graphite">{t("export.epubNote")}</p>}
             </div>
