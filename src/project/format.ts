@@ -57,9 +57,18 @@ export interface ProjectSettings {
   publish?: PublishInfo;
   /** Screenplay production draft: revisions in colour, locked pages and scene numbers. */
   production?: Production;
+  /** Works cited in notes and in the text (essays), by Zotero key: the bibliography is made from these. */
+  references?: Record<string, CitedWork>;
 }
 
-export type ProjectKind = "novel" | "screenplay";
+export interface CitedWork {
+  title: string;
+  /** The citation and the bibliography entry, as Zotero formatted them in the chosen style. */
+  citation: string;
+  bib: string;
+}
+
+export type ProjectKind = "novel" | "screenplay" | "essay";
 
 /** A version of a scene, saved by the writer (or before a restore) to compare and go back. */
 export interface SceneVersion {
@@ -124,12 +133,34 @@ const TEXT_KINDS = new Set(["scene", "note", "character", "place"]);
 
 /* ---------- Markdown ---------- */
 
-const turndown = new TurndownService({ headingStyle: "atx", emDelimiter: "*", hr: "* * *", bulletListMarker: "-" });
-// Proofreading marks are not part of the text: keep only their content.
+const attr = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+const isFootnote = (n: Node) => n.nodeName === "SUP" && (n as HTMLElement).hasAttribute("data-note");
+// Footnotes as Pandoc inline notes, ^[text]; a citation keeps its Zotero key, which Markdown has no place for.
+function footnoteMd(el: HTMLElement) {
+  const note = el.getAttribute("data-note") ?? "";
+  const cite = el.getAttribute("data-cite");
+  return cite || /[[\]\n]/.test(note) ? `<sup data-note="${attr(note)}"${cite ? ` data-cite="${attr(cite)}"` : ""}></sup>` : `^[${note}]`;
+}
+const turndown = new TurndownService({
+  headingStyle: "atx",
+  emDelimiter: "*",
+  hr: "* * *",
+  bulletListMarker: "-",
+  // A footnote has no content, and Turndown drops empty elements unless told otherwise.
+  blankReplacement: (_c, n) => (isFootnote(n) ? footnoteMd(n as HTMLElement) : (n as { isBlock?: boolean }).isBlock ? "\n\n" : ""),
+});
+// Rules added later win. Proofreading marks are not part of the text: keep only their content.
 turndown.addRule("proof", { filter: (n) => n.nodeName === "SPAN", replacement: (content) => content });
+turndown.addRule("footnote", { filter: isFootnote, replacement: (_c, n) => footnoteMd(n as HTMLElement) });
+turndown.addRule("citation", {
+  filter: (n) => n.nodeName === "SPAN" && (n as HTMLElement).hasAttribute("data-cite"),
+  replacement: (content, n) => `<span data-cite="${attr((n as HTMLElement).getAttribute("data-cite") ?? "")}">${content}</span>`,
+});
 
 export const htmlToMarkdown = (html: string) => turndown.turndown(html).trim() + "\n";
-export const markdownToHtml = (md: string) => marked.parse(md, { async: false, gfm: true, breaks: false }) as string;
+/** ^[text] (Pandoc inline notes) back to footnotes; notes do not nest. */
+const inlineNotes = (md: string) => md.replace(/\^\[([^\[\]\n]*)\]/g, (_m, note: string) => `<sup data-note="${attr(note)}"></sup>`);
+export const markdownToHtml = (md: string) => marked.parse(inlineNotes(md), { async: false, gfm: true, breaks: false }) as string;
 
 function frontMatter(node: BinderNode) {
   const lines = [`title: ${JSON.stringify(node.title)}`];

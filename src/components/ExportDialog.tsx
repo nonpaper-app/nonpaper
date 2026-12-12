@@ -34,13 +34,15 @@ interface Props {
   production?: Production;
 }
 
+const prose: { id: Format; icon: LucideIcon; ext: string }[] = [
+  { id: "pdf", icon: FileText, ext: "pdf" },
+  { id: "docx", icon: FileType2, ext: "docx" },
+  { id: "epub", icon: BookOpen, ext: "epub" },
+  { id: "md", icon: FileCode2, ext: "md" },
+];
 const formats: Record<ExportSource["kind"], { id: Format; icon: LucideIcon; ext: string }[]> = {
-  novel: [
-    { id: "pdf", icon: FileText, ext: "pdf" },
-    { id: "docx", icon: FileType2, ext: "docx" },
-    { id: "epub", icon: BookOpen, ext: "epub" },
-    { id: "md", icon: FileCode2, ext: "md" },
-  ],
+  novel: prose,
+  essay: prose,
   screenplay: [
     { id: "pdf", icon: FileText, ext: "pdf" },
     { id: "docx", icon: FileType2, ext: "docx" },
@@ -188,7 +190,7 @@ export function ExportDialog({ open, onClose, source, docs, author, onAuthor, pr
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, full, current.id, layout, ebook, paper, titlePage, sceneNumbers, labels, coverPage, production, onlyRevised]);
 
-  const usesStandard = kind === "novel" && (current.id === "pdf" || current.id === "docx");
+  const usesStandard = kind !== "screenplay" && (current.id === "pdf" || current.id === "docx");
   const usesPaper = kind === "screenplay" && (current.id === "pdf" || current.id === "docx" || current.id === "storyboard");
   const name = full ? fileName(current.id === "storyboard" ? `${full.title} – storyboard` : full.title, current.ext) : "";
 

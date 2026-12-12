@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Check, Copy, LoaderCircle, Plus, Search } from "lucide-react";
+import { ArrowLeft, Check, Copy, LoaderCircle, Plus, Quote, Search } from "lucide-react";
 import { searchZotero, ZoteroUnavailable, type ZoteroItem, type ZoteroSettings } from "../integrations/zotero";
 import { errorKind } from "../ai/research";
 
@@ -9,11 +9,13 @@ interface Props {
   apiKey?: string;
   onBack: () => void;
   onAdd: (item: ZoteroItem) => void;
+  /** Cites the work at the cursor of the open text; absent when no prose text is open. */
+  onCite?: (item: ZoteroItem) => void;
   onSetup: () => void;
 }
 
 /** Search the writer's Zotero library and bring references into Research. Read only. */
-export function ZoteroPanel({ zotero, apiKey, onBack, onAdd, onSetup }: Props) {
+export function ZoteroPanel({ zotero, apiKey, onBack, onAdd, onCite, onSetup }: Props) {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [items, setItems] = useState<ZoteroItem[] | null>(null);
@@ -95,6 +97,17 @@ export function ZoteroPanel({ zotero, apiKey, onBack, onAdd, onSetup }: Props) {
                 {done[it.key] === "added" ? <Check size={12} aria-hidden /> : <Plus size={12} aria-hidden />}
                 {done[it.key] === "added" ? t("zotero.added") : t("zotero.add")}
               </button>
+              {onCite && (
+                <button
+                  type="button"
+                  onClick={() => onCite(it)}
+                  title={t("zotero.citeHint")}
+                  className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[12px] shadow-[0_0_0_1px_var(--color-rule)] hover:bg-desk-deep"
+                >
+                  <Quote size={12} aria-hidden />
+                  {t("zotero.cite")}
+                </button>
+              )}
               <button
                 type="button"
                 onClick={async () => {

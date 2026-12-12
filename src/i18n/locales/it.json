@@ -190,8 +190,11 @@
     "pdf": "Documento PDF"
   },
   "notes": {
-    "placeholder": "Appunti su «{{title}}»: dubbi, idee, cose da verificare.",
-    "hint": "Il taccuino è tuo. Il consulente lo legge solo se glielo permetti."
+    "title": "Note",
+    "placeholder": "Testo della nota",
+    "add": "Nota a piè di pagina ({{keys}})",
+    "citing": "Cita: {{title}}",
+    "citation": "Citazione"
   },
   "atlas": {
     "title": "Mappa dei luoghi",
@@ -514,7 +517,8 @@
     "kind": "Tipo di progetto",
     "kinds": {
       "novel": "Romanzo",
-      "screenplay": "Sceneggiatura"
+      "screenplay": "Sceneggiatura",
+      "essay": "Saggio"
     },
     "samples": "Esempi"
   },
@@ -687,6 +691,24 @@
           "name": "Word (DOCX)",
           "hint": "Per chi corregge in Word: stesso impaginato, i numeri di pagina li rifà Word"
         }
+      },
+      "essay": {
+        "pdf": {
+          "name": "PDF",
+          "hint": "Note in fondo a ogni capitolo, bibliografia in chiusura"
+        },
+        "docx": {
+          "name": "Word (DOCX)",
+          "hint": "Note a piè di pagina vere, per redazioni e riviste"
+        },
+        "epub": {
+          "name": "Ebook (EPUB 3)",
+          "hint": "Note collegate al testo; accessibile"
+        },
+        "md": {
+          "name": "Markdown",
+          "hint": "Note come ^[testo], leggibili da Pandoc"
+        }
       }
     },
     "author": "Autore",
@@ -717,7 +739,9 @@
       "titlePage": "Frontespizio",
       "a11ySummary": "Testo interamente navigabile per titoli e indice, ordine di lettura logico, nessun contenuto solo visivo.",
       "cover": "Copertina",
-      "omitted": "OMESSA"
+      "omitted": "OMESSA",
+      "notes": "Note",
+      "bibliography": "Bibliografia"
     },
     "menu": "Esporta…",
     "coverPage": "Copertina in prima pagina",
@@ -1326,7 +1350,9 @@
       "offline": "Zotero non risponde: è aperto? Nel browser la chiamata può essere bloccata; nell'app desktop funziona.",
       "forbidden": "Zotero è aperto ma non permette ad altri programmi di leggerlo: attivalo in Zotero, Impostazioni › Avanzate.",
       "missing": "Manca l'ID utente o la chiave di zotero.org."
-    }
+    },
+    "cite": "Cita",
+    "citeHint": "Inserisce la citazione dove è il cursore: come nota negli stili a note, tra parentesi negli stili autore-data. L'opera entra nella bibliografia."
   },
   "reference": {
     "open": "Immagine di riferimento",

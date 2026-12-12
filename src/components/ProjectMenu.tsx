@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BookOpen, Clapperboard, ChevronDown, FileDown, FilePlus2, FolderOpen, History, Save } from "lucide-react";
+import { BookOpen, Clapperboard, ChevronDown, FileDown, FilePlus2, FolderOpen, History, Save, NotebookPen } from "lucide-react";
 import type { ProjectKind } from "../project/format";
 import { canUseFolders } from "../project/format";
 import { Menu } from "./Menu";
@@ -115,7 +115,7 @@ export function ProjectMenu({ title, isSample, kind, onExport, reopenName, onRen
               {t("project.new")}
             </p>
             <div role="radiogroup" aria-label={t("project.kind")} className="mb-1.5 flex rounded-lg bg-desk-deep p-0.5">
-              {(["novel", "screenplay"] as const).map((k) => (
+              {(["novel", "essay", "screenplay"] as const).map((k) => (
                 <button
                   key={k}
                   type="button"
@@ -126,7 +126,7 @@ export function ProjectMenu({ title, isSample, kind, onExport, reopenName, onRen
                     newKind === k ? "bg-paper font-medium shadow-[0_1px_2px_rgb(0_0_0/0.15)]" : "text-graphite hover:text-ink"
                   }`}
                 >
-                  {k === "novel" ? <BookOpen size={14} aria-hidden /> : <Clapperboard size={14} aria-hidden />}
+                  {k === "novel" ? <BookOpen size={14} aria-hidden /> : k === "essay" ? <NotebookPen size={14} aria-hidden /> : <Clapperboard size={14} aria-hidden />}
                   {t(`project.kinds.${k}`)}
                 </button>
               ))}

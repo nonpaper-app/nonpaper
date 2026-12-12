@@ -5,6 +5,7 @@ import type { ArtProvider } from "./ai/coverArt";
 import type { CoverDesign } from "./cover/design";
 import type { PublishInfo } from "./publish/package";
 import type { Production } from "./screenplay/production";
+import type { CitedWork } from "./project/format";
 import { zoteroDefault, type ZoteroSettings } from "./integrations/zotero";
 import { postingDefault, type PostingSettings } from "./integrations/posting";
 
@@ -50,6 +51,7 @@ export interface Settings {
   /** Store details (description, keywords, ISBN), saved with the project. */
   publish?: PublishInfo;
   production?: Production;
+  references?: Record<string, CitedWork>;
   /** Which image model makes cover pictures; OpenAI and Gemini use the research keys, FLUX its own ("bfl"). */
   /** Where references come from: the Zotero app on this computer, or zotero.org (key in apiKeys.zotero). */
   zotero: ZoteroSettings;

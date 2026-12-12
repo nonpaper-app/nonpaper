@@ -1,5 +1,5 @@
 import { strToU8, zipSync, type Zippable } from "fflate";
-import { plain, type Chapter, type ExportSource, type Run } from "./source";
+import { plain, withEndnotes, type Chapter, type ExportSource, type Run } from "./source";
 import { fontFiles } from "./pdf";
 import { fontNames, type EpubLayout } from "./layout";
 
@@ -24,6 +24,7 @@ const inline = (runs: Run[]) =>
   runs
     .map((r) => {
       let t = esc(r.text);
+      if (r.sup) return r.ref ? `<sup><a epub:type="noteref" role="doc-noteref" id="to-${r.ref}" href="#${r.ref}">${t}</a></sup>` : `<sup>${t}</sup>`;
       if (r.italic) t = `<em>${t}</em>`;
       if (r.bold) t = `<strong>${t}</strong>`;
       return t;
@@ -75,12 +76,16 @@ ${l.sceneBreak ? `hr.scene::after { content: "${l.sceneBreak}"; }` : ""}
 .titlepage { text-align: center; margin-top: 30%; }
 .titlepage h1 { margin: 0 0 1em; font-size: 2em; text-transform: none; }
 .titlepage p { text-indent: 0; text-align: center; }
+p.note { text-indent: 0; font-size: 0.9em; margin: 0 0 0.5em; }
+sup { line-height: 0; font-size: 0.7em; }
+sup a, p.note a { text-decoration: none; }
 nav ol { list-style: none; padding-left: 1em; }
 `;
 }
 
 /** `cover`: the front cover as a JPEG (Copertina in the Book view); without it the book opens on the title page. */
-export async function toEpub(src: ExportSource, layout: EpubLayout, labels: EpubLabels & { cover?: string }, cover?: Uint8Array): Promise<Uint8Array> {
+export async function toEpub(source: ExportSource, layout: EpubLayout, labels: EpubLabels & { cover?: string }, cover?: Uint8Array): Promise<Uint8Array> {
+  const src = withEndnotes(source);
   const lang = src.language;
   const id = `urn:uuid:${crypto.randomUUID()}`;
   const modified = new Date().toISOString().replace(/\.\d+Z$/, "Z");
@@ -141,7 +146,12 @@ ${src.author ? `<p>${esc(src.author)}</p>` : ""}
     const h = Math.min(6, ch.depth + 1);
     const body = ch.scenes
       .map((s, si) => {
-        const paras = s.paragraphs.filter((p) => plain(p)).map((p) => `<p>${inline(p.runs)}</p>`);
+        const paras = s.paragraphs
+          .filter((p) => plain(p))
+          .map((p) =>
+            // A note: its number leads back to the place in the text.
+            p.anchor ? `<p class="note" id="${p.anchor}"><a role="doc-backlink" href="#to-${p.anchor}">${inline(p.runs.slice(0, 1))}</a>${inline(p.runs.slice(1))}</p>` : `<p>${inline(p.runs)}</p>`,
+          );
         return `${si > 0 ? `<hr class="scene"/>\n` : ""}${paras.join("\n")}`;
       })
       .join("\n");

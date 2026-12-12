@@ -265,6 +265,32 @@ describe("the .non format", () => {
     for (const id of Object.keys(p.storyboards)) expect(visible(data.docs[id])).toBe(visible(p.docs[id]));
   });
 
+  it("keeps an essay's footnotes, citations and cited works through save and open", async () => {
+    const p: ProjectData = {
+      ...novel(),
+      kind: "essay",
+      settings: { ...novel().settings, references: { K1: { title: "Venti", citation: "Rossi, Venti, 12.", bib: "Rossi, Mario. Venti. 2020." } } },
+    };
+    const id = Object.keys(p.docs).find((k) => p.sections[0].nodes.length && k in p.docs)!;
+    p.docs[id] =
+      '<p>La bora<sup data-note="Vento di nord-est [catabatico]."></sup> ferma la città, <span data-cite="K2">(Bianchi 2019)</span>.</p>' +
+      '<p>Il faro<sup data-note="Rossi, Venti, 12." data-cite="K1"></sup> è spento<sup data-note="Lo dice Bruno."></sup>.</p>';
+    const dir = new MemDir();
+    await saveProject(asRoot(dir), p, newSaveState());
+    const md = dir.list().filter((f) => f.endsWith(".md")).map((f) => f);
+    const file = await Promise.all(md.map((f) => dir.read(f)));
+    // Plain notes are Pandoc's ^[text], readable anywhere.
+    expect(file.some((t) => String(t).includes("è spento^[Lo dice Bruno.]"))).toBe(true);
+    const { data } = await loadProject(asRoot(dir));
+    expect(data.kind).toBe("essay");
+    expect(data.settings.references).toEqual(p.settings.references);
+    const html = data.docs[id];
+    expect(html).toContain('data-note="Vento di nord-est [catabatico]."');
+    expect(html).toContain('data-note="Rossi, Venti, 12." data-cite="K1"');
+    expect(html).toContain('data-note="Lo dice Bruno."');
+    expect(html).toContain('<span data-cite="K2">(Bianchi 2019)</span>');
+  });
+
   it("keeps paragraph ids, dual cues and revision colours of a screenplay through save and open", async () => {
     const p = screenplay();
     const id = Object.keys(p.storyboards)[0];
