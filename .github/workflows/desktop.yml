@@ -67,10 +67,11 @@ jobs:
             - **Windows**: if SmartScreen stops the installer, click "More info" → "Run anyway". Dictation uses the system's (Win+H).
             - **Linux**: `.deb` for Debian and Ubuntu, `.AppImage` for the rest (make it executable first).
 
-  # A draft while the builds upload, so nobody downloads half a release; public once all four are there.
+  # A draft while the builds upload, so nobody downloads a file still uploading; public once they are done.
+  # A system that failed does not hold back the others: the website only links the files that exist.
   publish:
     needs: build
-    if: github.ref_type == 'tag'
+    if: ${{ !cancelled() && github.ref_type == 'tag' }}
     runs-on: ubuntu-latest
     steps:
       - env:
