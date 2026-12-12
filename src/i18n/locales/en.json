@@ -678,7 +678,8 @@
       "a11ySummary": "Fully navigable by headings and table of contents, logical reading order, no visual-only content.",
       "cover": "Cover"
     },
-    "menu": "Export…"
+    "menu": "Export…",
+    "coverPage": "Cover as the first page"
   },
   "layout": {
     "model": "Starting point",
@@ -1148,7 +1149,7 @@
     "drawing": "Drawing the cover",
     "saveEbook": "Save the ebook cover (JPG)",
     "savePrint": "Save the print cover (PDF)",
-    "printNote": "The PDF has the exact size, with bleed and a white area for the barcode. It is RGB: KDP accepts it; IngramSpark still needs a CMYK PDF/X.",
+    "printNote": "The PDF has the exact size, with bleed and a white area for the barcode. It is RGB, as KDP and Lulu ask.",
     "ebookFile": "ebook cover",
     "printFile": "print cover",
     "providers": {
@@ -1158,7 +1159,20 @@
       "local": "On your computer"
     },
     "withLocal": "With the server on your computer ({{url}}).",
-    "localDown": "The image server on your computer does not answer ({{url}}). Is it running? In Draw Things: Settings › API Server, with the Automatic1111 API."
+    "localDown": "The image server on your computer does not answer ({{url}}). Is it running? In Draw Things: Settings › API Server, with the Automatic1111 API.",
+    "spineDirection": "Spine text",
+    "spine": {
+      "down": "Top to bottom",
+      "up": "Bottom to top"
+    },
+    "barcode": "Barcode",
+    "barcodes": {
+      "platform": "The platform adds it",
+      "draw": "Nonpaper draws it from the ISBN"
+    },
+    "barcodeNeedsIsbn": "To draw it, Nonpaper needs the print ISBN, in Book › Publish.",
+    "barcodeKdp": "On KDP, when uploading, say that the cover already has a barcode.",
+    "printNoteCmyk": "For IngramSpark the PDF is a CMYK PDF/X-1a (total ink within 240%), with bleed and the exact size. Colours are converted without an ICC profile: order a proof copy for exact colours."
   },
   "publish": {
     "title": "Publish",
@@ -1183,7 +1197,7 @@
     },
     "about": {
       "kdp": "Kindle ebook (EPUB and JPG cover) and paperback (interior PDF and full cover PDF).",
-      "ingram": "Distributes print books to bookshops and libraries. It wants your own ISBN and PDF/X files: Nonpaper's are plain PDFs, to convert or to check with their validator.",
+      "ingram": "Distributes print books to bookshops and libraries. It wants your own ISBN; Nonpaper's cover is already a CMYK PDF/X, check the interior with their validator.",
       "lulu": "Print on demand: interior PDF and the full cover in one PDF.",
       "ebook": "Draft2Digital, StreetLib, Kobo Writing Life, Google Play Books, Apple Books: EPUB and JPG cover."
     },
@@ -1245,7 +1259,7 @@
     },
     "readme": {
       "kdp": "Amazon KDP ({{url}})\n\nKindle ebook: upload the EPUB as the manuscript and the JPG cover.\nPaperback: upload the interior PDF and the full cover PDF. The trim size must match the interior.\nThe details to paste are in the “book details” file.",
-      "ingram": "IngramSpark ({{url}})\n\nPrint: interior PDF and full cover PDF. IngramSpark asks for PDF/X-1a or PDF/X-3 in CMYK: check the files with their validator, or convert them first.\nThe spine width comes from their calculator: enter it in Nonpaper (Book › Cover) before preparing the package.\nEbook: EPUB and JPG cover.",
+      "ingram": "IngramSpark ({{url}})\n\nPrint: interior PDF and full cover PDF. The cover is a CMYK PDF/X-1a, as IngramSpark asks; the interior is a plain PDF with embedded fonts: check it with their validator.\nThe spine width comes from their calculator: enter it in Nonpaper (Book › Cover) before preparing the package.\nEbook: EPUB and JPG cover.",
       "lulu": "Lulu ({{url}})\n\nUpload the interior PDF, then the full cover as one PDF. Lulu checks the sizes after upload.",
       "ebook": "Ebook stores ({{url}} and others)\n\nDraft2Digital, StreetLib, Kobo Writing Life, Google Play Books and Apple Books ask for the EPUB and the JPG cover.\nThe details to paste are in the “book details” file.",
       "kdpAi": "AI content question: the cover is AI-generated. KDP asks you to declare it, even if you edited it.",

@@ -3,6 +3,7 @@ import {
   Document,
   Footer,
   Header,
+  ImageRun,
   LineRuleType,
   Packer,
   PageNumber,
@@ -25,7 +26,8 @@ import type { ManuscriptLabels } from "./manuscriptPdf";
 const TW = 20; // twips per point
 const MMTW = 1440 / 25.4; // twips per millimetre
 
-export async function manuscriptDocx(src: ExportSource, l: PrintLayout, labels: ManuscriptLabels): Promise<Blob> {
+/** `cover`: the front cover as a JPEG (Book › Cover), on a page of its own before the title page. */
+export async function manuscriptDocx(src: ExportSource, l: PrintLayout, labels: ManuscriptLabels, cover?: Uint8Array): Promise<Blob> {
   const W = Math.round(l.page.width * MMTW);
   const H = Math.round(l.page.height * MMTW);
   const mono = monospace(l.font);
@@ -149,6 +151,24 @@ export async function manuscriptDocx(src: ExportSource, l: PrintLayout, labels: 
 
   const page = { size: { width: W, height: H }, margin };
   const sections: ISectionOptions[] = [];
+  if (cover) {
+    // The whole page, kept at the cover's 5:8 proportions; Word measures pictures in pixels (96 dpi).
+    const edge = Math.round(10 * MMTW);
+    const fitW = Math.min(W - 2 * edge, ((H - 2 * edge) * 1600) / 2560);
+    const px = (tw: number) => Math.round((tw / 1440) * 96);
+    sections.push({
+      properties: { page: { size: { width: W, height: H }, margin: { top: edge, bottom: 0, left: edge, right: edge, header: 0, footer: 0 } } },
+      headers: { default: new Header({ children: [] }) },
+      footers: { default: new Footer({ children: [] }) },
+      children: [
+        new Paragraph({
+          alignment: AlignmentType.CENTER,
+          spacing: { line: 240, lineRule: LineRuleType.AUTO, before: 0, after: 0 },
+          children: [new ImageRun({ type: "jpg", data: cover, transformation: { width: px(fitW), height: px((fitW * 2560) / 1600) }, altText: { name: "cover", description: src.title, title: src.title } })],
+        }),
+      ],
+    });
+  }
   if (l.titlePage)
     sections.push({ properties: { page, titlePage: true }, headers: { first: new Header({ children: [] }) }, footers: { first: new Footer({ children: [] }) }, children: title });
   chapters.forEach((children, i) => {

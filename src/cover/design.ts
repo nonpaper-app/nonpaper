@@ -28,6 +28,10 @@ export interface CoverDesign {
   paper: PaperStock;
   /** IngramSpark's spine width in mm, copied from its calculator. */
   ingramSpine?: number;
+  /** Spine text top to bottom (English, most American books) or bottom to top (many Italian books). */
+  spineDirection?: "down" | "up";
+  /** Draw the ISBN barcode on the back, for printers that do not add their own (IngramSpark, Lulu). */
+  drawBarcode?: boolean;
 }
 
 export const coverDefault: CoverDesign = {

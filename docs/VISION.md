@@ -318,7 +318,13 @@ Page counts are rounded up to even. Under 300 dpi the panel warns that the pictu
 - **KDP disclosure.** KDP asks to declare AI-generated content, and says it includes "cover and interior images and artwork", even after edits. When the kept picture is AI-made and the platform is KDP, the panel reminds the writer; the AI log and the certificate record it (role "cover").
 
 **Still to do.**
-- A CMYK PDF/X-1a for IngramSpark (today the PDF is RGB, which KDP accepts); an ISBN barcode drawn by Nonpaper for printers that do not add one; a spine direction option (bottom to top, as on some Italian books); the cover in the DOCX and PDF of the book.
+**Done for print (12 December 2026).**
+- **IngramSpark gets a PDF/X-1a:2003** (`printCoverPdf(…, { cmyk: true })`): PDF 1.4, one CMYK image, no transparency, output intent "CGATS TR 001" (U.S. Web Coated SWOP), trim and bleed boxes, document ID. RGB becomes CMYK with grey component replacement and total ink kept within 240%, Ingram's limit; there is no ICC transform, so a proof copy shows the true colours. Checked with Ghostscript (`inkcov`, rendering). KDP and Lulu keep the RGB PDF they ask for.
+- **ISBN barcode** (`src/cover/ean13.ts`): EAN-13 from the print ISBN, at 100% (0.33 mm modules, quiet zones), black on the white area, readable digits above and below. Optional: KDP and Ingram can add their own. Checked by the browser's barcode reader.
+- **Spine direction**: top to bottom, or bottom to top as on many Italian, French and German books.
+- **The cover as the first page** of the PDF and DOCX exports (a reading copy); never in print interiors, which printers want without it.
+
+Still to do: an ICC-based CMYK conversion; the interior PDF as PDF/X for IngramSpark (today a plain PDF with embedded fonts).
 
 ## Publishing (12 December 2026)
 

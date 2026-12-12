@@ -678,7 +678,8 @@
       "a11ySummary": "Testo interamente navigabile per titoli e indice, ordine di lettura logico, nessun contenuto solo visivo.",
       "cover": "Copertina"
     },
-    "menu": "Esporta…"
+    "menu": "Esporta…",
+    "coverPage": "Copertina in prima pagina"
   },
   "layout": {
     "model": "Modello di partenza",
@@ -1148,7 +1149,7 @@
     "drawing": "Disegno la copertina",
     "saveEbook": "Salva la copertina ebook (JPG)",
     "savePrint": "Salva la copertina per la stampa (PDF)",
-    "printNote": "Il PDF ha le misure esatte, con abbondanza e area bianca per il codice a barre. È in RGB: KDP lo accetta; per IngramSpark serve ancora un PDF/X in CMYK.",
+    "printNote": "Il PDF ha le misure esatte, con abbondanza e area bianca per il codice a barre. È in RGB, come chiedono KDP e Lulu.",
     "ebookFile": "copertina ebook",
     "printFile": "copertina stampa",
     "providers": {
@@ -1158,7 +1159,20 @@
       "local": "Sul tuo computer"
     },
     "withLocal": "Con il server sul tuo computer ({{url}}).",
-    "localDown": "Il server di immagini sul tuo computer non risponde ({{url}}). È acceso? In Draw Things: Impostazioni › API Server, con l'API di Automatic1111."
+    "localDown": "Il server di immagini sul tuo computer non risponde ({{url}}). È acceso? In Draw Things: Impostazioni › API Server, con l'API di Automatic1111.",
+    "spineDirection": "Testo sul dorso",
+    "spine": {
+      "down": "Dall'alto in basso",
+      "up": "Dal basso in alto"
+    },
+    "barcode": "Codice a barre",
+    "barcodes": {
+      "platform": "Lo aggiunge la piattaforma",
+      "draw": "Lo disegna Nonpaper dall'ISBN"
+    },
+    "barcodeNeedsIsbn": "Per disegnarlo serve l'ISBN del cartaceo, in Il libro › Pubblica.",
+    "barcodeKdp": "Su KDP, al caricamento, indica che la copertina ha già il codice a barre.",
+    "printNoteCmyk": "Per IngramSpark il PDF è un PDF/X-1a in CMYK (inchiostro totale entro il 240%), con abbondanza e misure esatte. I colori sono convertiti senza profilo ICC: per i colori esatti ordina una copia di prova."
   },
   "publish": {
     "title": "Pubblica",
@@ -1183,7 +1197,7 @@
     },
     "about": {
       "kdp": "Ebook Kindle (EPUB e copertina JPG) e libro cartaceo (PDF degli interni e copertina intera in PDF).",
-      "ingram": "Distribuisce il cartaceo a librerie e biblioteche. Vuole un ISBN tuo e PDF in formato PDF/X: quelli di Nonpaper sono PDF normali, da convertire o da controllare con la loro verifica.",
+      "ingram": "Distribuisce il cartaceo a librerie e biblioteche. Vuole un ISBN tuo; la copertina di Nonpaper è già un PDF/X in CMYK, gli interni controllali con la loro verifica.",
       "lulu": "Stampa su richiesta: PDF degli interni e copertina intera in un unico PDF.",
       "ebook": "Draft2Digital, StreetLib, Kobo Writing Life, Google Play Libri, Apple Books: EPUB e copertina JPG."
     },
@@ -1245,7 +1259,7 @@
     },
     "readme": {
       "kdp": "Amazon KDP ({{url}})\n\nEbook Kindle: carica l'EPUB come manoscritto e la copertina JPG.\nCartaceo: carica il PDF degli interni e il PDF della copertina intera. Il formato di stampa deve essere quello degli interni.\nI dati da incollare sono nel file «dati del libro».",
-      "ingram": "IngramSpark ({{url}})\n\nCartaceo: PDF degli interni e PDF della copertina intera. IngramSpark chiede PDF/X-1a o PDF/X-3 in CMYK: controlla i file con la loro verifica, o convertili prima.\nLo spessore del dorso viene dal loro calcolatore: inseriscilo in Nonpaper (Il libro › Copertina) prima di preparare il pacchetto.\nEbook: EPUB e copertina JPG.",
+      "ingram": "IngramSpark ({{url}})\n\nCartaceo: PDF degli interni e PDF della copertina intera. La copertina è un PDF/X-1a in CMYK, come chiede IngramSpark; gli interni sono un PDF normale con i caratteri incorporati: controllali con la loro verifica.\nLo spessore del dorso viene dal loro calcolatore: inseriscilo in Nonpaper (Il libro › Copertina) prima di preparare il pacchetto.\nEbook: EPUB e copertina JPG.",
       "lulu": "Lulu ({{url}})\n\nCarica il PDF degli interni, poi la copertina intera in un unico PDF. Lulu verifica le misure dopo il caricamento.",
       "ebook": "Negozi ebook ({{url}} e gli altri)\n\nDraft2Digital, StreetLib, Kobo Writing Life, Google Play Libri e Apple Books chiedono l'EPUB e la copertina JPG.\nI dati da incollare sono nel file «dati del libro».",
       "kdpAi": "Domanda sui contenuti AI: la copertina è generata con AI. KDP chiede di dichiararlo, anche se l'hai ritoccata.",

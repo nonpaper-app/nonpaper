@@ -52,6 +52,7 @@ import { ExportDialog } from "./components/ExportDialog";
 import { chaptersOf, type ExportSource } from "./export/source";
 import { epubDefault, presets } from "./export/layout";
 import { coverDefault } from "./cover/design";
+import { isbnValid } from "./publish/package";
 import { ZoteroPanel } from "./components/ZoteroPanel";
 import type { ZoteroItem } from "./integrations/zotero";
 import type { FileKind } from "./publish/package";
@@ -1164,7 +1165,8 @@ export default function App() {
     const src = exportSource();
     const lng = src.language;
     const nf = new Intl.NumberFormat(lng);
-    const text = { title: projectTitle, author: settings.author };
+    const isbn = settings.publish?.isbnPrint;
+    const text = { title: projectTitle, author: settings.author, isbn: isbn && isbnValid(isbn) ? isbn : undefined };
     const design = settings.cover ?? coverDefault;
     if (kind === "epub") {
       const { toEpub } = await import("./export/epub");
@@ -1188,7 +1190,9 @@ export default function App() {
       const { printCoverPdf } = await import("./cover/render");
       const { coverGeometry } = await import("./cover/spec");
       const book = await bookPages();
-      return printCoverPdf(design, text, coverGeometry({ platform: design.platform, trim: book.trim, pages: book.pages, paper: design.paper, ingramSpine: design.ingramSpine }));
+      return printCoverPdf(design, text, coverGeometry({ platform: design.platform, trim: book.trim, pages: book.pages, paper: design.paper, ingramSpine: design.ingramSpine }), {
+        cmyk: design.platform === "ingram",
+      });
     }
     const layout = settings.printLayout ?? presets[settings.manuscriptLanguage === "it" ? "cartella" : "shunn"];
     const { manuscriptPdf } = await import("./export/manuscriptPdf");
@@ -1687,6 +1691,7 @@ export default function App() {
         onPrintLayout={(printLayout) => changeSettings({ printLayout })}
         epubLayout={settings.epubLayout}
         onEpubLayout={(epubLayout) => changeSettings({ epubLayout })}
+        hasCover={!!settings.cover}
         cover={async () => {
           if (!settings.cover) return undefined;
           const { ebookCoverBlob } = await import("./cover/render");

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ImagePlus, LoaderCircle, Sparkles, Trash2 } from "lucide-react";
 import { Segmented } from "./SettingsDialog";
+import { isbnValid } from "../publish/package";
 import { coverDefault, swatches, type CoverDesign } from "../cover/design";
 import { coverGeometry, type CoverGeometry } from "../cover/spec";
 import { drawSpread, ebookCoverBlob, loadImage, printCoverPdf, printDpi } from "../cover/render";
@@ -20,6 +21,8 @@ interface Props {
   onCover: (c: CoverDesign) => void;
   settings: Settings;
   /** Pages and trim size of the book as it is laid out for print (Export › PDF). */
+  /** The print ISBN from Book › Publish: needed to draw the barcode. */
+  isbn?: string;
   bookPages: () => Promise<{ pages: number; trim: { width: number; height: number } }>;
   onLog: (e: Omit<AiEvent, "id" | "at">) => void;
   onSetup: () => void;
@@ -39,11 +42,12 @@ const Label = ({ children }: { children: React.ReactNode }) => <p className="mb-
  * The cover: a picture (the writer's, an AI's, or none), the title and author set in the book's typeface,
  * the writer's back-cover text, and the print spread measured for KDP, IngramSpark or Lulu.
  */
-export function CoverPanel({ title, author, cover, onCover, settings, bookPages, onLog, onSetup }: Props) {
+export function CoverPanel({ title, author, cover, onCover, settings, bookPages, isbn, onLog, onSetup }: Props) {
   const { t } = useTranslation();
   const d = cover ?? coverDefault;
   const set = (patch: Partial<CoverDesign>) => onCover({ ...d, ...patch });
-  const text = useMemo(() => ({ title, author }), [title, author]);
+  const printIsbn = isbn && isbnValid(isbn) ? isbn : undefined;
+  const text = useMemo(() => ({ title, author, isbn: printIsbn }), [title, author, printIsbn]);
 
   const [book, setBook] = useState<{ pages: number; trim: { width: number; height: number } } | null>(null);
   useEffect(() => {
@@ -146,7 +150,7 @@ export function CoverPanel({ title, author, cover, onCover, settings, bookPages,
   const saveEbook = async () => download(await ebookCoverBlob(d, text), fileName(`${title} – ${t("cover.ebookFile")}`, "jpg"));
   const savePrint = async () => {
     if (!geometry) return;
-    const bytes = await printCoverPdf(d, text, geometry);
+    const bytes = await printCoverPdf(d, text, geometry, { cmyk: d.platform === "ingram" });
     await download(new Blob([bytes as BlobPart], { type: "application/pdf" }), fileName(`${title} – ${t("cover.printFile")}`, "pdf"));
   };
 
@@ -341,6 +345,27 @@ export function CoverPanel({ title, author, cover, onCover, settings, bookPages,
                 <span className="block w-full text-[12px] text-graphite">{t("cover.ingramHint")}</span>
               </label>
             )}
+            <div className="flex flex-wrap items-center gap-2 text-[13px]">
+              {t("cover.spineDirection")}
+              <Segmented
+                value={d.spineDirection ?? "down"}
+                onChange={(spineDirection) => set({ spineDirection })}
+                options={(["down", "up"] as const).map((v) => ({ value: v, label: t(`cover.spine.${v}`) }))}
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-[13px]">
+              {t("cover.barcode")}
+              <Segmented
+                value={d.drawBarcode && printIsbn ? "draw" : "platform"}
+                onChange={(v) => set({ drawBarcode: v === "draw" })}
+                options={[
+                  { value: "platform", label: t("cover.barcodes.platform") },
+                  ...(printIsbn ? [{ value: "draw" as const, label: t("cover.barcodes.draw") }] : []),
+                ]}
+              />
+              {!printIsbn && <span className="block w-full text-[12px] text-graphite">{t("cover.barcodeNeedsIsbn")}</span>}
+              {d.drawBarcode && printIsbn && d.platform === "kdp" && <span className="block w-full text-[12px] text-graphite">{t("cover.barcodeKdp")}</span>}
+            </div>
             {book && geometry ? (
               <p className="text-[13px] text-graphite">
                 {t("cover.measures", {
@@ -372,7 +397,7 @@ export function CoverPanel({ title, author, cover, onCover, settings, bookPages,
             <button type="button" disabled={!geometry} onClick={savePrint} className="rounded-md px-3 py-1.5 text-[13.5px] shadow-[0_0_0_1px_var(--color-rule)] hover:bg-desk-deep disabled:opacity-40">
               {t("cover.savePrint")}
             </button>
-            <p className="text-[12px] leading-snug text-graphite">{t("cover.printNote")}</p>
+            <p className="text-[12px] leading-snug text-graphite">{t(d.platform === "ingram" ? "cover.printNoteCmyk" : "cover.printNote")}</p>
           </div>
         </div>
       </div>
