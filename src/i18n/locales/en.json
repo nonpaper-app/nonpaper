@@ -44,7 +44,8 @@
     "research": "Research",
     "advisor": "Advisor",
     "proof": "Proofs",
-    "notes": "Notebook"
+    "notes": "Notebook",
+    "versions": "Versions"
   },
   "research": {
     "intro": "Ask several agents at once and compare their answers. Save to Research only what you need.",
@@ -57,7 +58,6 @@
     "sources": "Sources",
     "save": "Save",
     "saved": "Saved",
-    "sample": "Sample answers: no provider is connected yet.",
     "noAgents": "No agents",
     "savedNoteTitle": "{{agent}}: {{question}}",
     "ask_one": "Ask {{count}} agent",
@@ -65,7 +65,14 @@
     "answering": "{{done}} of {{count}} agents have answered",
     "answered_one": "{{count}} agent answered",
     "answered_other": "{{count}} agents answered",
-    "saveHint": "Save this answer to the project's Research"
+    "saveHint": "Save this answer to the project's Research",
+    "manuscript": "Your manuscript",
+    "noKey": "This service's API key is missing.",
+    "noLocal": "This needs the local AI (Ollama).",
+    "setup": "Add it",
+    "error": "No answer: {{error}}",
+    "notFound": "I didn't find it in the manuscript.",
+    "passagesOnly": "Without the local AI, here are the passages about it:"
   },
   "advisor": {
     "intro": "The advisor comments and asks questions. It never rewrites your text.",
@@ -73,30 +80,78 @@
     "personas": {
       "editor": "Tough editor",
       "beta": "Beta reader",
-      "continuity": "Continuity"
+      "continuity": "Continuity",
+      "dialogue": "Dialogue"
     },
     "placeholder": "Ask for feedback on this scene…",
     "ask": "Ask for feedback",
     "thinking": "Reading the scene…",
     "you": "You",
-    "sample": "Sample feedback: no provider is connected yet."
+    "personaHints": {
+      "editor": "Structure, tension, what is over-explained",
+      "beta": "What they felt reading, where they got lost",
+      "continuity": "Contradictions with sheets, places and timeline",
+      "dialogue": "How each character speaks, who sounds alike"
+    },
+    "readsProject": "May read sheets, places and timeline",
+    "readsProjectHint": "Continuity and Dialogue need it. Everything stays on your computer.",
+    "defaultQuestion": "What do you think of this scene?",
+    "stop": "Stop",
+    "noModel": "The advisor uses the local AI: download a model in Ollama and it works without your text leaving the computer.",
+    "error": "It couldn't answer: {{error}}"
   },
   "proof": {
     "intro": "The proofreader marks, you decide. Nothing changes until you accept.",
     "accept": "Accept",
     "keep": "Let it be",
     "keepHint": "Stet: your version stays",
-    "accepted": "Accepted",
-    "kept": "Left as is",
-    "gone": "The text changed: correction no longer applies",
     "open_one": "{{count}} correction to review",
     "open_other": "{{count}} corrections to review",
     "none": "No open corrections in this scene.",
     "kinds": {
       "typo": "Typo",
       "accent": "Accent",
-      "consistency": "Name consistency"
-    }
+      "consistency": "Name consistency",
+      "grammar": "Grammar",
+      "punctuation": "Punctuation",
+      "anachronism": "Anachronism",
+      "echo": "Repetition",
+      "adverb": "-ly adverb",
+      "tic": "Pet word"
+    },
+    "checks": "Checks on this scene",
+    "run": {
+      "proof": "Proofread",
+      "proofHint": "The local AI looks for typos, accents, apostrophes and agreement. It leaves your style alone.",
+      "anachronism": "Anachronisms",
+      "anachronismHint": "The local AI looks for things that did not exist yet in the year of the story.",
+      "repetition": "Repetitions",
+      "repetitionHint": "Words repeated close together, -ly adverbs and your own pet words. Runs on your computer, no AI.",
+      "cancel": "Stop",
+      "reading": "Reading the scene…",
+      "progress": "Reading part {{done}} of {{total}}…",
+      "clean": {
+        "proof": "No mistakes found in this scene.",
+        "anachronism": "No anachronisms found.",
+        "repetition": "No repetitions worth flagging."
+      },
+      "noModel": "This needs the local AI: a free model downloaded in Ollama, which works without your text leaving the computer.",
+      "setup": "Set up the local AI",
+      "error": "It didn't work: {{error}}"
+    },
+    "states": {
+      "open": "To look at",
+      "accepted": "Accepted",
+      "kept": "Let it be",
+      "seen": "Seen",
+      "gone": "The text changed: this no longer applies"
+    },
+    "seen": "Seen",
+    "since": "in use from {{year}}",
+    "remove": "(remove)",
+    "by": "Proposed by {{model}}",
+    "echoNote_one": "The same word appears {{count}} word earlier.",
+    "echoNote_other": "The same word appears {{count}} words earlier."
   },
   "footer": {
     "scene_one": "{{count}} word in this scene",
@@ -171,7 +226,8 @@
     "maps": "Maps",
     "places": "Places",
     "storyboard": "Storyboard",
-    "timeline": "Timeline"
+    "timeline": "Timeline",
+    "book": "The book"
   },
   "theme": {
     "label": "Appearance",
@@ -228,7 +284,11 @@
       "activeNow": "It's night now: {{theme}} comes back at {{time}}.",
       "later": "Night starts at {{time}}.",
       "always": "You chose Night: it stays on at all hours."
-    }
+    },
+    "agentModel": "{{agent}} model",
+    "manuscriptAgent": "Answers only by quoting passages of your book. Uses the local AI; without it, shows the passages.",
+    "tics": "My pet words",
+    "ticsHint": "One per line: the words or phrases you use too often («suddenly», «seemed»). The repetition check marks them."
   },
   "pdf": {
     "loading": "Opening the PDF…",
@@ -485,7 +545,9 @@
       "error": "The model did not answer: {{error}}",
       "retry": "Try again",
       "badge": "AI suggestion",
-      "badgeTitle": "Suggested by {{by}}, then kept by you"
+      "badgeTitle": "Suggested by {{by}}, then kept by you",
+      "logged_one": "{{count}} shot",
+      "logged_other": "{{count}} shots"
     }
   },
   "export": {
@@ -729,5 +791,238 @@
     "cardSynopsis": "What happens",
     "removeCard": "Remove the scene",
     "focusHint": "Click: show only its scenes. Double-click: rename"
+  },
+  "versions": {
+    "intro": "Save a version of «{{title}}» before rewriting it: you can compare and go back.",
+    "label": "Version name",
+    "labelPlaceholder": "Name (optional)",
+    "save": "Save version",
+    "none": "No saved versions of this scene.",
+    "untitled": "Untitled version",
+    "same": "Same as the text now.",
+    "stats": "{{added}} words added, {{removed}} removed since then",
+    "added": "Added later",
+    "removed": "Removed later",
+    "restore": "Go back to this",
+    "restoreHint": "The text as it is now is saved as a version, so you can come back to it",
+    "beforeRestore": "Before going back",
+    "delete": "Delete this version"
+  },
+  "search": {
+    "open": "Search the project",
+    "title": "Find and replace",
+    "close": "Close",
+    "find": "Find…",
+    "replaceWith": "Replace with…",
+    "caseSensitive": "Match case",
+    "wholeWord": "Whole word",
+    "count_one": "{{count}} match in {{docs}} documents",
+    "count_other": "{{count}} matches in {{docs}} documents",
+    "done_one": "Replaced in {{count}} place.",
+    "done_other": "Replaced in {{count}} places.",
+    "include": "Include in the replacement",
+    "hint": "Untick the places to leave as they are. Click a match to open it.",
+    "replace_one": "Replace {{count}}",
+    "replace_other": "Replace {{count}}"
+  },
+  "readAloud": {
+    "start": "Read aloud (the selection or the whole scene)",
+    "stop": "Stop reading"
+  },
+  "strip": {
+    "place": "Where the scene happens",
+    "noPlace": "No place",
+    "moonHint": "The moon's phase that night",
+    "moon": {
+      "new": "New moon",
+      "waxing-crescent": "Waxing crescent",
+      "first-quarter": "First quarter",
+      "waxing-gibbous": "Waxing gibbous",
+      "full": "Full moon",
+      "waning-gibbous": "Waning gibbous",
+      "last-quarter": "Last quarter",
+      "waning-crescent": "Waning crescent"
+    },
+    "sun": "sunrise {{rise}}, sunset {{set}}",
+    "sunHint": "Local solar time, computed",
+    "weatherAsk": "What was the weather?",
+    "weatherLoading": "Looking up that day's weather",
+    "weatherSource": "From the Open-Meteo historical archive (ERA5)",
+    "weatherNone": "weather not available",
+    "weatherTooOld": "The weather archive starts in {{year}}",
+    "weatherError": "weather unreachable",
+    "weather": {
+      "clear": "Clear",
+      "cloudy": "Cloudy",
+      "fog": "Fog",
+      "drizzle": "Drizzle",
+      "rain": "Rain",
+      "snow": "Snow",
+      "storm": "Thunderstorm"
+    },
+    "wind": "wind up to {{speed}} km/h from {{from}}",
+    "age": "{{name}} is {{age}}",
+    "agesHint": "From the dates of birth in the character sheets",
+    "born": "Date of birth",
+    "bornPlaceholder": "1895 or 1895-09-02"
+  },
+  "book": {
+    "label": "Tools for the whole book",
+    "tabs": {
+      "rhythm": "Rhythm",
+      "continuity": "Continuity",
+      "characters": "Characters",
+      "log": "AI log",
+      "submissions": "Submissions",
+      "drawer": "Drawer"
+    },
+    "noScenes": "The manuscript has no scenes yet.",
+    "progress": "Reading {{done}} of {{total}}…",
+    "rhythm": {
+      "title": "The book's rhythm",
+      "intro": "Scene by scene, in reading order: how long it is, how long its sentences are, how much of it is dialogue. Where the book sags, it shows.",
+      "words": "Words",
+      "sentence": "Words per sentence",
+      "dialogue": "Dialogue",
+      "scene": "Scene",
+      "average": "average {{value}}",
+      "showTable": "Show the numbers",
+      "showChart": "Show the charts",
+      "hint": "Click a bar to open the scene."
+    },
+    "continuity": {
+      "title": "Continuity",
+      "intro": "The local AI reads the sheets and every scene, notes what they say about the characters and flags what doesn't match: eyes, ages, jobs, family. Ages I check myself, from dates of birth and the scenes' dates.",
+      "run": "Check the whole book",
+      "none": "No contradictions found.",
+      "computed": "from the dates",
+      "age": "Here {{who}} is {{stated}}, but from the date of birth and the scene's date they should be {{expected}}.",
+      "dismiss": "Not a mistake",
+      "logged_one": "{{count}} possible contradiction",
+      "logged_other": "{{count}} possible contradictions"
+    },
+    "characters": {
+      "title": "Characters from the text",
+      "intro": "The local AI looks for people who appear in the manuscript and have no sheet yet. If you keep a proposal, the sheet starts only with the sentences of your book about that character.",
+      "run": "Look for characters",
+      "none": "Everyone already has a sheet.",
+      "aliases": "Also called: {{names}}",
+      "first": "Appears in «{{scene}}»",
+      "scenes_one": "in {{count}} scene",
+      "scenes_other": "in {{count}} scenes",
+      "keep": "Create the sheet",
+      "discard": "Discard",
+      "sheetIntro": "From the manuscript:",
+      "logged_one": "{{count}} character proposed",
+      "logged_other": "{{count}} characters proposed"
+    },
+    "log": {
+      "title": "AI log",
+      "intro": "Every AI proposal in this project: who made it, when, and what you decided. The authorship statement for publishers and competitions comes from here.",
+      "certificate": "Download the statement (PDF)",
+      "empty": "The AI hasn't proposed anything in this project yet.",
+      "stats": {
+        "total": "AI proposals",
+        "corrections": "Corrections proposed",
+        "accepted": "Corrections accepted",
+        "written": "Lines written by AI"
+      },
+      "when": "When",
+      "role": "Who",
+      "what": "What",
+      "outcome": "Outcome",
+      "roles": {
+        "proofreader": "Proofreader",
+        "advisor": "Advisor",
+        "researcher": "Researcher",
+        "sketch": "Storyboard",
+        "continuity": "Continuity",
+        "characters": "Characters"
+      },
+      "outcomes": {
+        "proposed": "Proposed",
+        "accepted": "Accepted",
+        "rejected": "Let it be",
+        "seen": "Seen",
+        "saved": "Saved to Research",
+        "kept": "Kept",
+        "discarded": "Discarded",
+        "lapsed": "No longer applies"
+      }
+    },
+    "submissions": {
+      "title": "Submissions",
+      "intro": "Who you sent the manuscript to, when, and what they answered. It lives in the project, not in a separate spreadsheet.",
+      "add": "New submission",
+      "empty": "No submissions yet.",
+      "summary_one": "{{count}} submission, {{waiting}} waiting",
+      "summary_other": "{{count}} submissions, {{waiting}} waiting",
+      "to": "To",
+      "toPlaceholder": "Publisher, agency, competition…",
+      "kind": "Kind",
+      "what": "What",
+      "defaultWhat": "Full manuscript",
+      "sent": "Sent on",
+      "status": "Status",
+      "answered": "Answered on",
+      "notes": "Notes",
+      "delete": "Delete this submission",
+      "kinds": {
+        "publisher": "Publisher",
+        "agent": "Agent",
+        "competition": "Competition",
+        "other": "Other"
+      },
+      "statuses": {
+        "waiting": "Waiting",
+        "requested": "Full requested",
+        "rejected": "Rejected",
+        "accepted": "Accepted",
+        "silent": "No answer",
+        "withdrawn": "Withdrawn"
+      }
+    },
+    "drawer": {
+      "title": "The drawer",
+      "intro": "Put the draft in a drawer for a few weeks, as Stephen King advises. When it comes out you reread it set as a galley proof, in another typeface, and see it with fresh eyes.",
+      "howLong": "For how long",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days",
+      "close": "Put it in the drawer",
+      "closedUntil": "The manuscript is in the drawer until {{date}}.",
+      "closedHint": "Meanwhile you can work on research, characters and places. The scenes will wait.",
+      "openNow": "Open it anyway",
+      "ready": "The draft has been in the drawer since {{date}}: time to reread it.",
+      "readGalley": "Read the galley proof",
+      "backToWork": "Back to writing",
+      "orNow": "Or, even without the drawer:"
+    }
+  },
+  "galley": {
+    "back": "Back to writing",
+    "hint": "Galley proof: read only",
+    "open": "Open this scene"
+  },
+  "certificate": {
+    "file": "authorship statement",
+    "heading": "Authorship statement",
+    "work": "«{{title}}»",
+    "workBy": "«{{title}}» by {{author}}",
+    "date": "Generated by Nonpaper on {{date}}",
+    "intro": "This document sums up what artificial intelligence did in the writing of «{{title}}», as recorded by Nonpaper.",
+    "rule": "In Nonpaper the AI cannot write into the text. It can propose corrections, which the author accepts or rejects one by one; comment and ask questions in a separate panel; answer research questions, which stay as notes apart from the manuscript. No sentence of the book was generated by AI.",
+    "numbersTitle": "In numbers",
+    "wordsTitle": "The manuscript",
+    "words_one": "The manuscript is {{count}} word long.",
+    "words_other": "The manuscript is {{count}} words long.",
+    "corrections": "Corrections proposed by the proofreader: {{proposed}}. Accepted by the author: {{accepted}} ({{chars}} characters in all). Rejected: {{rejected}}.",
+    "proposals_one": "{{count}} proposal",
+    "proposals_other": "{{count}} proposals",
+    "none": "The AI has proposed nothing in this project.",
+    "period": "Period: from {{from}} to {{to}}.",
+    "modelsTitle": "Models and services used",
+    "limits": "The log only covers work done inside Nonpaper: it can say nothing about text written or pasted from other programs. The fingerprint below identifies the exact version of the manuscript this statement refers to: if the text changes, so does the fingerprint.",
+    "fingerprint": "Manuscript fingerprint (SHA-256)",
+    "footer": "Nonpaper is free software (AGPL-3.0): anyone can check how it works."
   }
 }

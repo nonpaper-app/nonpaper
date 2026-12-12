@@ -7,6 +7,7 @@ import type { Shot } from "../storyboard/types";
 import { asHandle, isDesktop, pathOf, pickDesktopFolder } from "../desktop/tauriFs";
 import type { EpubLayout, PrintLayout } from "../export/layout";
 import { emptyTimeline, type Timeline } from "../timeline/types";
+import type { AiEvent } from "../ai/log";
 
 /**
  * The `.non` project format: a folder that stays readable without Nonpaper.
@@ -19,6 +20,9 @@ import { emptyTimeline, type Timeline } from "../timeline/types";
  *     research/ characters/ places/   Markdown with a small front matter
  *     notebook.json  boards.json      notebook pages and sticky notes
  *     timeline.json                   plotlines and "what if" branches (scene dates and plotlines are in project.json)
+ *     versions.json                   saved versions of scenes (Markdown), to compare and restore
+ *     ai-log.json                     every AI proposal and what the writer did with it
+ *     submissions.json                where the manuscript was sent and what they answered
  *     maps/<slug>.json                concept maps
  *     drawings/<slug>.excalidraw      drawings (opens in excalidraw.com too)
  *     media/<slug>.<ext>              photos and PDFs
@@ -34,12 +38,41 @@ export interface ProjectSettings {
   dailyGoal: number;
   manuscriptLanguage: "it" | "en";
   dictionary: string;
+  /** The writer's pet words, one per line, for the repetition check. */
+  tics?: string;
+  /** Whether the advisor may read sheets, places and timeline. */
+  advisorReadsProject?: boolean;
+  /** The manuscript is "in the drawer" until this date (ISO): rest before rereading it. */
+  drawer?: { since: string; until: string };
   /** How the writer laid out the book for print and for ebook (export). */
   printLayout?: PrintLayout;
   epubLayout?: EpubLayout;
 }
 
 export type ProjectKind = "novel" | "screenplay";
+
+/** A version of a scene, saved by the writer (or before a restore) to compare and go back. */
+export interface SceneVersion {
+  id: string;
+  at: string;
+  label?: string;
+  html: string;
+}
+
+export type SubmissionStatus = "waiting" | "requested" | "rejected" | "accepted" | "silent" | "withdrawn";
+
+/** One sending of the manuscript to a publisher, agent or competition. */
+export interface Submission {
+  id: string;
+  to: string;
+  kind: "publisher" | "agent" | "competition" | "other";
+  /** What was sent: full manuscript, first chapters, synopsis… free text. */
+  what: string;
+  sent: string;
+  status: SubmissionStatus;
+  answered?: string;
+  notes?: string;
+}
 
 export interface ProjectData {
   title: string;
@@ -59,6 +92,10 @@ export interface ProjectData {
   media: Record<string, Blob>;
   /** Plotlines and "what if" branches. */
   timeline: Timeline;
+  /** Saved versions, by scene id, oldest first. */
+  versions: Record<string, SceneVersion[]>;
+  aiLog: AiEvent[];
+  submissions: Submission[];
 }
 
 /** What project.json stores for each node: content lives in its own file. */
@@ -304,6 +341,15 @@ export async function saveProject(root: FileSystemDirectoryHandle, p: ProjectDat
   await writeFile(root, "notebook.json", JSON.stringify(p.notes, null, 2) + "\n");
   await writeFile(root, "boards.json", JSON.stringify(p.postits, null, 2) + "\n");
   await writeFile(root, "timeline.json", JSON.stringify(p.timeline, null, 2) + "\n");
+  // Versions are kept as Markdown, like the scenes themselves: readable without Nonpaper.
+  const versions = Object.fromEntries(
+    Object.entries(p.versions)
+      .filter(([, list]) => list.length)
+      .map(([id, list]) => [id, list.map(({ html, ...v }) => ({ ...v, markdown: htmlToMarkdown(html) }))]),
+  );
+  await writeFile(root, "versions.json", JSON.stringify(versions, null, 2) + "\n");
+  await writeFile(root, "ai-log.json", JSON.stringify(p.aiLog, null, 2) + "\n");
+  await writeFile(root, "submissions.json", JSON.stringify(p.submissions, null, 2) + "\n");
 
   // Remove files that belonged to renamed, moved or deleted items.
   for (const old of state.written) {
@@ -339,6 +385,13 @@ export async function loadProject(root: FileSystemDirectoryHandle): Promise<{ da
     storyboards: {},
     media: {},
     timeline: { ...emptyTimeline(), ...JSON.parse((await (await readFile(root, "timeline.json"))?.text()) ?? "{}") },
+    versions: Object.fromEntries(
+      Object.entries(
+        JSON.parse((await (await readFile(root, "versions.json"))?.text()) ?? "{}") as Record<string, (Omit<SceneVersion, "html"> & { markdown: string })[]>,
+      ).map(([id, list]) => [id, list.map(({ markdown, ...v }) => ({ ...v, html: markdownToHtml(markdown) }))]),
+    ),
+    aiLog: JSON.parse((await (await readFile(root, "ai-log.json"))?.text()) ?? "[]"),
+    submissions: JSON.parse((await (await readFile(root, "submissions.json"))?.text()) ?? "[]"),
   };
   const state = newSaveState();
 

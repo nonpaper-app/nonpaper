@@ -13,8 +13,16 @@ export interface Settings {
   enabledAgents: string[];
   /** API keys: in the prototype they stay in memory; in the desktop version they will go in the system keychain. */
   apiKeys: Record<string, string>;
+  /** The model each research agent uses, when the writer changes the default. */
+  agentModels: Record<string, string>;
   ollamaUrl: string;
   dictionary: string;
+  /** The writer's pet words and phrases, one per line: the repetition check points them out. */
+  tics: string;
+  /** Whether the advisor may read character sheets, places and timeline besides the scene. */
+  advisorReadsProject: boolean;
+  /** The manuscript is in the drawer until this date: saved with the project. */
+  drawer?: { since: string; until: string };
   /** Which local model does which job. */
   localModels: Partial<Record<LocalTask, string>>;
   dictationEngine: "qwen-local" | "system";
@@ -36,8 +44,11 @@ export const defaultSettings: Settings = {
   storyYear: 1923,
   enabledAgents: agents.map((a) => a.id),
   apiKeys: {},
+  agentModels: {},
   ollamaUrl: "http://localhost:11434",
   dictionary: "Katerina\nMuggia\nSacchetta",
+  tics: "",
+  advisorReadsProject: false,
   localModels: {},
   dictationEngine: "system",
   dictationModel: "qwen3-asr-0.6b",

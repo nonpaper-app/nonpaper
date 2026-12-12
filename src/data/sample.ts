@@ -26,6 +26,10 @@ export interface BinderNode {
   when?: string;
   /** For scenes: the plotlines (timeline rows) it belongs to. */
   plotlines?: string[];
+  /** For scenes: where it happens (a place in Places), for its sky and weather. */
+  placeId?: string;
+  /** For characters: date of birth, "YYYY" or "YYYY-MM-DD", to show their age in every scene. */
+  born?: string;
 }
 
 export interface Section {
@@ -61,6 +65,7 @@ export const initialSections: Section[] = [
                 synopsis:
                   "Trieste, febbraio 1923. La bora ferma la città; al molo Audace Bruno dice a Caterina che la Lanterna si è spenta.",
                 when: "1923-02-14T06:10",
+                placeId: "pl-molo",
                 plotlines: ["pt-caterina", "pt-bruno"],
               },
               {
@@ -70,6 +75,7 @@ export const initialSections: Section[] = [
                 status: "draft",
                 synopsis: "Caterina riapre il negozio. Arriva un cliente che non fuma.",
                 when: "1923-02-14T09:30",
+                placeId: "pl-tabaccheria",
                 plotlines: ["pt-caterina", "pt-lanterna"],
               },
             ],
@@ -87,6 +93,7 @@ export const initialSections: Section[] = [
                 status: "todo",
                 synopsis: "Un uomo sale le scale della Lanterna con una tenaglia in tasca. Fuori la bora comincia.",
                 when: "1923-02-13T23:40",
+                placeId: "pl-lanterna",
                 plotlines: ["pt-lanterna"],
               },
               {
@@ -96,6 +103,7 @@ export const initialSections: Section[] = [
                 status: "todo",
                 synopsis: "Bruno porta Caterina in cima alla Lanterna. Qualcuno ha tagliato i cavi.",
                 when: "1923-02-14T21:00",
+                placeId: "pl-lanterna",
                 plotlines: ["pt-caterina", "pt-bruno", "pt-lanterna"],
               },
             ],
@@ -111,8 +119,8 @@ export const initialSections: Section[] = [
   {
     id: "characters",
     nodes: [
-      { id: "ch-caterina", title: "Caterina Vidali", kind: "character" },
-      { id: "ch-bruno", title: "Bruno Sain", kind: "character" },
+      { id: "ch-caterina", title: "Caterina Vidali", kind: "character", born: "1895-09-02" },
+      { id: "ch-bruno", title: "Bruno Sain", kind: "character", born: "1868-11-20" },
     ],
   },
   {
@@ -229,15 +237,39 @@ export const initialDocs: Record<string, string> = {
 <p>Il vecchio faro del porto, del 1833, alla radice del molo Fratelli Bandiera. Il nuovo Faro della Vittoria non esiste ancora (1927).</p>`,
 };
 
-export type ProofKind = "typo" | "accent" | "consistency";
+export type ProofKind =
+  | "typo"
+  | "accent"
+  | "grammar"
+  | "punctuation"
+  | "consistency"
+  | "anachronism"
+  | "echo"
+  | "adverb"
+  | "tic";
 
+/**
+ * Something marked in the text in Revision mode. With a replacement it is a correction to accept or not;
+ * without one (anachronisms, repetitions) it is only a note to look at.
+ */
 export interface ProofSuggestion {
   id: string;
   sceneId: string;
   kind: ProofKind;
+  /** The marked words, exactly as in the text. */
   original: string;
-  replacement: string;
-  note: Record<"it" | "en", string>;
+  replacement?: string;
+  /** A few words around `original`, to find the right occurrence. */
+  context?: string;
+  /** Where the mark goes when the finding was computed on the text itself (repetitions). */
+  at?: number;
+  note: string | Record<"it" | "en", string>;
+  /** For anachronisms: when the thing came into use. */
+  since?: number;
+  /** The model that proposed it; "nonpaper" for checks that run without AI. */
+  by?: string;
+  /** Its entry in the AI log. */
+  logId?: string;
 }
 
 export const initialProofs: ProofSuggestion[] = [
@@ -302,73 +334,14 @@ export const agents: Agent[] = [
   { id: "qwen", name: "Qwen" },
   { id: "kimi", name: "Kimi" },
   { id: "ollama", name: "Ollama", local: true },
+  // Answers from the book itself, by citing its passages: the name comes from the interface strings.
+  { id: "manuscript", name: "", local: true },
 ];
 
-export const defaultAgents = ["perplexity", "claude", "gemini"];
+export const defaultAgents = ["manuscript", "perplexity", "claude", "gemini"];
 
 export const sampleQuestion = "Nel 1923 a Trieste il tram lungo le Rive era già elettrico?";
 
-export interface SampleAnswer {
-  text: string;
-  sources: { title: string; url: string }[];
-}
-
-const wikiTram = {
-  title: "Rete tranviaria di Trieste",
-  url: "https://it.wikipedia.org/wiki/Rete_tranviaria_di_Trieste",
-};
-const wikiOpicina = {
-  title: "Tranvia di Opicina",
-  url: "https://it.wikipedia.org/wiki/Tranvia_di_Opicina",
-};
-
-export const sampleAnswers: Record<string, SampleAnswer> = {
-  perplexity: {
-    text: "Sì. A Trieste il tram a cavalli circolava dal 1876 e la rete passò alla trazione elettrica dal 1900. Nel 1923 le linee elettriche servivano il centro e le Rive; dal 1902 era in servizio anche la tranvia di Opicina.",
-    sources: [wikiTram, wikiOpicina],
-  },
-  claude: {
-    text: "Sì, è plausibile e documentato: la trazione elettrica arriva nel 1900. Un dettaglio utile per la scena: con la bora forte il servizio veniva spesso ridotto, quindi un tram vuoto con le luci accese all'alba è credibile. Per il percorso esatto lungo le Rive conviene una mappa d'epoca.",
-    sources: [wikiTram],
-  },
-  gemini: {
-    text: "Sì. Le prime linee elettriche risalgono al 1900 e negli anni Venti la rete era estesa. Verifica però quale linea passasse proprio sulle Rive nel 1923.",
-    sources: [wikiTram],
-  },
-  gpt: {
-    text: "Sì, nel 1923 la rete tranviaria di Trieste era elettrificata da oltre vent'anni.",
-    sources: [wikiTram],
-  },
-  deepseek: {
-    text: "Sì. Elettrificazione dal 1900; la tranvia di Opicina dal 1902.",
-    sources: [wikiTram, wikiOpicina],
-  },
-  qwen: {
-    text: "Probabilmente sì: le fonti indicano l'elettrificazione all'inizio del Novecento. Controlla una fonte locale per la linea delle Rive.",
-    sources: [wikiTram],
-  },
-  kimi: {
-    text: "Sì. Nel 1923 i tram di Trieste erano elettrici; quelli a cavalli erano scomparsi da tempo.",
-    sources: [wikiTram],
-  },
-  ollama: {
-    text: "Credo di sì, ma il modello locale non consulta il web: verifica con un agent che cita le fonti.",
-    sources: [],
-  },
-};
-
-export type PersonaId = "editor" | "beta" | "continuity";
-
-export const sampleAdvice: Record<PersonaId, string> = {
-  editor:
-    "La bora come «inquilino che non paga l'affitto» è un'immagine forte: tienila. Il secondo paragrafo invece spiega troppo: che nessuno uscirà lo capiamo già dal tram vuoto. Domanda: cosa vuole Caterina in questa scena, prima di incontrare Bruno?",
-  beta:
-    "Mi sono sentito dentro il vento fin dalla prima riga. Mi sono chiesto perché Bruno non la guardi: è arrabbiato con lei o ha paura? Voglio saperlo nella prossima scena.",
-  continuity:
-    "Nessun conflitto con le schede. Nota: il vaporetto per Muggia parte dal molo vicino, coerente con il luogo. «Katerina» è coerente con la scheda di Caterina (solo Bruno la chiama così).",
-};
-
-/** Concept maps: free ideas or binder items, connected by labeled threads. */
 export interface ConceptNode {
   id: string;
   x: number;

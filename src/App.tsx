@@ -2,11 +2,28 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useTranslation } from "react-i18next";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { Clapperboard, DoorClosed, DoorOpen, FileText, GanttChart, LayoutGrid, MapPin, Network, PanelLeft, PanelRight, Settings2 } from "lucide-react";
+import { Archive, BookOpen, Clapperboard, DoorClosed, DoorOpen, FileText, GanttChart, LayoutGrid, MapPin, Network, PanelLeft, PanelRight, Search, Settings2 } from "lucide-react";
 import { Binder } from "./components/Binder";
 import { ResearchPanel } from "./components/ResearchPanel";
 import { AdvisorPanel } from "./components/AdvisorPanel";
-import { ProofPanel, type ProofState } from "./components/ProofPanel";
+import { ProofPanel, type CheckKind, type ChecksState, type ProofState } from "./components/ProofPanel";
+import { VersionsPanel } from "./components/VersionsPanel";
+import { SearchDialog } from "./components/SearchDialog";
+import { ReadAloud } from "./components/ReadAloud";
+import { BornField, SceneStrip } from "./components/SceneStrip";
+import { BookView, type BookScene, type BookTab } from "./components/BookView";
+import { GalleyView, type GalleyItem } from "./components/GalleyView";
+import { findAnachronisms, proofread } from "./ai/proof";
+import { localModelFor } from "./ai/local";
+import { aiEvent, settle, type AiEvent } from "./ai/log";
+import { askAgent, type ResearchAnswer } from "./ai/research";
+import { askManuscript } from "./ai/ask";
+import { dialogueOf, type AdvisorContext } from "./ai/advisor";
+import type { CharacterProposal } from "./ai/characters";
+import { findRepetitions } from "./text/repetitions";
+import { passagesOf } from "./text/retrieve";
+import { certificatePdf } from "./export/certificate";
+import { download } from "./export/source";
 import { Board } from "./components/Board";
 import { NotesPanel } from "./components/NotesPanel";
 import { MediaView } from "./components/MediaView";
@@ -18,7 +35,7 @@ import { Atlas } from "./components/Atlas";
 import { ConceptMapView } from "./components/ConceptMapView";
 import { TimelineView } from "./components/TimelineView";
 import { emptyTimeline, type Timeline, type WhatIf } from "./timeline/types";
-import { ProofMark, acceptProof, findProofRange, keepOriginal, revealProof } from "./editor/proofMark";
+import { ProofMark, acceptProof, clearFindings, findProofRange, keepOriginal, locate, markFindings, revealProof, textIndex } from "./editor/proofMark";
 import { applyTheme, loadNight, loadTheme, saveNight, saveTheme, themeNow, type NightSchedule, type Theme } from "./theme";
 import { Logo } from "./components/Logo";
 import { DictationButton } from "./components/DictationButton";
@@ -46,6 +63,8 @@ import {
   NotAProjectError,
   type ProjectData,
   type ProjectKind,
+  type SceneVersion,
+  type Submission,
 } from "./project/format";
 import {
   initialConceptMaps,
@@ -62,7 +81,6 @@ import {
   type ConceptMap,
   type Postit,
   type ProofSuggestion,
-  type SampleAnswer,
   type Section,
 } from "./data/sample";
 
@@ -70,7 +88,7 @@ import {
 const DrawingView = lazy(() => import("./components/DrawingView"));
 
 type Mode = "writing" | "revision";
-type Tab = "notes" | "research" | "advisor" | "proof";
+type Tab = "notes" | "versions" | "research" | "advisor" | "proof";
 
 
 function countWords(text: string) {
@@ -79,6 +97,16 @@ function countWords(text: string) {
 
 function htmlToText(html: string) {
   return html.replace(/<[^>]+>/g, " ").replace(/&[a-z]+;/g, " ");
+}
+
+/** Plain text with one line per paragraph, for the AI, the checks and the comparisons. */
+function htmlToLines(html: string) {
+  if (!html) return "";
+  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
+  return [...doc.body.querySelectorAll("p, h1, h2, h3, h4, h5, h6, li")]
+    .map((el) => (el.textContent ?? "").trim())
+    .filter(Boolean)
+    .join("\n");
 }
 
 function escapeHtml(s: string) {
@@ -105,6 +133,7 @@ const isText = (n?: BinderNode) => !!n && textKinds.includes(n.kind);
 
 const ATLAS = "atlas:places";
 const TIMELINE = "timeline:story";
+const BOOK = "book:whole";
 
 function updateNode(nodes: BinderNode[], id: string, patch: Partial<BinderNode>): BinderNode[] {
   return nodes.map((n) =>
@@ -178,6 +207,11 @@ export default function App() {
         e.preventDefault();
         setSettingsOpen(true);
       }
+      // ⌘⇧F searches the whole project.
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "f") {
+        e.preventDefault();
+        setSearchOpen(true);
+      }
       // ⌘E exports, as in Scrivener's Compile and most writing apps.
       if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === "e") {
         e.preventDefault();
@@ -201,6 +235,23 @@ export default function App() {
     Object.fromEntries(initialProofs.map((p) => [p.id, "open"])),
   );
   const [activeProof, setActiveProof] = useState<string | null>(null);
+  // Every finding of this session: the sample's corrections, and what the checks find. They live only in memory.
+  const [proofs, setProofs] = useState<ProofSuggestion[]>(initialProofs);
+  const proofsRef = useRef(proofs);
+  proofsRef.current = proofs;
+  const [checks, setChecks] = useState<ChecksState>({ busy: null });
+  const checkAbort = useRef<AbortController | null>(null);
+  const [aiLog, setAiLog] = useState<AiEvent[]>([]);
+  const logAi = useCallback((e: Omit<AiEvent, "id" | "at">) => {
+    const ev = aiEvent(e);
+    setAiLog((l) => [...l, ev]);
+    return ev.id;
+  }, []);
+  const [versions, setVersions] = useState<Record<string, SceneVersion[]>>({});
+  const [submissions, setSubmissions] = useState<Submission[]>([]);
+  const [bookTab, setBookTab] = useState<BookTab>("rhythm");
+  const [galley, setGalley] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const docs = useRef<Record<string, string>>({ ...initialDocs });
   // The text document loaded in the editor (it can stay loaded while you look at a board or a drawing).
@@ -258,8 +309,8 @@ export default function App() {
       setProofStates((states) => {
         let changed = false;
         const next = { ...states };
-        for (const p of initialProofs) {
-          if (p.sceneId === id && next[p.id] === "open" && !findProofRange(editor, p.id)) {
+        for (const p of proofsRef.current) {
+          if (p.sceneId === id && (next[p.id] ?? "open") === "open" && !findProofRange(editor, p.id)) {
             next[p.id] = "gone";
             changed = true;
           }
@@ -387,8 +438,7 @@ export default function App() {
     setSelectedId(id);
   };
 
-  // The proofreading suggestions are sample data: they only belong to the sample project.
-  const sceneProofs = isSample ? initialProofs.filter((p) => p.sceneId === docIdRef.current) : [];
+  const sceneProofs = proofs.filter((p) => p.sceneId === docIdRef.current);
 
   /* ---------- Saving and opening `.non` projects ---------- */
 
@@ -405,6 +455,9 @@ export default function App() {
         dailyGoal: settings.dailyGoal,
         manuscriptLanguage: settings.manuscriptLanguage,
         dictionary: settings.dictionary,
+        ...(settings.tics && { tics: settings.tics }),
+        ...(settings.advisorReadsProject && { advisorReadsProject: true }),
+        ...(settings.drawer && { drawer: settings.drawer }),
         ...(settings.printLayout && { printLayout: settings.printLayout }),
         ...(settings.epubLayout && { epubLayout: settings.epubLayout }),
       },
@@ -418,6 +471,9 @@ export default function App() {
       highlights,
       storyboards,
       media,
+      versions,
+      aiLog,
+      submissions,
     };
   };
 
@@ -440,7 +496,7 @@ export default function App() {
     setSaveStatus("pending");
     const id = window.setTimeout(() => void saveRef.current(), 1200);
     return () => window.clearTimeout(id);
-  }, [edits, sections, postits, timeline, notes, highlights, storyboards, settings.storyYear, settings.dailyGoal, settings.dictionary, settings.manuscriptLanguage, settings.printLayout, settings.epubLayout, projectTitle]);
+  }, [edits, sections, postits, timeline, notes, highlights, storyboards, versions, aiLog, submissions, settings.storyYear, settings.dailyGoal, settings.dictionary, settings.tics, settings.advisorReadsProject, settings.drawer, settings.manuscriptLanguage, settings.printLayout, settings.epubLayout, projectTitle]);
 
   const applyProject = (data: ProjectData, sample = false) => {
     setProjectKind(data.kind);
@@ -455,9 +511,18 @@ export default function App() {
     setTimeline(data.timeline);
     setHighlights(data.highlights);
     setStoryboards(data.storyboards);
+    setVersions(data.versions);
+    setAiLog(data.aiLog);
+    setSubmissions(data.submissions);
+    // Findings belong to the session: a project opens clean, the sample with its example corrections.
+    const startProofs = sample && data.kind === "novel" ? initialProofs : [];
+    setProofs(startProofs);
+    setProofStates(Object.fromEntries(startProofs.map((p) => [p.id, "open" as ProofState])));
+    setChecks({ busy: null });
+    setGalley(false);
     if (data.kind !== "screenplay") setSceneView("script");
     setProjectTitle(data.title);
-    setSettings((s) => ({ ...s, printLayout: undefined, epubLayout: undefined, ...data.settings }));
+    setSettings((s) => ({ ...s, printLayout: undefined, epubLayout: undefined, tics: "", advisorReadsProject: false, drawer: undefined, ...data.settings }));
     const counts = Object.fromEntries(Object.entries(data.docs).map(([id, html]) => [id, countWords(htmlToText(html))]));
     setWordCounts(counts);
     const scenes = data.sections.find((s) => s.id === "manuscript")?.nodes ?? [];
@@ -517,6 +582,9 @@ export default function App() {
         highlights: {},
         storyboards: {},
         media: {},
+        versions: {},
+        aiLog: [],
+        submissions: [],
       };
       applyProject(empty);
       await rememberProject(handle);
@@ -547,6 +615,9 @@ export default function App() {
           highlights: {},
           storyboards: kind === "screenplay" ? sampleStoryboards : {},
           media: {},
+          versions: {},
+          aiLog: [],
+          submissions: [],
         },
         true,
       );
@@ -642,9 +713,13 @@ export default function App() {
     markDirty();
   };
   const places = flatten(sections.find((s) => s.id === "places")!.nodes).filter((n) => n.kind === "place");
+  const patchNode = (id: string, patch: Partial<BinderNode>) =>
+    setSections((secs) => secs.map((s) => ({ ...s, nodes: updateNode(s.nodes, id, patch) })));
   const movePlace = (id: string, lat: number, lng: number) =>
     setSections((secs) => secs.map((s) => ({ ...s, nodes: updateNode(s.nodes, id, { lat, lng }) })));
-  const view: "text" | "board" | "drawing" | "media" | "atlas" | "map" | "timeline" = selectedId === ATLAS
+  const view: "text" | "board" | "drawing" | "media" | "atlas" | "map" | "timeline" | "book" = selectedId === BOOK
+    ? "book"
+    : selectedId === ATLAS
     ? "atlas"
     : selectedId === TIMELINE
     ? "timeline"
@@ -717,25 +792,290 @@ export default function App() {
     { id: "timeline", icon: GanttChart, active: view === "timeline", go: () => setSelectedId(TIMELINE) },
     { id: "maps", icon: Network, active: view === "map", go: () => setSelectedId(lastMap.current) },
     { id: "places", icon: MapPin, active: view === "atlas", go: () => setSelectedId(ATLAS) },
+    { id: "book", icon: BookOpen, active: view === "book", go: () => setSelectedId(BOOK) },
   ];
   const folderWords = (n?: BinderNode): number =>
     !n ? 0 : n.kind === "folder" ? (n.children ?? []).reduce((s, c) => s + folderWords(c), 0) : (wordCounts[n.id] ?? 0);
-  const tabs: Tab[] = mode === "revision" ? ["notes", "research", "advisor", "proof"] : ["notes"];
+  const tabs: Tab[] = mode === "revision" ? ["notes", "versions", "research", "advisor", "proof"] : ["notes", "versions"];
   const activeTab: Tab = tabs.includes(tab) ? tab : "notes";
 
   const handleAccept = (p: ProofSuggestion) => {
-    if (!editor) return;
+    if (!editor || p.replacement === undefined) return;
     acceptProof(editor, p.id, p.replacement);
     setProofStates((s) => ({ ...s, [p.id]: "accepted" }));
+    // How much of the text the correction changed, for the authorship statement.
+    if (p.logId) setAiLog((l) => settle(l, p.logId!, "accepted", { chars: Math.max(p.original.length, p.replacement!.length) }));
     setActiveProof(null);
   };
 
   const handleKeep = (p: ProofSuggestion) => {
     if (!editor) return;
     keepOriginal(editor, p.id);
-    setProofStates((s) => ({ ...s, [p.id]: "kept" }));
+    setProofStates((s) => ({ ...s, [p.id]: p.replacement === undefined ? "seen" : "kept" }));
+    if (p.logId) setAiLog((l) => settle(l, p.logId!, p.replacement === undefined ? "seen" : "rejected"));
     setActiveProof(null);
   };
+
+  /* ---------- Checks: proofreader, historian, repetitions ---------- */
+
+  const sceneText = () => (editor ? textIndex(editor.state.doc).text : "");
+  const placeNames = () => places.map((p) => p.title);
+  const setupAi = () => {
+    setSettingsSection("local");
+    setSettingsOpen(true);
+  };
+  const runCheck = async (kind: CheckKind) => {
+    if (!editor) return;
+    const sceneId = docIdRef.current;
+    const text = sceneText();
+    if (!text.trim()) return;
+    // A check that runs again replaces its own open findings in this scene.
+    const sameKind = (p: ProofSuggestion) =>
+      p.sceneId === sceneId &&
+      (kind === "proof" ? p.replacement !== undefined : kind === "anachronism" ? p.kind === "anachronism" : ["echo", "adverb", "tic"].includes(p.kind));
+    const stale = proofsRef.current.filter((p) => sameKind(p) && (proofStates[p.id] ?? "open") === "open");
+    // Out of the list first: once their marks go, they must not show up as "no longer applies".
+    setProofs((all) => all.filter((p) => !stale.includes(p)));
+    proofsRef.current = proofsRef.current.filter((p) => !stale.includes(p));
+    clearFindings(editor, new Set(stale.map((p) => p.id)));
+    const keep = (list: ProofSuggestion[]) => {
+      if (docIdRef.current !== sceneId) return;
+      const placed = new Set(markFindings(editor, list));
+      const shown = list.filter((f) => placed.has(f.id));
+      setProofs((all) => [...all, ...shown]);
+      setProofStates((s) => ({ ...s, ...Object.fromEntries(shown.map((f) => [f.id, "open" as ProofState])) }));
+      setChecks({ busy: null, clean: shown.length ? undefined : kind });
+    };
+    if (kind === "repetition") {
+      const tics = settings.tics.split("\n").map((w) => w.trim()).filter(Boolean);
+      const found = findRepetitions(text, settings.manuscriptLanguage, { tics });
+      keep(
+        found.map((f, i) => ({
+          id: `rp-${Date.now().toString(36)}-${i}`,
+          sceneId,
+          kind: f.kind,
+          original: text.slice(f.start, f.end),
+          at: f.start,
+          note: f.kind === "echo" && f.first !== undefined ? t("proof.echoNote", { count: text.slice(f.first, f.start).split(/\s+/).length }) : "",
+          by: "nonpaper",
+        })),
+      );
+      return;
+    }
+    checkAbort.current?.abort();
+    const ctrl = (checkAbort.current = new AbortController());
+    setChecks({ busy: kind });
+    const model = await localModelFor(settings.ollamaUrl, settings.localModels.proof, "proof");
+    if (!model) {
+      setChecks({ busy: null, error: { kind, message: "no-model" } });
+      return;
+    }
+    try {
+      const opts = { ollamaUrl: settings.ollamaUrl, model, signal: ctrl.signal, onProgress: (done: number, total: number) => setChecks({ busy: kind, progress: { done, total } }) };
+      const dictionary = settings.dictionary.split("\n").map((w) => w.trim()).filter(Boolean);
+      const found =
+        kind === "proof"
+          ? await proofread(text, sceneId, { manuscript: settings.manuscriptLanguage, notes: i18n.language, dictionary }, opts)
+          : await findAnachronisms(text, sceneId, { year: settings.storyYear, places: placeNames(), notes: i18n.language }, opts);
+      if (ctrl.signal.aborted) return;
+      // Every proposal goes in the AI log, to be settled when the writer decides.
+      const logged = found.map((f) => ({
+        ...f,
+        logId: logAi({
+          role: kind === "proof" ? "proofreader" : "advisor",
+          by: model,
+          about: sceneId,
+          what: f.replacement !== undefined ? `${f.original} → ${f.replacement}` : `«${f.original}»`,
+          outcome: "proposed",
+        }),
+      }));
+      keep(logged);
+    } catch (e) {
+      if (!ctrl.signal.aborted) setChecks({ busy: null, error: { kind, message: e instanceof Error ? e.message : String(e) } });
+    }
+  };
+  const cancelCheck = () => {
+    checkAbort.current?.abort();
+    setChecks({ busy: null });
+  };
+
+  /* ---------- Research and the advisor ---------- */
+
+  const titleOf = (id: string) => allNodes.find((n) => n.id === id)?.title ?? id;
+  const manuscriptScenes = (): BookScene[] => {
+    if (editor) docs.current[docIdRef.current] = editor.getHTML();
+    return manuscriptIds.map((id) => {
+      const n = allNodes.find((x) => x.id === id)!;
+      return { id, title: n.title, text: htmlToLines(docs.current[id] ?? ""), when: n.when };
+    });
+  };
+  const characterNodes = flatten(sections.find((s) => s.id === "characters")?.nodes ?? []).filter((n) => n.kind === "character");
+  const people = () =>
+    characterNodes.map((n) => ({ id: n.id, name: n.title, born: n.born, text: htmlToLines(docs.current[n.id] ?? "") }));
+
+  const research = async (agentId: string, question: string, signal: AbortSignal): Promise<ResearchAnswer> => {
+    const localModel = agentId === "ollama" || agentId === "manuscript" ? await localModelFor(settings.ollamaUrl, settings.localModels.advisor, "advisor") : null;
+    if (agentId === "manuscript") {
+      if (editor) docs.current[docIdRef.current] = editor.getHTML();
+      const ids = [...manuscriptIds, ...characterNodes.map((n) => n.id), ...places.map((p) => p.id)];
+      return askManuscript(question, passagesOf(docs.current, ids), titleOf, { lang: i18n.language, ollamaUrl: settings.ollamaUrl, model: localModel, signal });
+    }
+    const answer = await askAgent(agentId, question, {
+      keys: settings.apiKeys,
+      models: settings.agentModels,
+      lang: i18n.language,
+      ollamaUrl: settings.ollamaUrl,
+      localModel,
+      signal,
+    });
+    logAi({ role: "researcher", by: answer.by, what: question.length > 80 ? `${question.slice(0, 78)}…` : question, outcome: "proposed" });
+    return answer;
+  };
+
+  const advisorContext = (withProject: boolean): AdvisorContext => {
+    const ctx: AdvisorContext = { title: docNode?.title ?? "", scene: sceneText() };
+    if (!withProject) return ctx;
+    const sheets = people().map((p) => `${p.name}${p.born ? ` (born ${p.born})` : ""}: ${p.text}`);
+    const placeSheets = places.map((p) => `${p.title}: ${htmlToLines(docs.current[p.id] ?? "")}`);
+    const order = manuscriptScenes().map((s) => `- ${s.title}${s.when ? ` (${s.when})` : ""}${allNodes.find((n) => n.id === s.id)?.synopsis ? `: ${allNodes.find((n) => n.id === s.id)!.synopsis}` : ""}`);
+    const dialogue = manuscriptScenes()
+      .filter((s) => s.id !== docIdRef.current)
+      .flatMap((s) => dialogueOf(s.text).slice(0, 12).map((l) => `(${s.title}) ${l}`))
+      .slice(0, 80);
+    ctx.project = [
+      sheets.length && `Characters:\n${sheets.join("\n")}`,
+      placeSheets.length && `Places:\n${placeSheets.join("\n")}`,
+      order.length && `Scenes in order:\n${order.join("\n")}`,
+      dialogue.length && `Dialogue from other scenes:\n${dialogue.join("\n")}`,
+    ]
+      .filter(Boolean)
+      .join("\n\n")
+      .slice(0, 24000);
+    return ctx;
+  };
+
+  /* ---------- Opening a quote or a passage ---------- */
+
+  const openQuote = (docId: string, quote: string) => {
+    setSelectedId(docId);
+    select(docId);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        if (!editor) return;
+        const { text, posAt } = textIndex(editor.state.doc);
+        const i = locate(text, { original: quote });
+        const from = i >= 0 ? posAt(i) : null;
+        const to = i >= 0 ? posAt(i + quote.length, true) : null;
+        if (from !== null && to !== null) editor.chain().focus().setTextSelection({ from, to }).scrollIntoView().run();
+      }),
+    );
+  };
+  const openPassage = (docId: string, paragraph: number) => {
+    select(docId);
+    setSelectedId(docId);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const blocks = [...(editor?.view.dom.querySelectorAll("p, h1, h2, h3, h4, h5, h6, li") ?? [])].filter((b) => b.textContent?.trim());
+        const el = blocks[paragraph] as HTMLElement | undefined;
+        el?.scrollIntoView({ block: "center", behavior: "smooth" });
+        if (el) {
+          el.classList.add("passage-flash");
+          window.setTimeout(() => el.classList.remove("passage-flash"), 1600);
+        }
+      }),
+    );
+  };
+
+  /* ---------- Versions of a scene ---------- */
+
+  const snapshot = (label: string) => {
+    if (!editor) return;
+    const id = docIdRef.current;
+    const html = editor.getHTML().replace(/<span[^>]*data-proof-id[^>]*>([\s\S]*?)<\/span>/g, "$1");
+    setVersions((v) => ({ ...v, [id]: [...(v[id] ?? []), { id: `v-${Date.now().toString(36)}`, at: new Date().toISOString(), label: label || undefined, html }] }));
+  };
+  const restoreVersion = (v: SceneVersion) => {
+    if (!editor) return;
+    // The text on screen is saved first, so going back can be undone.
+    snapshot(t("versions.beforeRestore"));
+    editor.commands.setContent(v.html, { emitUpdate: true });
+  };
+
+  /* ---------- Search and replace ---------- */
+
+  const searchDocs = () => {
+    if (editor) docs.current[docIdRef.current] = editor.getHTML();
+    return allNodes.filter((n) => isText(n)).map((n) => ({ id: n.id, title: n.title, html: docs.current[n.id] ?? "" }));
+  };
+  const applyReplacements = (changes: Record<string, string>) => {
+    for (const [id, html] of Object.entries(changes)) {
+      docs.current[id] = html;
+      setWordCounts((w) => ({ ...w, [id]: countWords(htmlToText(html)) }));
+      if (id === docIdRef.current) editor?.commands.setContent(html, { emitUpdate: false });
+    }
+    markDirty();
+  };
+
+  /* ---------- The book: characters kept, the statement, the galley ---------- */
+
+  const keepCharacter = (c: CharacterProposal) => {
+    const id = `ch-${Date.now().toString(36)}`;
+    // The sheet holds only the book's own words, each with the scene it comes from.
+    docs.current[id] =
+      `<p><em>${escapeHtml(t("book.characters.sheetIntro"))}</em></p>` +
+      c.quotes.map((q) => `<blockquote><p>${escapeHtml(q.quote)}</p></blockquote><p>${escapeHtml(titleOf(q.docId))}</p>`).join("");
+    setWordCounts((w) => ({ ...w, [id]: c.quotes.reduce((n, q) => n + countWords(q.quote), 0) }));
+    setSections((secs) => secs.map((s) => (s.id === "characters" ? { ...s, nodes: [...s.nodes, { id, kind: "character", title: c.name }] } : s)));
+  };
+  const makeCertificate = async () => {
+    const text = manuscriptScenes().map((s) => s.text).join("\n\n");
+    const df = new Intl.DateTimeFormat(i18n.language, { dateStyle: "long" });
+    const bytes = await certificatePdf(
+      { title: projectTitle, author: settings.author, language: settings.manuscriptLanguage, words: manuscriptWords, text, log: aiLog, paper: i18n.language.startsWith("en") ? "letter" : "a4" },
+      {
+        heading: t("certificate.heading"),
+        work: settings.author ? t("certificate.workBy", { title: projectTitle, author: settings.author }) : t("certificate.work", { title: projectTitle }),
+        date: t("certificate.date", { date: df.format(new Date()) }),
+        intro: t("certificate.intro", { title: projectTitle }),
+        rule: t("certificate.rule"),
+        numbersTitle: t("certificate.numbersTitle"),
+        roles: {
+          proofreader: t("book.log.roles.proofreader"),
+          advisor: t("book.log.roles.advisor"),
+          researcher: t("book.log.roles.researcher"),
+          sketch: t("book.log.roles.sketch"),
+          continuity: t("book.log.roles.continuity"),
+          characters: t("book.log.roles.characters"),
+        },
+        proposals: (n) => t("certificate.proposals", { count: n }),
+        corrections: (o) => t("certificate.corrections", o),
+        wordsTitle: t("certificate.wordsTitle"),
+        words: (n) => t("certificate.words", { count: n }),
+        modelsTitle: t("certificate.modelsTitle"),
+        none: t("certificate.none"),
+        period: (a, b) => t("certificate.period", { from: df.format(new Date(a)), to: df.format(new Date(b)) }),
+        limits: t("certificate.limits"),
+        fingerprint: t("certificate.fingerprint"),
+        footer: t("certificate.footer"),
+      },
+    );
+    await download(new Blob([bytes as BlobPart], { type: "application/pdf" }), `${projectTitle} - ${t("certificate.file")}.pdf`);
+  };
+  const galleyItems = (): GalleyItem[] => {
+    if (editor) docs.current[docIdRef.current] = editor.getHTML();
+    const out: GalleyItem[] = [];
+    const walk = (nodes: BinderNode[]) => {
+      for (const n of nodes) {
+        if (n.kind === "folder") {
+          out.push({ id: n.id, title: n.title, level: 0 });
+          walk(n.children ?? []);
+        } else if (n.kind === "scene") out.push({ id: n.id, title: n.title, level: 1, html: docs.current[n.id] ?? "" });
+      }
+    };
+    walk(sections.find((s) => s.id === "manuscript")?.nodes ?? []);
+    return out;
+  };
+  const drawerClosed = !!settings.drawer && new Date(settings.drawer.until) > new Date();
 
   const handleFocusProof = (id: string) => {
     setActiveProof(id);
@@ -748,7 +1088,7 @@ export default function App() {
     return editor.state.doc.textBetween(from, to, " ").trim();
   };
 
-  const saveResearch = (agentName: string, question: string, answer: SampleAnswer) => {
+  const saveResearch = (agentName: string, question: string, answer: ResearchAnswer) => {
     const id = `rs-${Date.now()}`;
     const short = question.length > 42 ? `${question.slice(0, 40)}…` : question;
     const sources = answer.sources
@@ -796,7 +1136,7 @@ export default function App() {
     : view === "atlas" || view === "timeline"
       ? { id: selectedId, title: t(view === "atlas" ? "views.places" : "views.timeline") }
       : undefined;
-  const showPanel = panelOpen && view !== "drawing" && view !== "map";
+  const showPanel = panelOpen && view !== "drawing" && view !== "map" && view !== "book" && !galley;
   const columns = [binderOpen ? "264px" : null, "minmax(0,1fr)", showPanel ? (mode === "revision" ? "380px" : "300px") : null]
     .filter(Boolean)
     .join(" ");
@@ -889,6 +1229,16 @@ export default function App() {
           </button>
           <button
             type="button"
+            onClick={() => setSearchOpen(true)}
+            aria-haspopup="dialog"
+            title={`${t("search.open")} (⌘⇧F)`}
+            aria-label={t("search.open")}
+            className="rounded-md p-1.5 text-graphite hover:bg-desk-deep hover:text-ink"
+          >
+            <Search size={16} aria-hidden />
+          </button>
+          <button
+            type="button"
             onClick={() => setSettingsOpen(true)}
             aria-haspopup="dialog"
             title={`${t("settings.open")} (⌘,)`}
@@ -920,11 +1270,11 @@ export default function App() {
         )}
 
         <main
-          className={`desk-surface min-h-0 ${view === "drawing" || view === "atlas" || view === "map" || view === "timeline" || (view === "media" && node?.mime === "application/pdf") ? "overflow-hidden" : "overflow-y-auto px-6 py-10"}`}
+          className={`desk-surface min-h-0 ${galley || view === "book" || view === "drawing" || view === "atlas" || view === "map" || view === "timeline" || (view === "media" && node?.mime === "application/pdf") ? "overflow-hidden" : "overflow-y-auto px-6 py-10"}`}
         >
           {/* The page stays mounted even when you look at something else: the editor keeps its state. */}
           <article
-            hidden={view !== "text" || storyboardOn}
+            hidden={view !== "text" || storyboardOn || galley || (drawerClosed && docNode?.kind === "scene")}
             className={`manuscript sheet relative mx-auto max-w-[46rem] rounded-[2px] bg-paper px-[clamp(1.5rem,6vw,5rem)] pt-14 pb-24 ${isScript ? "screenplay" : ""}`}
           >
             {isScript && editor && <ScreenplayBar editor={editor} />}
@@ -940,6 +1290,16 @@ export default function App() {
               {docNode?.status && (
                 <p className="mt-3 text-[12.5px] text-graphite">{t(`status.${docNode.status}`)}</p>
               )}
+              {docNode?.kind === "scene" && (
+                <SceneStrip
+                  scene={docNode}
+                  places={places}
+                  characters={characterNodes}
+                  text={htmlToText(docs.current[docNode.id] ?? "")}
+                  onPatch={patchNode}
+                />
+              )}
+              {docNode?.kind === "character" && <BornField node={docNode} onPatch={patchNode} />}
             </header>
             {/* Mounted only when the page is visible: Leaflet can't measure a hidden container. */}
             {view === "text" && docNode?.kind === "place" && (
@@ -959,7 +1319,16 @@ export default function App() {
             )}
             <EditorContent editor={editor} />
           </article>
-          {view === "text" && !storyboardOn && (
+          {view === "text" && !storyboardOn && !galley && !(drawerClosed && docNode?.kind === "scene") && (
+            <ReadAloud
+              language={settings.manuscriptLanguage}
+              text={() => {
+                const sel = getSelection();
+                return sel || sceneText();
+              }}
+            />
+          )}
+          {view === "text" && !storyboardOn && !galley && !(drawerClosed && docNode?.kind === "scene") && (
             <DictationButton
               engine={settings.dictationEngine}
               url={settings.dictationUrl}
@@ -973,6 +1342,59 @@ export default function App() {
             />
           )}
 
+          {view === "text" && !galley && drawerClosed && docNode?.kind === "scene" && (
+            <div className="mx-auto mt-16 max-w-[34rem] rounded-md bg-paper p-8 text-center shadow-[0_0_0_1px_var(--color-rule)]">
+              <Archive size={28} className="mx-auto text-graphite" aria-hidden />
+              <p className="mt-4 font-display text-[22px] leading-snug">
+                {t("book.drawer.closedUntil", { date: new Intl.DateTimeFormat(i18n.language, { dateStyle: "long" }).format(new Date(settings.drawer!.until)) })}
+              </p>
+              <p className="mt-2 text-[14px] text-graphite">{t("book.drawer.closedHint")}</p>
+              <button type="button" onClick={() => changeSettings({ drawer: undefined })} className="mt-5 rounded-md border border-rule px-3 py-1.5 text-[13px] hover:border-graphite">
+                {t("book.drawer.openNow")}
+              </button>
+            </div>
+          )}
+
+          {galley && (
+            <GalleyView
+              items={galleyItems()}
+              title={projectTitle}
+              author={settings.author}
+              language={settings.manuscriptLanguage}
+              onClose={() => setGalley(false)}
+              onOpen={(id) => {
+                setGalley(false);
+                select(id);
+              }}
+            />
+          )}
+
+          {view === "book" && !galley && (
+            <BookView
+              tab={bookTab}
+              onTab={setBookTab}
+              scenes={manuscriptScenes}
+              people={people}
+              ollamaUrl={settings.ollamaUrl}
+              model={settings.localModels.advisor}
+              onSetupAi={setupAi}
+              onOpen={select}
+              onOpenQuote={openQuote}
+              onKeepCharacter={keepCharacter}
+              aiLog={aiLog}
+              onLog={logAi}
+              onCertificate={makeCertificate}
+              submissions={submissions}
+              onSubmissions={setSubmissions}
+              drawer={settings.drawer}
+              onDrawer={(drawer) => changeSettings({ drawer })}
+              onGalley={() => {
+                changeSettings({ drawer: settings.drawer && new Date(settings.drawer.until) <= new Date() ? undefined : settings.drawer });
+                setGalley(true);
+              }}
+            />
+          )}
+
           {view === "text" && storyboardOn && docNode && (
             <StoryboardView
               key={docNode.id}
@@ -981,6 +1403,9 @@ export default function App() {
               shots={shots}
               onChange={(list) => setStoryboards((b) => ({ ...b, [docNode.id]: list }))}
               ai={{ ollamaUrl: settings.ollamaUrl, model: settings.localModels.storyboard }}
+              onAiOutcome={(count, outcome, by) =>
+                logAi({ role: "sketch", by, about: docNode.id, what: t("storyboard.ai.logged", { count }), outcome })
+              }
             />
           )}
 
@@ -1051,7 +1476,7 @@ export default function App() {
 
         {showPanel && (
           <aside aria-label={t("panel.label")} className="flex min-h-0 flex-col border-l border-rule bg-chrome">
-            <div role="tablist" className="flex border-b border-rule px-2">
+            <div role="tablist" className="flex overflow-x-auto border-b border-rule px-1.5">
               {tabs.map((id) => (
                 <button
                   key={id}
@@ -1059,7 +1484,7 @@ export default function App() {
                   role="tab"
                   aria-selected={activeTab === id}
                   onClick={() => setTab(id)}
-                  className={`-mb-px inline-flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-[13.5px] ${
+                  className={`-mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 px-2 py-2.5 text-[13px] ${
                     activeTab === id
                       ? id === "proof"
                         ? "border-pencil-red font-medium"
@@ -1087,8 +1512,46 @@ export default function App() {
                   onChange={(v) => setNotes((n) => ({ ...n, [notePage.id]: v }))}
                 />
               )}
-              {activeTab === "research" && <ResearchPanel getSelection={getSelection} onSave={saveResearch} enabledAgents={settings.enabledAgents} />}
-              {activeTab === "advisor" && <AdvisorPanel />}
+              {activeTab === "versions" && docNode && isText(docNode) && (
+                <VersionsPanel
+                  key={docNode.id}
+                  title={docNode.title}
+                  versions={versions[docNode.id] ?? []}
+                  current={sceneText}
+                  toText={htmlToLines}
+                  onSnapshot={snapshot}
+                  onRestore={restoreVersion}
+                  onDelete={(vid) => setVersions((v) => ({ ...v, [docNode.id]: (v[docNode.id] ?? []).filter((x) => x.id !== vid) }))}
+                />
+              )}
+              {activeTab === "research" && (
+                <ResearchPanel
+                  getSelection={getSelection}
+                  onSave={saveResearch}
+                  enabledAgents={settings.enabledAgents}
+                  ask={research}
+                  onOpenPassage={openPassage}
+                  onSetupAgent={(id) => {
+                    setSettingsSection(id === "manuscript" || id === "ollama" ? "local" : "agents");
+                    setSettingsOpen(true);
+                  }}
+                />
+              )}
+              {activeTab === "advisor" && (
+                <AdvisorPanel
+                  key={docIdRef.current}
+                  sceneId={docIdRef.current}
+                  context={advisorContext}
+                  ollamaUrl={settings.ollamaUrl}
+                  model={settings.localModels.advisor}
+                  readsProject={settings.advisorReadsProject}
+                  onReadsProject={(advisorReadsProject) => changeSettings({ advisorReadsProject })}
+                  onSetupAi={setupAi}
+                  onAdvice={(persona, by, question) =>
+                    logAi({ role: "advisor", by, about: docIdRef.current, what: `${t(`advisor.personas.${persona}`)}: ${question.length > 60 ? `${question.slice(0, 58)}…` : question}`, outcome: "proposed" })
+                  }
+                />
+              )}
               {activeTab === "proof" && (
                 <ProofPanel
                   proofs={sceneProofs}
@@ -1100,6 +1563,12 @@ export default function App() {
                   }}
                   onAccept={handleAccept}
                   onKeep={handleKeep}
+                  onSeen={handleKeep}
+                  checks={checks}
+                  onRun={(k) => void runCheck(k)}
+                  onCancel={cancelCheck}
+                  onSetupAi={setupAi}
+                  canRun={!!docNode && isText(docNode) && (wordCounts[docIdRef.current] ?? 0) > 0}
                 />
               )}
             </div>
@@ -1118,6 +1587,14 @@ export default function App() {
         onPrintLayout={(printLayout) => changeSettings({ printLayout })}
         epubLayout={settings.epubLayout}
         onEpubLayout={(epubLayout) => changeSettings({ epubLayout })}
+      />
+
+      <SearchDialog
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        docs={searchDocs}
+        onReplace={applyReplacements}
+        onOpen={(id, text) => openQuote(id, text)}
       />
 
       <ImportDialog file={importFile} onClose={() => setImportFile(null)} onImport={doImport} />
