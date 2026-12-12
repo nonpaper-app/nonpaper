@@ -141,7 +141,7 @@ function merge(line: Run[]): Run[] {
   const out: Run[] = [];
   for (const r of line) {
     const last = out[out.length - 1];
-    if (last && !!last.italic === !!r.italic && !!last.bold === !!r.bold) last.text += r.text;
+    if (last && !!last.italic === !!r.italic && !!last.bold === !!r.bold && last.rev === r.rev) last.text += r.text;
     else out.push({ ...r });
   }
   return out;

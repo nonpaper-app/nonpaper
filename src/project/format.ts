@@ -9,6 +9,7 @@ import type { EpubLayout, PrintLayout } from "../export/layout";
 import { emptyTimeline, type Timeline } from "../timeline/types";
 import type { AiEvent } from "../ai/log";
 import type { CoverDesign } from "../cover/design";
+import type { Production } from "../screenplay/production";
 import type { PublishInfo } from "../publish/package";
 
 /**
@@ -54,6 +55,8 @@ export interface ProjectSettings {
   cover?: CoverDesign;
   /** Store details for publishing: description, keywords, categories, ISBN. */
   publish?: PublishInfo;
+  /** Screenplay production draft: revisions in colour, locked pages and scene numbers. */
+  production?: Production;
 }
 
 export type ProjectKind = "novel" | "screenplay";

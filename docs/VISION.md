@@ -237,7 +237,12 @@ Il guardiano del faro.non/
 - A project is a **Novel** or a **Screenplay**, chosen in New project; both samples can be opened from the project menu to see the difference.
 - Screenplay editor: Courier Prime, industry layout; elements Scene heading, Action, Character, Parenthetical, Dialogue, Transition. Enter moves to the element that usually follows, Tab / Shift-Tab cycle the element, typing `INT. ` / `EXT. ` / `EST. ` makes a scene heading and an all-caps line ending in `:` a transition. Character cues complete from the Characters section (`bru` + Enter → `BRUNO`). A new scene heading inside a scene splits it: a new scene appears in the binder, named after its heading. The status bar estimates pages and minutes (≈ 55 lines a page, a page a minute).
 - Storyboard: a view next to Page, per scene. Each shot has a 16:9 frame to sketch in freehand (mouse, pen or finger) or a photo, framing (extreme long … POV), camera move, duration in seconds and a description, which can be taken from a line of the script. Shots can be reordered. The Animatic plays the shots for their duration with a proportional timeline.
-- Still to do: dual dialogue, revision colours, locked pages, Excalidraw as an alternative frame editor.
+- **Production drafts** (done 12 December 2026, `src/screenplay/production.ts`):
+  - **Dual dialogue**: a cue marked "Dual" speaks with the one before; Fountain `^`, Final Draft `<DualDialogue>`, two columns in the PDF and a borderless table in the DOCX.
+  - **Revisions in colour**, in WGA order (blue, pink, yellow, green, goldenrod, buff, salmon, cherry). Text typed during a revision carries its colour (underlined in the editor). In the PDF, changed lines get a `*` in the right margin, changed pages are headed by their revision and date, the title page lists the revisions, and "only the revised pages" prints what a production sends out.
+  - **Locked pages and scene numbers**: every screenplay paragraph gets a lasting id; the lock records which paragraphs start each page and the order of scenes. Afterwards new scenes are 12A, 12B (A1 before the first), cut scenes stay as OMITTED, text that no longer fits page 23 goes to 23A, an emptied page prints as OMITTED, and the paper size stays the locked one.
+  - **Screenplay DOCX** in the same layout (Courier, 1.5 in margin, cues and dialogue by indent, page numbers from page 2). Word repaginates, so revision stars and locked numbers are in the PDF only.
+- Still to do: deleted text marked as revised (today only added text is), Excalidraw as an alternative frame editor.
 
 ## AI help with storyboards and drawings (10 December 2026)
 
