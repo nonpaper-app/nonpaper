@@ -353,6 +353,11 @@
       "ghostHint": "In Ghost: Settings › Integrations › Add custom integration, then copy the Admin API key. It works in the desktop app.",
       "mastodonHint": "On your Mastodon server: Preferences › Development › New application, with the write:statuses scope; copy the access token.",
       "blueskyHint": "In Bluesky: Settings › Privacy and security › App passwords. Do not use your account password."
+    },
+    "sync": {
+      "intro": "Sync: put the .non project in a shared folder (iCloud Drive, Dropbox, Syncthing…) and open it on each device. Nonpaper reads the changes that arrive from the others and, if the same text changes in two places, keeps both versions.",
+      "device": "Name of this device",
+      "deviceHint": "How the other devices with the same project open see this one."
     }
   },
   "pdf": {
@@ -1382,5 +1387,14 @@
     "posted": "Posted on {{name}}.",
     "open": "Open",
     "missing": "Something is missing in this account's settings (Settings › Connections)."
+  },
+  "sync": {
+    "updated": "Updated with changes made on another device.",
+    "conflicts_one": "A text was also changed on another device: its version is in Versions.",
+    "conflicts_other": "{{count}} texts were also changed on another device: their versions are in Versions (or in the conflicts/ folder).",
+    "theirs": "From the other device",
+    "others_one": "Also open on: {{names}}",
+    "others_other": "Also open on: {{names}}",
+    "othersHint": "Avoid writing the same scene in two places: if it happens, Nonpaper keeps both versions."
   }
 }

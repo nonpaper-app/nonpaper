@@ -4,7 +4,7 @@
  * rename, move and delete, all on an in-memory folder that behaves like the File System Access API.
  */
 import { describe, expect, it } from "vitest";
-import { loadProject, newSaveState, NotAProjectError, saveProject, type ProjectData } from "./format";
+import { announce, conflictHtml, externalChanges, leave, loadProject, newSaveState, NotAProjectError, othersHere, saveProject, type ProjectData } from "./format";
 import {
   initialConceptMaps,
   initialDocs,
@@ -452,5 +452,81 @@ describe("the .non format", () => {
     const f = await other.getFileHandle("project.json", { create: true });
     f.data = new Blob([JSON.stringify({ format: "something-else" })]);
     await expect(loadProject(asRoot(other))).rejects.toBeInstanceOf(NotAProjectError);
+  });
+
+  describe("two devices sharing the folder", () => {
+    const sceneId = () => initialSections[0].nodes.flatMap(function all(n): typeof n[] { return [n, ...(n.children ?? []).flatMap(all)]; }).find((n) => n.kind === "scene")!.id;
+
+    it("writes only what changed", async () => {
+      const dir = new MemDir();
+      const state = newSaveState();
+      const p = novel();
+      await saveProject(asRoot(dir), p, state);
+      const writes: string[] = [];
+      const real = dir.getFileHandle.bind(dir);
+      dir.getFileHandle = async (name, o) => (o?.create && writes.push(name), real(name, o));
+      await saveProject(asRoot(dir), p, state);
+      expect(writes).toEqual([]);
+    });
+
+    it("writes nothing when a project is opened and saved again, so two devices never echo each other", async () => {
+      for (const make of [novel, screenplay]) {
+        const dir = new MemDir();
+        await saveProject(asRoot(dir), make(), newSaveState());
+        const { data, state } = await loadProject(asRoot(dir));
+        await saveProject(asRoot(dir), data, state); // the first save may tidy what another program wrote
+        const again = await loadProject(asRoot(dir));
+        const before = new Map(again.state.known);
+        await saveProject(asRoot(dir), again.data, again.state);
+        const rewritten = [...again.state.known].filter(([path, text]) => before.get(path) !== text).map(([path]) => path);
+        expect(rewritten).toEqual([]);
+      }
+    });
+
+    it("sees another device's change, and keeps both texts when both changed", async () => {
+      const dir = new MemDir();
+      const id = sceneId();
+      const a = novel();
+      await saveProject(asRoot(dir), a, newSaveState());
+      // Device B opens the project, device A keeps writing.
+      const b = await loadProject(asRoot(dir));
+      const stateA = (await loadProject(asRoot(dir))).state;
+      expect(await externalChanges(asRoot(dir), b.state)).toEqual([]);
+      a.docs[id] = "<p>Scritto sul portatile.</p>";
+      expect((await saveProject(asRoot(dir), a, stateA)).conflicts).toEqual([]);
+      const changed = await externalChanges(asRoot(dir), b.state);
+      expect(changed).toHaveLength(1);
+      expect(changed[0]).toMatch(/\.md$/);
+      // B had changed the same scene before seeing it: B's text is saved, A's is handed back.
+      b.data.docs[id] = "<p>Scritto sul fisso.</p>";
+      const { conflicts } = await saveProject(asRoot(dir), b.data, b.state);
+      expect(conflicts).toHaveLength(1);
+      expect(conflicts[0].nodeId).toBe(id);
+      expect(conflictHtml(conflicts[0])).toContain("Scritto sul portatile.");
+      expect((await loadProject(asRoot(dir))).data.docs[id]).toContain("Scritto sul fisso.");
+    });
+
+    it("keeps the other device's file aside when it is not an item's text", async () => {
+      const dir = new MemDir();
+      const a = novel();
+      await saveProject(asRoot(dir), a, newSaveState());
+      const b = await loadProject(asRoot(dir));
+      const stateA = (await loadProject(asRoot(dir))).state;
+      await saveProject(asRoot(dir), { ...a, notes: { x: "dal portatile" } }, stateA);
+      const { conflicts } = await saveProject(asRoot(dir), { ...b.data, notes: { x: "dal fisso" } }, b.state);
+      expect(conflicts.map((c) => c.path)).toEqual(["notebook.json"]);
+      expect(await dir.read(conflicts[0].keptAs!)).toContain("dal portatile");
+    });
+
+    it("tells which other devices have the project open", async () => {
+      const dir = new MemDir();
+      await announce(asRoot(dir), { id: "mac", name: "Mac di Anna" });
+      await announce(asRoot(dir), { id: "pc", name: "PC dello studio" });
+      expect((await othersHere(asRoot(dir), "mac")).map((d) => d.name)).toEqual(["PC dello studio"]);
+      // Gone quiet for two minutes: closed, or asleep.
+      expect(await othersHere(asRoot(dir), "mac", Date.now() + 120_000)).toEqual([]);
+      await leave(asRoot(dir), "pc");
+      expect(await othersHere(asRoot(dir), "mac")).toEqual([]);
+    });
   });
 });
