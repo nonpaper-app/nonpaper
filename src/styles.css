@@ -232,8 +232,26 @@ html.theme-shift * {
   transition: background-color 160ms ease;
 }
 
+/* Notes without a correction: the historian's in blue pencil, the repetitions in plain graphite. */
+.proof[data-proof-kind="anachronism"] {
+  text-decoration: underline dotted var(--color-pencil-blue);
+  text-decoration-thickness: 2px;
+}
+.proof[data-proof-kind="echo"],
+.proof[data-proof-kind="adverb"],
+.proof[data-proof-kind="tic"] {
+  text-decoration: underline dashed var(--color-graphite);
+  text-decoration-thickness: 1px;
+}
+
 .mode-revision .proof:hover {
   background: var(--color-red-wash);
+}
+
+/* A passage opened from «your manuscript» glows for a moment, so the eye finds it. */
+.passage-flash {
+  background: var(--color-blue-wash);
+  transition: background-color 1.2s ease;
 }
 
 /* With the door closed the proofreader's marks are hidden: you just write. */

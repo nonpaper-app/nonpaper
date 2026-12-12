@@ -28,6 +28,8 @@ interface Props {
   onChange: (shots: Shot[]) => void;
   /** Where the shot proposals come from: the local model assigned to storyboards, if any. */
   ai: { ollamaUrl: string; model?: string };
+  /** For the AI log: shots kept or discarded, and the model that proposed them. */
+  onAiOutcome?: (count: number, outcome: "kept" | "discarded", by: string) => void;
 }
 
 type Proposals =
@@ -57,7 +59,7 @@ function sceneLines(html: string): string[] {
 
 const fmtSeconds = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 
-export function StoryboardView({ heading, sceneHtml, shots, onChange, ai }: Props) {
+export function StoryboardView({ heading, sceneHtml, shots, onChange, ai, onAiOutcome }: Props) {
   const { t } = useTranslation();
   const [mode, setMode] = useState<"grid" | "animatic">("grid");
   const [proposals, setProposals] = useState<Proposals | null>(null);
@@ -83,11 +85,13 @@ export function StoryboardView({ heading, sceneHtml, shots, onChange, ai }: Prop
   const keep = (list: Shot[]) => {
     if (proposals?.state !== "ready") return;
     onChange([...shots, ...list]);
+    onAiOutcome?.(list.length, "kept", proposals.by);
     const left = proposals.shots.filter((p) => !list.includes(p));
     setProposals(left.length ? { ...proposals, shots: left } : null);
   };
   const discard = (p: Shot) => {
     if (proposals?.state !== "ready") return;
+    onAiOutcome?.(1, "discarded", proposals.by);
     const left = proposals.shots.filter((x) => x !== p);
     setProposals(left.length ? { ...proposals, shots: left } : null);
   };
@@ -149,7 +153,10 @@ export function StoryboardView({ heading, sceneHtml, shots, onChange, ai }: Prop
           proposals={proposals}
           onKeep={keep}
           onDiscard={discard}
-          onDiscardAll={() => setProposals(null)}
+          onDiscardAll={() => {
+            if (proposals.state === "ready") onAiOutcome?.(proposals.shots.length, "discarded", proposals.by);
+            setProposals(null);
+          }}
           onRetry={propose}
         />
       )}

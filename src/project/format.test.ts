@@ -134,6 +134,9 @@ const novel = (): ProjectData => ({
   storyboards: {},
   media: {},
   timeline: clone(sampleTimeline),
+  versions: {},
+  aiLog: [],
+  submissions: [],
 });
 
 const screenplay = (): ProjectData => ({
@@ -185,6 +188,24 @@ async function expectSameAsFresh(before: ProjectData, after: ProjectData) {
 /* ---------- Tests ---------- */
 
 describe("the .non format", () => {
+  it("keeps scene versions, the AI log and submissions", async () => {
+    const p: ProjectData = {
+      ...novel(),
+      settings: { ...novel().settings, tics: "improvvisamente", advisorReadsProject: true, drawer: { since: "2026-12-01", until: "2026-12-15" } },
+      versions: { "sc-molo": [{ id: "v1", at: "2026-12-10T10:00:00.000Z", label: "prima", html: "<p>La bora <em>arrivò</em>.</p>" }] },
+      aiLog: [{ id: "ai-1", at: "2026-12-10T10:00:00.000Z", role: "proofreader", by: "gemma4:12b", what: "qual'è → qual è", outcome: "accepted", chars: 6 }],
+      submissions: [{ id: "s1", to: "Adelphi", kind: "publisher", what: "manoscritto", sent: "2026-11-02", status: "waiting" }],
+    };
+    const dir = new MemDir();
+    await saveProject(asRoot(dir), p, newSaveState());
+    const { data } = await loadProject(asRoot(dir));
+    expect(data.settings).toEqual(p.settings);
+    expect(data.aiLog).toEqual(p.aiLog);
+    expect(data.submissions).toEqual(p.submissions);
+    expect(data.versions["sc-molo"][0].label).toBe("prima");
+    expect(visible(data.versions["sc-molo"][0].html)).toBe("La bora arrivò.");
+  });
+
   it("opens the sample novel as it was saved", async () => {
     const p = novel();
     const dir = new MemDir();

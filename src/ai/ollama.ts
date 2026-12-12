@@ -60,7 +60,7 @@ export async function ollamaGenerate(
   prompt: string,
   signal?: AbortSignal,
   /** `format`: a JSON schema the answer must follow (Ollama structured outputs). */
-  opts: { format?: object; temperature?: number } = {},
+  opts: { format?: object; temperature?: number; numCtx?: number } = {},
 ) {
   const r = await fetch(`${trim(url)}/api/generate`, {
     method: "POST",
@@ -70,12 +70,57 @@ export async function ollamaGenerate(
       stream: false,
       think: false,
       ...(opts.format ? { format: opts.format } : {}),
-      options: { temperature: opts.temperature ?? 0.1 },
+      options: { temperature: opts.temperature ?? 0.1, ...(opts.numCtx ? { num_ctx: opts.numCtx } : {}) },
     }),
     signal,
   });
   if (!r.ok) throw new Error(await r.text());
   return ((await r.json()) as { response: string }).response.trim();
+}
+
+export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
+
+/** A chat answer streamed word by word, so a long comment starts appearing at once. Returns the whole text. */
+export async function ollamaChat(
+  url: string,
+  model: string,
+  messages: ChatMessage[],
+  onText: (soFar: string) => void,
+  signal?: AbortSignal,
+  opts: { temperature?: number; numCtx?: number } = {},
+) {
+  const r = await fetch(`${trim(url)}/api/chat`, {
+    method: "POST",
+    body: JSON.stringify({
+      model,
+      messages,
+      stream: true,
+      think: false,
+      options: { temperature: opts.temperature ?? 0.4, ...(opts.numCtx ? { num_ctx: opts.numCtx } : {}) },
+    }),
+    signal,
+  });
+  if (!r.ok || !r.body) throw new Error(await r.text());
+  const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buf = "";
+  let text = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += value;
+    const lines = buf.split("\n");
+    buf = lines.pop() ?? "";
+    for (const line of lines) {
+      if (!line.trim()) continue;
+      const ev = JSON.parse(line) as { message?: { content?: string }; error?: string };
+      if (ev.error) throw new Error(ev.error);
+      if (ev.message?.content) {
+        text += ev.message.content;
+        onText(text);
+      }
+    }
+  }
+  return text.trim();
 }
 
 /* ---------- Downloads: they live outside components, so closing Settings doesn't interrupt them. ---------- */

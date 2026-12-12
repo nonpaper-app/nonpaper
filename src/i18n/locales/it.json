@@ -44,7 +44,8 @@
     "research": "Ricerca",
     "advisor": "Consulente",
     "proof": "Bozze",
-    "notes": "Taccuino"
+    "notes": "Taccuino",
+    "versions": "Versioni"
   },
   "research": {
     "intro": "Fai una domanda a più agent insieme e confronta le risposte. Salva nella Ricerca solo ciò che ti serve.",
@@ -57,7 +58,6 @@
     "sources": "Fonti",
     "save": "Salva",
     "saved": "Salvata",
-    "sample": "Risposte di esempio: nessun provider è ancora collegato.",
     "noAgents": "Nessun agent",
     "savedNoteTitle": "{{agent}}: {{question}}",
     "ask_one": "Chiedi a {{count}} agent",
@@ -65,7 +65,14 @@
     "answering": "{{done}} di {{count}} agent hanno risposto",
     "answered_one": "Ha risposto {{count}} agent",
     "answered_other": "Hanno risposto {{count}} agent",
-    "saveHint": "Salva questa risposta nella Ricerca del progetto"
+    "saveHint": "Salva questa risposta nella Ricerca del progetto",
+    "manuscript": "Il tuo manoscritto",
+    "noKey": "Manca la chiave API di questo servizio.",
+    "noLocal": "Serve l'AI locale (Ollama).",
+    "setup": "Aggiungila",
+    "error": "Non ha risposto: {{error}}",
+    "notFound": "Non l'ho trovato nel manoscritto.",
+    "passagesOnly": "Senza AI locale ti mostro i passi che ne parlano:"
   },
   "advisor": {
     "intro": "Il consulente commenta e fa domande. Non riscrive il tuo testo.",
@@ -73,30 +80,78 @@
     "personas": {
       "editor": "Editor severo",
       "beta": "Lettore beta",
-      "continuity": "Continuità"
+      "continuity": "Continuità",
+      "dialogue": "Dialoghi"
     },
     "placeholder": "Chiedi un parere su questa scena…",
     "ask": "Chiedi un parere",
     "thinking": "Sta leggendo la scena…",
     "you": "Tu",
-    "sample": "Parere di esempio: nessun provider è ancora collegato."
+    "personaHints": {
+      "editor": "Struttura, tensione, cosa spiega troppo",
+      "beta": "Cosa ha provato leggendo, dove si è perso",
+      "continuity": "Contraddizioni con schede, luoghi e timeline",
+      "dialogue": "Come parla ogni personaggio, chi suona uguale"
+    },
+    "readsProject": "Può leggere schede, luoghi e timeline",
+    "readsProjectHint": "Serve a Continuità e Dialoghi. Resta tutto sul tuo computer.",
+    "defaultQuestion": "Cosa ne pensi di questa scena?",
+    "stop": "Interrompi",
+    "noModel": "Il consulente usa l'AI locale: scarica un modello in Ollama e lavora senza far uscire il testo dal computer.",
+    "error": "Non ha potuto rispondere: {{error}}"
   },
   "proof": {
     "intro": "Il correttore segna, tu decidi. Niente cambia finché non accetti.",
     "accept": "Accetta",
     "keep": "Lascia com'è",
     "keepHint": "Stet: la tua versione resta",
-    "accepted": "Accettata",
-    "kept": "Lasciata com'è",
-    "gone": "Il testo è cambiato: correzione superata",
     "open_one": "{{count}} correzione da vedere",
     "open_other": "{{count}} correzioni da vedere",
     "none": "Nessuna correzione aperta in questa scena.",
     "kinds": {
       "typo": "Refuso",
       "accent": "Accento",
-      "consistency": "Coerenza dei nomi"
-    }
+      "consistency": "Coerenza dei nomi",
+      "grammar": "Grammatica",
+      "punctuation": "Punteggiatura",
+      "anachronism": "Anacronismo",
+      "echo": "Ripetizione",
+      "adverb": "Avverbio in -mente",
+      "tic": "Parola tic"
+    },
+    "checks": "Controlli sulla scena",
+    "run": {
+      "proof": "Rileggi",
+      "proofHint": "L'AI locale cerca refusi, accenti, apostrofi e concordanze. Non tocca lo stile.",
+      "anachronism": "Anacronismi",
+      "anachronismHint": "L'AI locale cerca cose che nell'anno della storia non esistevano ancora.",
+      "repetition": "Ripetizioni",
+      "repetitionHint": "Parole ripetute a breve distanza, avverbi in -mente e le tue parole tic. Gira sul tuo computer, senza AI.",
+      "cancel": "Interrompi",
+      "reading": "Sto leggendo la scena…",
+      "progress": "Leggo la parte {{done}} di {{total}}…",
+      "clean": {
+        "proof": "Nessun errore trovato in questa scena.",
+        "anachronism": "Nessun anacronismo trovato.",
+        "repetition": "Nessuna ripetizione da segnalare."
+      },
+      "noModel": "Per questo serve l'AI locale: un modello scaricato in Ollama, gratis, che lavora senza far uscire il testo dal computer.",
+      "setup": "Prepara l'AI locale",
+      "error": "Non è andata: {{error}}"
+    },
+    "states": {
+      "open": "Da vedere",
+      "accepted": "Accettata",
+      "kept": "Lasciata com'è",
+      "seen": "Vista",
+      "gone": "Il testo è cambiato: segnalazione superata"
+    },
+    "seen": "Visto",
+    "since": "in uso dal {{year}}",
+    "remove": "(togli)",
+    "by": "Proposta da {{model}}",
+    "echoNote_one": "La stessa parola compare {{count}} parola prima.",
+    "echoNote_other": "La stessa parola compare {{count}} parole prima."
   },
   "footer": {
     "scene_one": "{{count}} parola nella scena",
@@ -171,7 +226,8 @@
     "maps": "Mappe",
     "places": "Luoghi",
     "storyboard": "Storyboard",
-    "timeline": "Linea del tempo"
+    "timeline": "Linea del tempo",
+    "book": "Il libro"
   },
   "theme": {
     "label": "Aspetto",
@@ -228,7 +284,11 @@
       "activeNow": "Adesso è notte: alle {{time}} torna {{theme}}.",
       "later": "Il Notturno parte alle {{time}}.",
       "always": "Hai scelto Notturno: resta acceso a ogni ora."
-    }
+    },
+    "agentModel": "Modello di {{agent}}",
+    "manuscriptAgent": "Risponde citando solo i passi del tuo libro. Usa l'AI locale; senza, ti mostra i passi.",
+    "tics": "Le mie parole tic",
+    "ticsHint": "Una per riga: le parole o i modi di dire che ti scappano troppo spesso («improvvisamente», «sembrò»). Il controllo delle ripetizioni li segna."
   },
   "pdf": {
     "loading": "Apro il PDF…",
@@ -485,7 +545,9 @@
       "error": "Il modello non ha risposto: {{error}}",
       "retry": "Riprova",
       "badge": "Proposta AI",
-      "badgeTitle": "Proposta da {{by}}, poi tenuta da te"
+      "badgeTitle": "Proposta da {{by}}, poi tenuta da te",
+      "logged_one": "{{count}} inquadratura",
+      "logged_other": "{{count}} inquadrature"
     }
   },
   "export": {
@@ -729,5 +791,238 @@
     "cardSynopsis": "Cosa succede",
     "removeCard": "Togli la scena",
     "focusHint": "Clic: mostra solo le sue scene. Doppio clic: rinomina"
+  },
+  "versions": {
+    "intro": "Salva una versione di «{{title}}» prima di riscriverla: potrai confrontarla e tornare indietro.",
+    "label": "Nome della versione",
+    "labelPlaceholder": "Nome (facoltativo)",
+    "save": "Salva versione",
+    "none": "Nessuna versione salvata di questa scena.",
+    "untitled": "Versione senza nome",
+    "same": "Uguale al testo di adesso.",
+    "stats": "{{added}} parole aggiunte, {{removed}} tolte da allora",
+    "added": "Aggiunto dopo",
+    "removed": "Tolto dopo",
+    "restore": "Torna a questa",
+    "restoreHint": "Il testo di adesso viene salvato come versione, così puoi tornarci",
+    "beforeRestore": "Prima di tornare indietro",
+    "delete": "Elimina questa versione"
+  },
+  "search": {
+    "open": "Cerca nel progetto",
+    "title": "Cerca e sostituisci",
+    "close": "Chiudi",
+    "find": "Cerca…",
+    "replaceWith": "Sostituisci con…",
+    "caseSensitive": "Maiuscole e minuscole",
+    "wholeWord": "Parola intera",
+    "count_one": "{{count}} risultato in {{docs}} documenti",
+    "count_other": "{{count}} risultati in {{docs}} documenti",
+    "done_one": "Sostituito {{count}} punto.",
+    "done_other": "Sostituiti {{count}} punti.",
+    "include": "Includi nella sostituzione",
+    "hint": "Togli la spunta ai punti da lasciare com'è. Clic su un risultato per aprirlo.",
+    "replace_one": "Sostituisci {{count}}",
+    "replace_other": "Sostituisci {{count}}"
+  },
+  "readAloud": {
+    "start": "Leggi ad alta voce (la selezione o tutta la scena)",
+    "stop": "Smetti di leggere"
+  },
+  "strip": {
+    "place": "Dove si svolge la scena",
+    "noPlace": "Nessun luogo",
+    "moonHint": "La fase della luna quella notte",
+    "moon": {
+      "new": "Luna nuova",
+      "waxing-crescent": "Luna crescente",
+      "first-quarter": "Primo quarto",
+      "waxing-gibbous": "Gibbosa crescente",
+      "full": "Luna piena",
+      "waning-gibbous": "Gibbosa calante",
+      "last-quarter": "Ultimo quarto",
+      "waning-crescent": "Luna calante"
+    },
+    "sun": "alba {{rise}}, tramonto {{set}}",
+    "sunHint": "Ora solare del luogo, calcolata",
+    "weatherAsk": "Che tempo faceva?",
+    "weatherLoading": "Cerco il meteo di quel giorno",
+    "weatherSource": "Dall'archivio storico di Open-Meteo (ERA5)",
+    "weatherNone": "meteo non disponibile",
+    "weatherTooOld": "L'archivio del meteo parte dal {{year}}",
+    "weatherError": "meteo non raggiungibile",
+    "weather": {
+      "clear": "Sereno",
+      "cloudy": "Nuvoloso",
+      "fog": "Nebbia",
+      "drizzle": "Pioviggine",
+      "rain": "Pioggia",
+      "snow": "Neve",
+      "storm": "Temporale"
+    },
+    "wind": "vento fino a {{speed}} km/h da {{from}}",
+    "age": "{{name}} {{age}} anni",
+    "agesHint": "Dalle date di nascita nelle schede dei personaggi",
+    "born": "Data di nascita",
+    "bornPlaceholder": "1895 o 1895-09-02"
+  },
+  "book": {
+    "label": "Strumenti per tutto il libro",
+    "tabs": {
+      "rhythm": "Ritmo",
+      "continuity": "Continuità",
+      "characters": "Personaggi",
+      "log": "Registro AI",
+      "submissions": "Invii",
+      "drawer": "Cassetto"
+    },
+    "noScenes": "Il manoscritto non ha ancora scene.",
+    "progress": "Leggo {{done}} di {{total}}…",
+    "rhythm": {
+      "title": "Il ritmo del libro",
+      "intro": "Scena per scena, nell'ordine di lettura: quanto è lunga, quanto sono lunghe le frasi, quanto spazio prende il dialogo. Dove il libro si siede, si vede.",
+      "words": "Parole",
+      "sentence": "Parole per frase",
+      "dialogue": "Dialogo",
+      "scene": "Scena",
+      "average": "media {{value}}",
+      "showTable": "Mostra i numeri",
+      "showChart": "Mostra i grafici",
+      "hint": "Clic su una barra per aprire la scena."
+    },
+    "continuity": {
+      "title": "Continuità",
+      "intro": "L'AI locale legge le schede e tutte le scene, annota cosa dicono dei personaggi e segnala ciò che non torna: occhi, età, mestieri, parentele. Le età le controllo io, con le date di nascita e quelle delle scene.",
+      "run": "Controlla tutto il libro",
+      "none": "Non ho trovato contraddizioni.",
+      "computed": "dalle date",
+      "age": "Qui {{who}} ha {{stated}} anni, ma con la data di nascita e quella della scena dovrebbe averne {{expected}}.",
+      "dismiss": "Non è un errore",
+      "logged_one": "{{count}} possibile contraddizione",
+      "logged_other": "{{count}} possibili contraddizioni"
+    },
+    "characters": {
+      "title": "Personaggi dal testo",
+      "intro": "L'AI locale cerca chi compare nel manoscritto e non ha ancora una scheda. Se tieni una proposta, la scheda nasce solo con le frasi del tuo libro che parlano di quel personaggio.",
+      "run": "Cerca i personaggi",
+      "none": "Hanno già tutti una scheda.",
+      "aliases": "Chiamato anche: {{names}}",
+      "first": "Compare in «{{scene}}»",
+      "scenes_one": "in {{count}} scena",
+      "scenes_other": "in {{count}} scene",
+      "keep": "Crea la scheda",
+      "discard": "Scarta",
+      "sheetIntro": "Dal manoscritto:",
+      "logged_one": "{{count}} personaggio proposto",
+      "logged_other": "{{count}} personaggi proposti"
+    },
+    "log": {
+      "title": "Registro dell'AI",
+      "intro": "Ogni proposta dell'AI in questo progetto: chi l'ha fatta, quando, e cosa hai deciso tu. Da qui esce il certificato di autorialità, da allegare per editori e concorsi.",
+      "certificate": "Scarica il certificato (PDF)",
+      "empty": "L'AI non ha ancora proposto niente in questo progetto.",
+      "stats": {
+        "total": "Proposte dell'AI",
+        "corrections": "Correzioni proposte",
+        "accepted": "Correzioni accettate",
+        "written": "Righe scritte dall'AI"
+      },
+      "when": "Quando",
+      "role": "Chi",
+      "what": "Cosa",
+      "outcome": "Esito",
+      "roles": {
+        "proofreader": "Correttore",
+        "advisor": "Consulente",
+        "researcher": "Ricercatore",
+        "sketch": "Storyboard",
+        "continuity": "Continuità",
+        "characters": "Personaggi"
+      },
+      "outcomes": {
+        "proposed": "Proposta",
+        "accepted": "Accettata",
+        "rejected": "Lasciato com'era",
+        "seen": "Vista",
+        "saved": "Salvata nella Ricerca",
+        "kept": "Tenuta",
+        "discarded": "Scartata",
+        "lapsed": "Superata"
+      }
+    },
+    "submissions": {
+      "title": "Invii",
+      "intro": "A chi hai mandato il manoscritto, quando, e cosa ti hanno risposto. Resta nel progetto, non in un foglio a parte.",
+      "add": "Nuovo invio",
+      "empty": "Nessun invio registrato.",
+      "summary_one": "{{count}} invio, {{waiting}} in attesa",
+      "summary_other": "{{count}} invii, {{waiting}} in attesa",
+      "to": "A chi",
+      "toPlaceholder": "Editore, agenzia, concorso…",
+      "kind": "Tipo",
+      "what": "Cosa",
+      "defaultWhat": "Manoscritto completo",
+      "sent": "Inviato il",
+      "status": "Stato",
+      "answered": "Risposta il",
+      "notes": "Note",
+      "delete": "Elimina questo invio",
+      "kinds": {
+        "publisher": "Editore",
+        "agent": "Agenzia",
+        "competition": "Concorso",
+        "other": "Altro"
+      },
+      "statuses": {
+        "waiting": "In attesa",
+        "requested": "Chiedono il completo",
+        "rejected": "Rifiutato",
+        "accepted": "Accettato",
+        "silent": "Nessuna risposta",
+        "withdrawn": "Ritirato"
+      }
+    },
+    "drawer": {
+      "title": "Il cassetto",
+      "intro": "Chiudi la bozza in un cassetto per qualche settimana, come consiglia Stephen King. Quando esce la rileggi impaginata come una bozza di stampa, con un altro carattere, e la vedi con occhi nuovi.",
+      "howLong": "Per quanto tempo",
+      "days_one": "{{count}} giorno",
+      "days_other": "{{count}} giorni",
+      "close": "Metti nel cassetto",
+      "closedUntil": "Il manoscritto è nel cassetto fino al {{date}}.",
+      "closedHint": "Intanto puoi lavorare a ricerche, personaggi e luoghi. Le scene aspettano.",
+      "openNow": "Apri lo stesso",
+      "ready": "La bozza è nel cassetto dal {{date}}: è ora di rileggerla.",
+      "readGalley": "Leggi la bozza di stampa",
+      "backToWork": "Torna a scrivere",
+      "orNow": "Oppure, anche senza cassetto:"
+    }
+  },
+  "galley": {
+    "back": "Torna a scrivere",
+    "hint": "Bozza di stampa: solo lettura",
+    "open": "Apri questa scena"
+  },
+  "certificate": {
+    "file": "certificato di autorialità",
+    "heading": "Certificato di autorialità",
+    "work": "«{{title}}»",
+    "workBy": "«{{title}}» di {{author}}",
+    "date": "Generato da Nonpaper il {{date}}",
+    "intro": "Questo documento riassume gli interventi dell'intelligenza artificiale nella scrittura di «{{title}}», come li ha registrati Nonpaper.",
+    "rule": "In Nonpaper l'AI non può scrivere nel testo. Può proporre correzioni, che l'autore accetta o rifiuta una per una; commentare e fare domande in un pannello a parte; rispondere a ricerche, che restano note separate dal manoscritto. Nessuna frase del libro è stata generata dall'AI.",
+    "numbersTitle": "In numeri",
+    "wordsTitle": "Il manoscritto",
+    "words_one": "Il manoscritto conta {{count}} parola.",
+    "words_other": "Il manoscritto conta {{count}} parole.",
+    "corrections": "Correzioni proposte dal correttore: {{proposed}}. Accettate dall'autore: {{accepted}} ({{chars}} caratteri in tutto). Rifiutate: {{rejected}}.",
+    "proposals_one": "{{count}} proposta",
+    "proposals_other": "{{count}} proposte",
+    "none": "In questo progetto l'AI non ha proposto nulla.",
+    "period": "Periodo: dal {{from}} al {{to}}.",
+    "modelsTitle": "Modelli e servizi usati",
+    "limits": "Il registro copre solo il lavoro fatto dentro Nonpaper: non può dire nulla di testi scritti o incollati da altri programmi. L'impronta qui sotto identifica la versione esatta del manoscritto a cui si riferisce il certificato: se il testo cambia, cambia anche l'impronta.",
+    "fingerprint": "Impronta del manoscritto (SHA-256)",
+    "footer": "Nonpaper è software libero (AGPL-3.0): chiunque può verificare come funziona."
   }
 }

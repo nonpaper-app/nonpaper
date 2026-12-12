@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Bot, Cpu, Languages, Mic, Minus, Palette, PenLine, Plus, SpellCheck, X } from "lucide-react";
 import { agents } from "../data/sample";
+import { defaultAgentModels } from "../ai/research";
 import { uiLanguages } from "../i18n";
 import { themePreview, themes, type NightSchedule, type Theme } from "../theme";
 import type { Settings, TextSize } from "../settings";
@@ -227,8 +228,10 @@ export function SettingsDialog({ open, startSection, onClose, theme, onTheme, ni
                           })
                         }
                       />
-                      <span className="w-24 text-[14px] font-medium">{a.name}</span>
-                      {a.local ? (
+                      <span className="w-24 text-[14px] font-medium">{a.id === "manuscript" ? t("research.manuscript") : a.name}</span>
+                      {a.id === "manuscript" ? (
+                        <span className="min-w-0 flex-1 text-[12.5px] text-graphite">{t("settings.manuscriptAgent")}</span>
+                      ) : a.local ? (
                         <input
                           aria-label={t("settings.ollamaUrl")}
                           value={settings.ollamaUrl}
@@ -244,6 +247,16 @@ export function SettingsDialog({ open, startSection, onClose, theme, onTheme, ni
                           value={settings.apiKeys[a.id] ?? ""}
                           onChange={(e) => onChange({ apiKeys: { ...settings.apiKeys, [a.id]: e.target.value } })}
                           className="min-w-0 flex-1 rounded-md border border-rule bg-transparent px-2.5 py-1 font-mono text-[12.5px] focus:border-pencil-blue focus:outline-none"
+                        />
+                      )}
+                      {!a.local && (
+                        <input
+                          aria-label={t("settings.agentModel", { agent: a.name })}
+                          title={t("settings.agentModel", { agent: a.name })}
+                          placeholder={defaultAgentModels[a.id]}
+                          value={settings.agentModels[a.id] ?? ""}
+                          onChange={(e) => onChange({ agentModels: { ...settings.agentModels, [a.id]: e.target.value } })}
+                          className="w-36 rounded-md border border-rule bg-transparent px-2.5 py-1 font-mono text-[12px] focus:border-pencil-blue focus:outline-none"
                         />
                       )}
                     </li>
@@ -266,6 +279,7 @@ export function SettingsDialog({ open, startSection, onClose, theme, onTheme, ni
           )}
 
           {section === "proof" && (
+            <>
             <Field label={t("settings.dictionary")} hint={t("settings.dictionaryHint")}>
               <textarea
                 value={settings.dictionary}
@@ -275,6 +289,16 @@ export function SettingsDialog({ open, startSection, onClose, theme, onTheme, ni
                 className="notebook w-full max-w-md resize-none rounded-md border border-rule bg-transparent px-3 font-book text-[15px] leading-[26px] focus:border-pencil-blue focus:outline-none"
               />
             </Field>
+            <Field label={t("settings.tics")} hint={t("settings.ticsHint")}>
+              <textarea
+                value={settings.tics}
+                onChange={(e) => onChange({ tics: e.target.value })}
+                rows={5}
+                aria-label={t("settings.tics")}
+                className="notebook w-full max-w-md resize-none rounded-md border border-rule bg-transparent px-3 font-book text-[15px] leading-[26px] focus:border-pencil-blue focus:outline-none"
+              />
+            </Field>
+            </>
           )}
         </div>
       </div>

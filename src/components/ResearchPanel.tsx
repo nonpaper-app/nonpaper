@@ -1,38 +1,44 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowUp, Check, ChevronDown, LoaderCircle, TextSelect } from "lucide-react";
-import { agents, defaultAgents, sampleAnswers, sampleQuestion, type SampleAnswer } from "../data/sample";
+import { agents, defaultAgents, sampleQuestion } from "../data/sample";
+import { MissingKeyError, type ResearchAnswer } from "../ai/research";
+import { parseSceneLink } from "../ai/ask";
 import { Menu } from "./Menu";
 
-type Answer = { agentId: string; answer: SampleAnswer | null; saved: boolean };
+type Answer = { agentId: string; answer: ResearchAnswer | null; error?: string; saved: boolean };
 type Exchange = { id: number; question: string; answers: Answer[] };
 
 interface Props {
   getSelection: () => string;
-  onSave: (agentName: string, question: string, answer: SampleAnswer) => void;
+  onSave: (agentName: string, question: string, answer: ResearchAnswer) => void;
   /** Agents enabled in Settings. */
   enabledAgents: string[];
+  ask: (agentId: string, question: string, signal: AbortSignal) => Promise<ResearchAnswer>;
+  /** Opens a passage of the manuscript cited by «your manuscript». */
+  onOpenPassage: (docId: string, paragraph: number) => void;
+  onSetupAgent: (agentId: string) => void;
 }
 
 // The conversation outlives the tab: switching to Notebook and back keeps it.
 let kept: { thread: Exchange[]; draft: string; chosen: string[] | null } = { thread: [], draft: sampleQuestion, chosen: null };
 
 /** Research as a notebook: questions and answers stay in order, you write at the bottom. */
-export function ResearchPanel({ getSelection, onSave, enabledAgents }: Props) {
+export function ResearchPanel({ getSelection, onSave, enabledAgents, ask: askAgent, onOpenPassage, onSetupAgent }: Props) {
   const { t } = useTranslation();
   const available = agents.filter((a) => enabledAgents.includes(a.id));
   const [thread, setThread] = useState<Exchange[]>(kept.thread);
   const [draft, setDraft] = useState(kept.draft);
   const [chosen, setChosen] = useState<string[]>(kept.chosen ?? defaultAgents.filter((id) => enabledAgents.includes(id)));
   const [openOld, setOpenOld] = useState<number[]>([]);
-  const timers = useRef<number[]>([]);
+  const aborts = useRef<AbortController[]>([]);
   const end = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     kept = { thread, draft, chosen };
   }, [thread, draft, chosen]);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => () => aborts.current.forEach((a) => a.abort()), []);
 
   // Grow the field with the text, up to a few lines.
   useEffect(() => {
@@ -42,6 +48,7 @@ export function ResearchPanel({ getSelection, onSave, enabledAgents }: Props) {
     el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
   }, [draft]);
 
+  const nameOf = (a: { id: string; name: string }) => (a.id === "manuscript" ? t("research.manuscript") : a.name);
   const picked = available.filter((a) => chosen.includes(a.id));
   const toggle = (id: string) => setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
 
@@ -52,26 +59,25 @@ export function ResearchPanel({ getSelection, onSave, enabledAgents }: Props) {
     setThread((th) => [...th, { id, question, answers: picked.map((a) => ({ agentId: a.id, answer: null, saved: false })) }]);
     setDraft("");
     setOpenOld([]);
-    // Simulates agents answering at different times, in parallel.
-    picked.forEach((a, i) =>
-      timers.current.push(
-        window.setTimeout(
-          () =>
-            setThread((th) =>
-              th.map((x) =>
-                x.id !== id ? x : { ...x, answers: x.answers.map((r) => (r.agentId === a.id ? { ...r, answer: sampleAnswers[a.id] } : r)) },
-              ),
-            ),
-          700 + i * 450 + Math.random() * 300,
-        ),
-      ),
-    );
+    // Every agent answers on its own time: each answer appears as soon as it arrives.
+    const settle = (agentId: string, patch: Partial<Answer>) =>
+      setThread((th) =>
+        th.map((x) => (x.id !== id ? x : { ...x, answers: x.answers.map((r) => (r.agentId === agentId ? { ...r, ...patch } : r)) })),
+      );
+    for (const a of picked) {
+      const ctrl = new AbortController();
+      aborts.current.push(ctrl);
+      askAgent(a.id, question, ctrl.signal).then(
+        (answer) => settle(a.id, { answer }),
+        (e: unknown) => settle(a.id, { error: e instanceof MissingKeyError ? "missing-key" : e instanceof Error ? e.message : String(e) }),
+      );
+    }
     requestAnimationFrame(() => end.current?.scrollIntoView({ block: "end" }));
   };
 
   const save = (ex: Exchange, r: Answer) => {
     if (!r.answer || r.saved) return;
-    onSave(agents.find((a) => a.id === r.agentId)!.name, ex.question, r.answer);
+    onSave(nameOf(agents.find((a) => a.id === r.agentId)!), ex.question, r.answer);
     setThread((th) =>
       th.map((x) => (x.id !== ex.id ? x : { ...x, answers: x.answers.map((y) => (y.agentId === r.agentId ? { ...y, saved: true } : y)) })),
     );
@@ -85,7 +91,7 @@ export function ResearchPanel({ getSelection, onSave, enabledAgents }: Props) {
         {thread.length === 0 ? (
           <p className="max-w-[34ch] pt-2 font-book text-[15.5px] leading-snug text-graphite italic">{t("research.intro")}</p>
         ) : (
-          <p className="mb-3 text-[12px] text-graphite">{t("research.sample")}</p>
+          <div className="mb-3" />
         )}
 
         {thread.map((ex, i) => {
@@ -102,7 +108,7 @@ export function ResearchPanel({ getSelection, onSave, enabledAgents }: Props) {
                 {ex.question}
               </button>
             );
-          const done = ex.answers.filter((r) => r.answer).length;
+          const done = ex.answers.filter((r) => r.answer || r.error).length;
           return (
             <section key={ex.id} aria-label={ex.question} className="pt-2">
               <h3 className="font-book text-[19px] leading-tight font-normal italic">{ex.question}</h3>
@@ -116,8 +122,11 @@ export function ResearchPanel({ getSelection, onSave, enabledAgents }: Props) {
                 {ex.answers.map((r) => (
                   <li key={r.agentId} className="mb-3.5 border-b border-rule pb-3.5">
                     <div className="mb-0.5 flex items-center justify-between">
-                      <span className="text-[12.5px] font-semibold">{agents.find((a) => a.id === r.agentId)!.name}</span>
-                      {r.answer ? (
+                      <span className="text-[12.5px] font-semibold">
+                        {nameOf(agents.find((a) => a.id === r.agentId)!)}
+                        {r.answer && r.answer.by !== "nonpaper" && <span className="ml-1.5 font-normal text-graphite/80">{r.answer.by}</span>}
+                      </span>
+                      {r.error ? null : r.answer ? (
                         <button
                           type="button"
                           onClick={() => save(ex, r)}
@@ -132,13 +141,46 @@ export function ResearchPanel({ getSelection, onSave, enabledAgents }: Props) {
                         <LoaderCircle size={13} className="animate-spin text-graphite" aria-label={t("research.asking")} />
                       )}
                     </div>
+                    {r.error && (
+                      <p className="arrive text-[13px] text-graphite">
+                        {r.error === "missing-key" ? (
+                          <>
+                            {t(r.agentId === "ollama" || r.agentId === "manuscript" ? "research.noLocal" : "research.noKey")}{" "}
+                            <button type="button" onClick={() => onSetupAgent(r.agentId)} className="underline underline-offset-2 hover:text-ink">
+                              {t("research.setup")}
+                            </button>
+                          </>
+                        ) : (
+                          t("research.error", { error: r.error })
+                        )}
+                      </p>
+                    )}
                     {r.answer && (
                       <div className="arrive">
-                        <p className="font-book text-[15.5px] leading-[1.45]">{r.answer.text}</p>
+                        {r.answer.text ? (
+                          <p className="font-book text-[15.5px] leading-[1.45]">{r.answer.text}</p>
+                        ) : (
+                          <p className="text-[13px] text-graphite">
+                            {r.answer.sources.length ? t("research.passagesOnly") : t("research.notFound")}
+                          </p>
+                        )}
                         {r.answer.sources.length > 0 && (
                           <p className="mt-1.5 text-[12px] text-graphite">
                             <span className="sr-only">{t("research.sources")}: </span>
-                            {r.answer.sources.map((s, si) => (
+                            {r.answer.sources.map((s, si) => {
+                              const passage = parseSceneLink(s.url);
+                              if (passage)
+                                return (
+                                  <button
+                                    key={s.url}
+                                    type="button"
+                                    onClick={() => onOpenPassage(passage.docId, passage.paragraph)}
+                                    className="mt-1 block text-left font-book text-[14px] leading-snug text-ink/85 hover:text-ink"
+                                  >
+                                    {s.title}
+                                  </button>
+                                );
+                              return (
                               <span key={s.url}>
                                 {si > 0 && ", "}
                                 <a
@@ -150,7 +192,8 @@ export function ResearchPanel({ getSelection, onSave, enabledAgents }: Props) {
                                   {s.title}
                                 </a>
                               </span>
-                            ))}
+                              );
+                            })}
                           </p>
                         )}
                       </div>
@@ -197,7 +240,7 @@ export function ResearchPanel({ getSelection, onSave, enabledAgents }: Props) {
             triggerClassName="inline-flex max-w-52 items-center gap-1 rounded-md bg-desk-deep px-2 py-0.5 text-[12.5px] hover:bg-rule aria-expanded:bg-rule"
             trigger={
               <>
-                <span className="truncate">{picked.length ? picked.map((a) => a.name).join(", ") : t("research.noAgents")}</span>
+                <span className="truncate">{picked.length ? picked.map(nameOf).join(", ") : t("research.noAgents")}</span>
                 <ChevronDown size={12} className="shrink-0" aria-hidden />
               </>
             }
@@ -213,7 +256,7 @@ export function ResearchPanel({ getSelection, onSave, enabledAgents }: Props) {
                   className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-[13.5px] hover:bg-desk-deep focus-visible:bg-desk-deep"
                 >
                   <Check size={13} className={chosen.includes(a.id) ? "" : "invisible"} aria-hidden />
-                  {a.name}
+                  {nameOf(a)}
                   {a.local && <span className="ml-auto pl-3 text-[12px] text-graphite">{t("research.local")}</span>}
                 </button>
               ))
