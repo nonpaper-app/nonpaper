@@ -55,6 +55,7 @@ import { epubDefault, presets } from "./export/layout";
 import { coverDefault } from "./cover/design";
 import { isbnValid } from "./publish/package";
 import { ZoteroPanel } from "./components/ZoteroPanel";
+import { ReferencePanel } from "./components/ReferencePanel";
 import type { ZoteroItem } from "./integrations/zotero";
 import type { FileKind } from "./publish/package";
 import type { Shot } from "./storyboard/types";
@@ -180,6 +181,7 @@ export default function App() {
   const [exportOpen, setExportOpen] = useState(false);
   const [settingsSection, setSettingsSection] = useState<string | undefined>(undefined);
   const [zoteroOpen, setZoteroOpen] = useState(false);
+  const [referenceOpen, setReferenceOpen] = useState(false);
   const [settings, setSettings] = useState<Settings>(defaultSettings);
   const [projectTitle, setProjectTitle] = useState(sampleTitle);
   // The sample project lives only in memory; a real project lives in a `.non` folder.
@@ -1659,9 +1661,26 @@ export default function App() {
                   }}
                 />
               )}
-              {activeTab === "research" && !zoteroOpen && (
+              {activeTab === "research" && referenceOpen && (
+                <ReferencePanel
+                  settings={settings}
+                  onBack={() => setReferenceOpen(false)}
+                  onLog={logAi}
+                  onKeep={({ blob, by, description }) => {
+                    const id = `md-${Date.now()}`;
+                    const title = description.length > 60 ? `${description.slice(0, 58)}…` : description;
+                    setSections((secs) => secs.map((s) => (s.id === "research" ? { ...s, nodes: [...s.nodes, { id, kind: "media", title, src: URL.createObjectURL(blob), mime: blob.type || "image/png", aiBy: by }] } : s)));
+                  }}
+                  onSetup={() => {
+                    setSettingsSection("images");
+                    setSettingsOpen(true);
+                  }}
+                />
+              )}
+              {activeTab === "research" && !zoteroOpen && !referenceOpen && (
                 <ResearchPanel
                   onZotero={() => setZoteroOpen(true)}
+                  onReference={() => setReferenceOpen(true)}
                   getSelection={getSelection}
                   onSave={saveResearch}
                   enabledAgents={settings.enabledAgents}

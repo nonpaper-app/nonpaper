@@ -19,6 +19,8 @@ export interface BinderNode {
   /** For attached files (photos, PDFs): local URL and type. */
   src?: string;
   mime?: string;
+  /** For a picture made by an image model: the model, so it is always shown as AI-generated. */
+  aiBy?: string;
   /** For places: position on the map (OpenStreetMap). */
   lat?: number;
   lng?: number;
