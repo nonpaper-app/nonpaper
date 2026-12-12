@@ -294,7 +294,14 @@ Export (project menu or ⌘E) builds the real file in the browser and previews i
 
 Checked in the prototype: 30 lines and at most 60 characters on every page of a 34-page cartella (and 8,640 × 14,400 twips of text area in DOCX); 27 lines × 65 characters in Shunn; the 14 × 21 book opens chapters on right-hand pages after a blank back of the title page, with running heads and outside folios on facing pages.
 
-Still to do: EPUB validated with epubcheck in CI, PDF/A for archives, the screenplay in DOCX, the desktop save dialog instead of a download.
+EPUB validated in CI (`.github/workflows/epubcheck.yml`, December 2026): `src/export/epubcheck.test.ts` builds three EPUBs from the sample project:
+- one with the reader's font;
+- one with a cover, the Literata font embedded and a drop cap;
+- an essay with footnotes and bibliography in Garamond.
+
+W3C epubcheck 5.4.0 then checks them, and any error or warning fails the run.
+
+Still to do: PDF/A for archives, the screenplay in DOCX, the desktop save dialog instead of a download.
 
 ## Covers (12 December 2026)
 

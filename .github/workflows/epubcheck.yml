@@ -1,0 +1,48 @@
+# Checks that the EPUBs Nonpaper makes are valid for the stores: builds some from the sample project
+# (src/export/epubcheck.test.ts) and runs W3C epubcheck on them. Any error or warning fails the run.
+name: EPUB
+
+on:
+  push:
+    branches: [main]
+    paths: ["src/export/**", "src/data/sample.ts", "package.json", "pnpm-lock.yaml", ".github/workflows/epubcheck.yml"]
+  pull_request:
+    paths: ["src/export/**", "src/data/sample.ts", "package.json", "pnpm-lock.yaml", ".github/workflows/epubcheck.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  EPUBCHECK_VERSION: "5.4.0"
+
+jobs:
+  epubcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: pnpm install --frozen-lockfile
+      - name: Build the sample EPUBs
+        run: EPUB_OUT=out/epub pnpm vitest run src/export/epubcheck.test.ts
+      - name: Get epubcheck
+        run: |
+          curl -sSL -o epubcheck.zip "https://github.com/w3c/epubcheck/releases/download/v${EPUBCHECK_VERSION}/epubcheck-${EPUBCHECK_VERSION}.zip"
+          unzip -q epubcheck.zip
+      - name: Check them
+        run: |
+          status=0
+          for f in out/epub/*.epub; do
+            echo "::group::$f"
+            java -jar "epubcheck-${EPUBCHECK_VERSION}/epubcheck.jar" --failonwarnings "$f" || status=1
+            echo "::endgroup::"
+          done
+          exit $status
