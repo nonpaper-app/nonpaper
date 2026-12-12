@@ -334,6 +334,8 @@ export const agents: Agent[] = [
   { id: "qwen", name: "Qwen" },
   { id: "kimi", name: "Kimi" },
   { id: "ollama", name: "Ollama", local: true },
+  // Any server with the OpenAI chat API (LM Studio, llama.cpp, vLLM…): the name comes from the interface strings.
+  { id: "custom", name: "" },
   // Answers from the book itself, by citing its passages: the name comes from the interface strings.
   { id: "manuscript", name: "", local: true },
 ];

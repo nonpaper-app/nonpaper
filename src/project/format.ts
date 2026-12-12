@@ -8,6 +8,8 @@ import { asHandle, isDesktop, pathOf, pickDesktopFolder } from "../desktop/tauri
 import type { EpubLayout, PrintLayout } from "../export/layout";
 import { emptyTimeline, type Timeline } from "../timeline/types";
 import type { AiEvent } from "../ai/log";
+import type { CoverDesign } from "../cover/design";
+import type { PublishInfo } from "../publish/package";
 
 /**
  * The `.non` project format: a folder that stays readable without Nonpaper.
@@ -28,6 +30,7 @@ import type { AiEvent } from "../ai/log";
  *     media/<slug>.<ext>              photos and PDFs
  *     media/<slug>.highlights.json    PDF highlights, next to their PDF
  *     media/storyboard/<shot>.<ext>   storyboard photos, referenced by path from the .storyboard.json
+ *     media/cover/art.<ext>           the cover picture, referenced by path from project.json (settings.cover)
  */
 
 export const FORMAT = "nonpaper";
@@ -47,6 +50,10 @@ export interface ProjectSettings {
   /** How the writer laid out the book for print and for ebook (export). */
   printLayout?: PrintLayout;
   epubLayout?: EpubLayout;
+  /** The cover: typography, colours, back text, print platform; its picture is in media/cover/. */
+  cover?: CoverDesign;
+  /** Store details for publishing: description, keywords, categories, ISBN. */
+  publish?: PublishInfo;
 }
 
 export type ProjectKind = "novel" | "screenplay";
@@ -336,7 +343,22 @@ export async function saveProject(root: FileSystemDirectoryHandle, p: ProjectDat
     written.add("script.fountain");
   }
 
-  const json: ProjectJson = { format: FORMAT, version: FORMAT_VERSION, title: p.title, kind: p.kind, settings: p.settings, sections };
+  // The cover picture is a real image file; project.json keeps only its path.
+  let settings = p.settings;
+  const art = p.settings.cover?.art;
+  if (art?.src.startsWith("data:")) {
+    const blob = dataUrlToBlob(art.src);
+    const artPath = `media/cover/art.${extFor(blob.type)}`;
+    const mark = `${art.src.length}:${art.src.slice(-48)}`;
+    if (state.mediaOnDisk.get(`cover:${artPath}`) !== mark) {
+      await writeFile(root, artPath, blob);
+      state.mediaOnDisk.set(`cover:${artPath}`, mark);
+    }
+    written.add(artPath);
+    settings = { ...settings, cover: { ...settings.cover!, art: { ...art, src: artPath } } };
+  }
+
+  const json: ProjectJson = { format: FORMAT, version: FORMAT_VERSION, title: p.title, kind: p.kind, settings, sections };
   await writeFile(root, "project.json", JSON.stringify(json, null, 2) + "\n");
   await writeFile(root, "notebook.json", JSON.stringify(p.notes, null, 2) + "\n");
   await writeFile(root, "boards.json", JSON.stringify(p.postits, null, 2) + "\n");
@@ -444,6 +466,19 @@ export async function loadProject(root: FileSystemDirectoryHandle): Promise<{ da
     );
 
   for (const s of json.sections) data.sections.push({ id: s.id, nodes: await restore(s.nodes) });
+  const art = data.settings.cover?.art;
+  if (art && !art.src.startsWith("data:")) {
+    const artPath = art.src;
+    const img = await readFile(root, artPath);
+    const ext = artPath.split(".").pop() ?? "";
+    const typed = img && !img.type ? new Blob([img], { type: `image/${ext.replace("jpg", "jpeg")}` }) : img;
+    if (typed) {
+      const src = await blobToDataUrl(typed);
+      data.settings = { ...data.settings, cover: { ...data.settings.cover!, art: { ...art, src } } };
+      state.written.add(artPath);
+      state.mediaOnDisk.set(`cover:${artPath}`, `${src.length}:${src.slice(-48)}`);
+    } else data.settings = { ...data.settings, cover: { ...data.settings.cover!, art: undefined } };
+  }
   if (json.kind === "screenplay") state.written.add("script.fountain");
   return { data, state };
 }

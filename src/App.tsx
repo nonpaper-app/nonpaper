@@ -50,6 +50,9 @@ import { sampleStoryboards } from "./data/sampleStoryboard";
 import { StoryboardView } from "./components/StoryboardView";
 import { ExportDialog } from "./components/ExportDialog";
 import { chaptersOf, type ExportSource } from "./export/source";
+import { epubDefault, presets } from "./export/layout";
+import { coverDefault } from "./cover/design";
+import type { FileKind } from "./publish/package";
 import type { Shot } from "./storyboard/types";
 import {
   createProjectFolder,
@@ -460,6 +463,8 @@ export default function App() {
         ...(settings.drawer && { drawer: settings.drawer }),
         ...(settings.printLayout && { printLayout: settings.printLayout }),
         ...(settings.epubLayout && { epubLayout: settings.epubLayout }),
+        ...(settings.cover && { cover: settings.cover }),
+        ...(settings.publish && { publish: settings.publish }),
       },
       sections,
       docs: docs.current,
@@ -496,7 +501,7 @@ export default function App() {
     setSaveStatus("pending");
     const id = window.setTimeout(() => void saveRef.current(), 1200);
     return () => window.clearTimeout(id);
-  }, [edits, sections, postits, timeline, notes, highlights, storyboards, versions, aiLog, submissions, settings.storyYear, settings.dailyGoal, settings.dictionary, settings.tics, settings.advisorReadsProject, settings.drawer, settings.manuscriptLanguage, settings.printLayout, settings.epubLayout, projectTitle]);
+  }, [edits, sections, postits, timeline, notes, highlights, storyboards, versions, aiLog, submissions, settings.storyYear, settings.dailyGoal, settings.dictionary, settings.tics, settings.advisorReadsProject, settings.drawer, settings.manuscriptLanguage, settings.printLayout, settings.epubLayout, settings.cover, settings.publish, projectTitle]);
 
   const applyProject = (data: ProjectData, sample = false) => {
     setProjectKind(data.kind);
@@ -522,7 +527,7 @@ export default function App() {
     setGalley(false);
     if (data.kind !== "screenplay") setSceneView("script");
     setProjectTitle(data.title);
-    setSettings((s) => ({ ...s, printLayout: undefined, epubLayout: undefined, tics: "", advisorReadsProject: false, drawer: undefined, ...data.settings }));
+    setSettings((s) => ({ ...s, printLayout: undefined, epubLayout: undefined, cover: undefined, publish: undefined, tics: "", advisorReadsProject: false, drawer: undefined, ...data.settings }));
     const counts = Object.fromEntries(Object.entries(data.docs).map(([id, html]) => [id, countWords(htmlToText(html))]));
     setWordCounts(counts);
     const scenes = data.sections.find((s) => s.id === "manuscript")?.nodes ?? [];
@@ -924,6 +929,7 @@ export default function App() {
       keys: settings.apiKeys,
       models: settings.agentModels,
       geminiFallback: settings.geminiFallback,
+      customUrl: settings.customAgentUrl,
       lang: i18n.language,
       ollamaUrl: settings.ollamaUrl,
       localModel,
@@ -1126,6 +1132,54 @@ export default function App() {
       storyboards,
       words: manuscriptWords,
     };
+  };
+  /** Pages and trim of the book as laid out for print: the spine of the cover depends on them. */
+  const bookPages = async () => {
+    const layout = settings.printLayout ?? presets[settings.manuscriptLanguage === "it" ? "cartella" : "shunn"];
+    const { manuscriptPdf } = await import("./export/manuscriptPdf");
+    const { PDFDocument } = await import("pdf-lib");
+    const bytes = await manuscriptPdf({ ...exportSource() }, layout, { by: "", aboutWords: () => "", charsAndCartelle: () => "" });
+    const pages = (await PDFDocument.load(bytes)).getPageCount();
+    return { pages, trim: { width: layout.page.width, height: layout.page.height } };
+  };
+  /** The files a store asks for, built from the latest text, the saved layouts and the cover. */
+  const bookFile = async (kind: FileKind): Promise<Uint8Array> => {
+    const src = exportSource();
+    const lng = src.language;
+    const nf = new Intl.NumberFormat(lng);
+    const text = { title: projectTitle, author: settings.author };
+    const design = settings.cover ?? coverDefault;
+    if (kind === "epub") {
+      const { toEpub } = await import("./export/epub");
+      const { ebookCoverBlob } = await import("./cover/render");
+      const jpeg = new Uint8Array(await (await ebookCoverBlob(design, text)).arrayBuffer());
+      const labels = {
+        contents: t("export.labels.contents", { lng }),
+        start: t("export.labels.start", { lng }),
+        landmarks: t("export.labels.landmarks", { lng }),
+        titlePage: t("export.labels.titlePage", { lng }),
+        summary: t("export.labels.a11ySummary", { lng }),
+        cover: t("export.labels.cover", { lng }),
+      };
+      return toEpub(src, settings.epubLayout ?? epubDefault, labels, jpeg);
+    }
+    if (kind === "coverJpg") {
+      const { ebookCoverBlob } = await import("./cover/render");
+      return new Uint8Array(await (await ebookCoverBlob(design, text)).arrayBuffer());
+    }
+    if (kind === "coverPdf") {
+      const { printCoverPdf } = await import("./cover/render");
+      const { coverGeometry } = await import("./cover/spec");
+      const book = await bookPages();
+      return printCoverPdf(design, text, coverGeometry({ platform: design.platform, trim: book.trim, pages: book.pages, paper: design.paper, ingramSpine: design.ingramSpine }));
+    }
+    const layout = settings.printLayout ?? presets[settings.manuscriptLanguage === "it" ? "cartella" : "shunn"];
+    const { manuscriptPdf } = await import("./export/manuscriptPdf");
+    return manuscriptPdf(src, layout, {
+      by: t("export.labels.by", { lng }),
+      aboutWords: (n) => t("export.labels.aboutWords", { n: nf.format(n), lng }),
+      charsAndCartelle: (chars, c) => t("export.labels.charsAndCartelle", { chars: nf.format(chars), count: c, lng }),
+    });
   };
   const written = Math.max(0, manuscriptWords - initialManuscriptWords.current);
   const openProofs = sceneProofs.filter((p) => proofStates[p.id] === "open").length;
@@ -1393,6 +1447,16 @@ export default function App() {
                 changeSettings({ drawer: settings.drawer && new Date(settings.drawer.until) <= new Date() ? undefined : settings.drawer });
                 setGalley(true);
               }}
+              title={projectTitle}
+              author={settings.author}
+              cover={settings.cover}
+              onCover={(cover) => changeSettings({ cover })}
+              bookPages={bookPages}
+              language={settings.manuscriptLanguage}
+              publish={settings.publish}
+              onPublish={(publish) => changeSettings({ publish })}
+              printLayout={settings.printLayout}
+              buildFile={bookFile}
             />
           )}
 
@@ -1588,6 +1652,11 @@ export default function App() {
         onPrintLayout={(printLayout) => changeSettings({ printLayout })}
         epubLayout={settings.epubLayout}
         onEpubLayout={(epubLayout) => changeSettings({ epubLayout })}
+        cover={async () => {
+          if (!settings.cover) return undefined;
+          const { ebookCoverBlob } = await import("./cover/render");
+          return new Uint8Array(await (await ebookCoverBlob(settings.cover, { title: projectTitle, author: settings.author })).arrayBuffer());
+        }}
       />
 
       <SearchDialog

@@ -25,6 +25,8 @@ interface Props {
   onPrintLayout: (l: PrintLayout) => void;
   epubLayout?: EpubLayout;
   onEpubLayout: (l: EpubLayout) => void;
+  /** The front cover as a JPEG, if the writer made one (Book › Cover). */
+  cover?: () => Promise<Uint8Array | undefined>;
 }
 
 const formats: Record<ExportSource["kind"], { id: Format; icon: LucideIcon; ext: string }[]> = {
@@ -43,7 +45,7 @@ const formats: Record<ExportSource["kind"], { id: Format; icon: LucideIcon; ext:
 };
 
 /** Export: pick a format and its standard, see the real result, save the file. */
-export function ExportDialog({ open, onClose, source, docs, author, onAuthor, printLayout, onPrintLayout, epubLayout, onEpubLayout }: Props) {
+export function ExportDialog({ open, onClose, source, docs, author, onAuthor, printLayout, onPrintLayout, epubLayout, onEpubLayout, cover }: Props) {
   const { t, i18n } = useTranslation();
   const ref = useRef<HTMLDialogElement>(null);
   const [src, setSrc] = useState<ExportSource | null>(null);
@@ -129,7 +131,8 @@ export function ExportDialog({ open, onClose, source, docs, author, onAuthor, pr
                 landmarks: t("export.labels.landmarks", { lng: lang }),
                 titlePage: t("export.labels.titlePage", { lng: lang }),
                 summary: t("export.labels.a11ySummary", { lng: lang }),
-              })),
+                cover: t("export.labels.cover", { lng: lang }),
+              }, await cover?.())),
             ],
             { type: "application/epub+zip" },
           );

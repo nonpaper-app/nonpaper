@@ -1,6 +1,11 @@
 import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Archive, BookUser, Check, ChevronDown, FileBadge, LoaderCircle, Plus, Send, Trash2, Waves, X } from "lucide-react";
+import { Archive, BookImage, BookUp, BookUser, Check, ChevronDown, FileBadge, LoaderCircle, Plus, Send, Trash2, Waves, X } from "lucide-react";
+import { CoverPanel } from "./CoverPanel";
+import { PublishPanel } from "./PublishPanel";
+import type { FileKind, PublishInfo } from "../publish/package";
+import type { PrintLayout } from "../export/layout";
+import type { CoverDesign } from "../cover/design";
 import { sceneStats } from "../text/pacing";
 import { checkContinuity, type Fact, type Issue } from "../ai/continuity";
 import { proposeCharacters, type CharacterProposal } from "../ai/characters";
@@ -9,11 +14,13 @@ import { summarize, type AiEvent, type AiRole } from "../ai/log";
 import type { Submission, SubmissionStatus } from "../project/format";
 import { Menu } from "./Menu";
 
-export type BookTab = "rhythm" | "continuity" | "characters" | "log" | "submissions" | "drawer";
+export type BookTab = "rhythm" | "continuity" | "characters" | "cover" | "publish" | "log" | "submissions" | "drawer";
 const tabs: { id: BookTab; icon: typeof Waves }[] = [
   { id: "rhythm", icon: Waves },
   { id: "continuity", icon: Check },
   { id: "characters", icon: BookUser },
+  { id: "cover", icon: BookImage },
+  { id: "publish", icon: BookUp },
   { id: "log", icon: FileBadge },
   { id: "submissions", icon: Send },
   { id: "drawer", icon: Archive },
@@ -47,6 +54,16 @@ interface Props {
   drawer?: { since: string; until: string };
   onDrawer: (d: { since: string; until: string } | undefined) => void;
   onGalley: () => void;
+  title: string;
+  author: string;
+  cover?: CoverDesign;
+  onCover: (c: CoverDesign) => void;
+  bookPages: () => Promise<{ pages: number; trim: { width: number; height: number } }>;
+  language: string;
+  publish?: PublishInfo;
+  onPublish: (p: PublishInfo) => void;
+  printLayout?: PrintLayout;
+  buildFile: (kind: FileKind) => Promise<Uint8Array>;
 }
 
 /** The whole book at once: what can only be seen from above, never by reading one scene. */
@@ -75,6 +92,28 @@ export function BookView(props: Props) {
           {props.tab === "rhythm" && <Rhythm scenes={props.scenes} onOpen={props.onOpen} />}
           {props.tab === "continuity" && <Continuity {...props} />}
           {props.tab === "characters" && <Characters {...props} />}
+          {props.tab === "cover" && (
+            <CoverPanel
+              title={props.title}
+              author={props.author}
+              cover={props.cover}
+              onCover={props.onCover}
+              bookPages={props.bookPages}
+            />
+          )}
+          {props.tab === "publish" && (
+            <PublishPanel
+              title={props.title}
+              author={props.author}
+              language={props.language}
+              info={props.publish}
+              onInfo={props.onPublish}
+              cover={props.cover}
+              printLayout={props.printLayout}
+              build={props.buildFile}
+              onCover={() => props.onTab("cover")}
+            />
+          )}
           {props.tab === "log" && <Log log={props.aiLog} onCertificate={props.onCertificate} />}
           {props.tab === "submissions" && <Submissions list={props.submissions} onChange={props.onSubmissions} />}
           {props.tab === "drawer" && <Drawer drawer={props.drawer} onDrawer={props.onDrawer} onGalley={props.onGalley} />}

@@ -31,6 +31,7 @@ export const defaultAgentModels: Record<string, string> = {
   deepseek: "deepseek-chat",
   qwen: "qwen-plus",
   kimi: "kimi-latest",
+  custom: "",
 };
 
 const openAiCompatible: Record<string, string> = {
@@ -215,6 +216,18 @@ async function askCompatible(agent: string, question: string, key: string, model
   return { text: text.replace(/\[\d+\]/g, "").trim(), sources: uniq(sources), by: data.model ?? model };
 }
 
+/** Any server that speaks the OpenAI chat API: LM Studio, llama.cpp, vLLM, a provider not listed here. No web search. */
+async function askCustom(question: string, url: string, key: string, model: string, lang: string, signal?: AbortSignal): Promise<ResearchAnswer> {
+  const base = url.trim().replace(/\/+$/, "").replace(/\/chat\/completions$/, "");
+  const data = await postJson(
+    `${base}/chat/completions`,
+    { model, messages: [{ role: "system", content: `${researchSystem(lang)}\nYou cannot browse the web: say so when the answer needs checking.` }, { role: "user", content: question }] },
+    key ? { authorization: `Bearer ${key}` } : {},
+    signal,
+  );
+  return { text: String(data.choices?.[0]?.message?.content ?? "").trim(), sources: [], by: data.model ?? model, unverified: true };
+}
+
 export interface AskOptions {
   keys: Record<string, string>;
   models: Record<string, string>;
@@ -222,6 +235,8 @@ export interface AskOptions {
   ollamaUrl: string;
   /** When Gemini is out of quota, ask Flash-Lite instead. Off unless the writer turns it on. */
   geminiFallback?: boolean;
+  /** Base URL of the "OpenAI-compatible server" agent, e.g. http://localhost:1234/v1 (LM Studio). */
+  customUrl?: string;
   /** The local model, already resolved. */
   localModel?: string | null;
   signal?: AbortSignal;
@@ -232,6 +247,11 @@ export async function askAgent(agent: string, question: string, o: AskOptions): 
     if (!o.localModel) throw new MissingKeyError();
     const text = await ollamaGenerate(o.ollamaUrl, o.localModel, `${researchSystem(o.lang)}\nYou cannot browse the web: say so when the answer needs checking.\n\nQuestion: ${question}`, o.signal, { temperature: 0.2 });
     return { text, sources: [], by: o.localModel };
+  }
+  if (agent === "custom") {
+    const model = o.models.custom?.trim();
+    if (!o.customUrl?.trim() || !model) throw new MissingKeyError();
+    return askCustom(question, o.customUrl, o.keys.custom?.trim() ?? "", model, o.lang, o.signal);
   }
   const key = o.keys[agent]?.trim();
   if (!key) throw new MissingKeyError();

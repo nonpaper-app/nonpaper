@@ -19,6 +19,7 @@ import {
 } from "../data/sample";
 import { screenplayAllDocs, screenplaySections } from "../data/sampleScreenplay";
 import { sampleStoryboards } from "../data/sampleStoryboard";
+import { coverDefault } from "../cover/design";
 
 /* ---------- An in-memory folder ---------- */
 
@@ -282,6 +283,26 @@ describe("the .non format", () => {
     p.storyboards[scene] = [{ ...p.storyboards[scene][0], photo: undefined }];
     await saveProject(asRoot(dir), p, state);
     expect(dir.list().some((f) => f.endsWith(".png"))).toBe(false);
+  });
+
+  it("keeps the cover picture as an image file, and its design in project.json", async () => {
+    const p = novel();
+    const art = `data:image/jpeg;base64,${Buffer.from("not really a jpeg").toString("base64")}`;
+    p.settings = { ...p.settings, cover: { ...coverDefault, blurb: "Trieste, 1923.", art: { src: art } } };
+    const dir = new MemDir();
+    const state = newSaveState();
+    await saveProject(asRoot(dir), p, state);
+    expect(await dir.read("media/cover/art.jpg")).toBe("not really a jpeg");
+    expect(JSON.parse(await dir.read("project.json")).settings.cover.art.src).toBe("media/cover/art.jpg");
+    const { data } = await loadProject(asRoot(dir));
+    expect(data.settings.cover?.art).toEqual({ src: art });
+    expect(data.settings.cover?.blurb).toBe("Trieste, 1923.");
+
+    // A PNG replaces the JPEG: the old file goes.
+    const png = `data:image/png;base64,${Buffer.from("a png now").toString("base64")}`;
+    p.settings = { ...p.settings, cover: { ...p.settings.cover!, art: { src: png } } };
+    await saveProject(asRoot(dir), p, state);
+    expect(dir.list().filter((f) => f.startsWith("media/cover/") && !f.endsWith("/"))).toEqual(["media/cover/art.png"]);
   });
 
   it("keeps PDFs and their highlights, and moves them with a rename", async () => {

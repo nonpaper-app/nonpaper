@@ -81,7 +81,9 @@
       "server": "The service has a problem right now. Try again shortly.",
       "other": "No answer. Try again shortly."
     },
-    "unverified": "Answered without web search: no sources, to be checked."
+    "unverified": "Answered without web search: no sources, to be checked.",
+    "custom": "OpenAI-compatible server",
+    "noCustom": "The server address or the model name is missing."
   },
   "advisor": {
     "intro": "The advisor comments and asks questions. It never rewrites your text.",
@@ -303,7 +305,10 @@
       "privacy": "On the free tier Google may use what you send to improve its products, and people may read it. Fine for research; for the manuscript use the local AI or a paid plan. The free tier also allows few requests: about 20 questions a day on Flash.",
       "fallback": "When Gemini runs out of questions for the day, ask Flash-Lite",
       "fallbackHint": "Optional. {{model}} allows many more free requests but gives simpler answers; the answer always says which model gave it."
-    }
+    },
+    "customUrl": "Address of the OpenAI-compatible server (LM Studio: http://localhost:1234/v1)",
+    "customKey": "Key (if needed)",
+    "customModel": "model"
   },
   "pdf": {
     "loading": "Opening the PDF…",
@@ -642,7 +647,8 @@
       "start": "Start",
       "landmarks": "Landmarks",
       "titlePage": "Title page",
-      "a11ySummary": "Fully navigable by headings and table of contents, logical reading order, no visual-only content."
+      "a11ySummary": "Fully navigable by headings and table of contents, logical reading order, no visual-only content.",
+      "cover": "Cover"
     },
     "menu": "Export…"
   },
@@ -889,7 +895,9 @@
       "characters": "Characters",
       "log": "AI log",
       "submissions": "Submissions",
-      "drawer": "Drawer"
+      "drawer": "Drawer",
+      "cover": "Cover",
+      "publish": "Publish"
     },
     "noScenes": "The manuscript has no scenes yet.",
     "progress": "Reading {{done}} of {{total}}…",
@@ -1039,5 +1047,134 @@
     "limits": "The log only covers work done inside Nonpaper: it can say nothing about text written or pasted from other programs. The fingerprint below identifies the exact version of the manuscript this statement refers to: if the text changes, so does the fingerprint.",
     "fingerprint": "Manuscript fingerprint (SHA-256)",
     "footer": "Nonpaper is free software (AGPL-3.0): anyone can check how it works."
+  },
+  "cover": {
+    "title": "Cover",
+    "intro": "The picture is yours, or none: a type-only cover. Title, author and back cover are your words, set in the book's typefaces. For print, the full cover is measured for the platform: the spine comes from the pages and the paper.",
+    "picture": "Picture",
+    "upload": "Choose a picture",
+    "uploadHint": "JPG or PNG. Print needs at least 300 dpi: about 1,900 × 2,800 pixels for 6 × 9 in.",
+    "fit": {
+      "full": "Whole cover",
+      "band": "At the top",
+      "none": "Type only"
+    },
+    "removePicture": "Remove the picture",
+    "words": "Words and type",
+    "fromProject": "Title “{{title}}” and author “{{author}}” come from the project.",
+    "noAuthor": "none",
+    "subtitle": "Subtitle (optional)",
+    "position": {
+      "top": "Title at the top",
+      "middle": "In the middle",
+      "bottom": "At the bottom"
+    },
+    "colours": "Colours",
+    "swatch": "Background {{bg}}, text {{ink}}",
+    "background": "Background",
+    "ink": "Text",
+    "back": "Back cover",
+    "backPlaceholder": "The back-cover text, written by you.",
+    "print": "Print",
+    "platforms": {
+      "kdp": "Amazon KDP",
+      "ingram": "IngramSpark",
+      "lulu": "Lulu"
+    },
+    "papers": {
+      "white": "White paper",
+      "cream": "Cream paper",
+      "color": "Colour"
+    },
+    "ingramSpine": "Spine from the IngramSpark calculator",
+    "ingramHint": "IngramSpark does not publish its paper thickness: copy the spine width from its calculator. Without it, KDP's is used.",
+    "measures": "{{pages}} pages at {{trim}} mm (Export › PDF): spine {{spine}} mm, full cover {{size}} mm with 3.2 mm bleed.",
+    "noSpineText": "Too few pages for text on the spine.",
+    "measuring": "Counting the pages of the book…",
+    "lowDpi": "The picture will print at {{dpi}} dpi: below 300 it may look soft.",
+    "views": {
+      "ebook": "Ebook",
+      "print": "Print"
+    },
+    "previewAlt": "Cover preview",
+    "drawing": "Drawing the cover",
+    "saveEbook": "Save the ebook cover (JPG)",
+    "savePrint": "Save the print cover (PDF)",
+    "printNote": "The PDF has the exact size, with bleed and a white area for the barcode. It is RGB: KDP accepts it; IngramSpark still needs a CMYK PDF/X.",
+    "ebookFile": "ebook cover",
+    "printFile": "print cover"
+  },
+  "publish": {
+    "title": "Publish",
+    "intro": "No store lets an independent author upload a book through a public API, and automating their websites breaks their rules. So Nonpaper prepares everything the store asks for, checked, with the details ready to paste: uploading takes a few minutes.",
+    "description": "Description for the store page",
+    "descriptionFromBack": "Empty: the back-cover text is used.",
+    "descriptionPlaceholder": "Written by you. If you leave it empty, the back-cover text is used.",
+    "keywords": "Keywords",
+    "keywordsPlaceholder": "One per line: “historical mystery”, “Trieste 1920s”…",
+    "keywordsHint_one": "{{count}} keyword. KDP takes up to 7.",
+    "keywordsHint_other": "{{count}} keywords. KDP takes up to 7.",
+    "categories": "Categories",
+    "categoriesPlaceholder": "One per line, e.g. BISAC categories: FICTION / Mystery & Detective / Historical",
+    "isbnEbook": "Ebook ISBN (optional)",
+    "isbnPrint": "Print ISBN (optional)",
+    "store": "Where",
+    "stores": {
+      "kdp": "Amazon KDP",
+      "ingram": "IngramSpark",
+      "lulu": "Lulu",
+      "ebook": "Other ebook stores"
+    },
+    "about": {
+      "kdp": "Kindle ebook (EPUB and JPG cover) and paperback (interior PDF and full cover PDF).",
+      "ingram": "Distributes print books to bookshops and libraries. It wants your own ISBN and PDF/X files: Nonpaper's are plain PDFs, to convert or to check with their validator.",
+      "lulu": "Print on demand: interior PDF and the full cover in one PDF.",
+      "ebook": "Draft2Digital, StreetLib, Kobo Writing Life, Google Play Books, Apple Books: EPUB and JPG cover."
+    },
+    "fileHints": {
+      "epub": "the ebook, with contents and accessibility metadata",
+      "coverJpg": "ebook cover, 1,600 × 2,560 pixels",
+      "interior": "the interior, laid out as in Export › PDF",
+      "coverPdf": "full cover: back, spine and front, with bleed"
+    },
+    "checks": {
+      "author": "The author's name is missing (Export › Author).",
+      "description": "The description is missing: write it here or on the back cover.",
+      "keywords": "{{count}} keywords: KDP takes at most 7.",
+      "isbn": "ISBN {{isbn}} is not valid: check the digits.",
+      "manuscriptLayout": "The interior is laid out as a manuscript (A4 or Letter). For a book, choose a book size in Export › PDF, e.g. 6 × 9 in.",
+      "ingramIsbn": "IngramSpark wants your own ISBN for print.",
+      "noCover": "You have not made the cover yet: a type-only cover will be used."
+    },
+    "makeCover": "Make the cover",
+    "package": "Prepare the package",
+    "failed": "Something went wrong: try again. The details are in the console.",
+    "files": {
+      "coverJpg": "ebook cover",
+      "interior": "interior",
+      "coverPdf": "print cover",
+      "readme": "README",
+      "details": "book details"
+    },
+    "details": {
+      "title": "Title",
+      "subtitle": "Subtitle",
+      "author": "Author",
+      "language": "Language",
+      "isbnEbook": "Ebook ISBN",
+      "isbnPrint": "Print ISBN",
+      "keywords": "Keywords",
+      "categories": "Categories",
+      "description": "Description",
+      "ai": "AI-generated content",
+      "aiNone": "Text: no. Images: no. Translation: no."
+    },
+    "readme": {
+      "kdp": "Amazon KDP ({{url}})\n\nKindle ebook: upload the EPUB as the manuscript and the JPG cover.\nPaperback: upload the interior PDF and the full cover PDF. The trim size must match the interior.\nThe details to paste are in the “book details” file.",
+      "ingram": "IngramSpark ({{url}})\n\nPrint: interior PDF and full cover PDF. IngramSpark asks for PDF/X-1a or PDF/X-3 in CMYK: check the files with their validator, or convert them first.\nThe spine width comes from their calculator: enter it in Nonpaper (Book › Cover) before preparing the package.\nEbook: EPUB and JPG cover.",
+      "lulu": "Lulu ({{url}})\n\nUpload the interior PDF, then the full cover as one PDF. Lulu checks the sizes after upload.",
+      "ebook": "Ebook stores ({{url}} and others)\n\nDraft2Digital, StreetLib, Kobo Writing Life, Google Play Books and Apple Books ask for the EPUB and the JPG cover.\nThe details to paste are in the “book details” file.",
+      "checks": "To fix before uploading:"
+    }
   }
 }
