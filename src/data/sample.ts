@@ -248,7 +248,8 @@ export type ProofKind =
   | "anachronism"
   | "echo"
   | "adverb"
-  | "tic";
+  | "tic"
+  | "spelling";
 
 /**
  * Something marked in the text in Revision mode. With a replacement it is a correction to accept or not;

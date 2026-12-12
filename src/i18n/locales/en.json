@@ -128,7 +128,8 @@
       "anachronism": "Anachronism",
       "echo": "Repetition",
       "adverb": "-ly adverb",
-      "tic": "Pet word"
+      "tic": "Pet word",
+      "spelling": "Spelling"
     },
     "checks": "Checks on this scene",
     "run": {
@@ -144,11 +145,15 @@
       "clean": {
         "proof": "No mistakes found in this scene.",
         "anachronism": "No anachronisms found.",
-        "repetition": "No repetitions worth flagging."
+        "repetition": "No repetitions worth flagging.",
+        "spelling": "No unknown words in this scene."
       },
-      "noModel": "This needs the local AI: a free model downloaded in Ollama, which works without your text leaving the computer.",
+      "noModel": "This needs the local AI: a free model downloaded in Ollama, which works without your text leaving the computer. Spelling works without it.",
       "setup": "Set up the local AI",
-      "error": "It didn't work: {{error}}"
+      "error": "It didn't work: {{error}}",
+      "spelling": "Spelling",
+      "spellingHint": "Words the dictionary does not know, with Hunspell and LibreOffice's dictionaries. Runs on your computer, without AI. \"Let it be\" adds the word to your dictionary.",
+      "noDictionary": "Spelling is checked in Italian and English: the dictionary for this language is still missing."
     },
     "states": {
       "open": "To look at",
@@ -162,7 +167,10 @@
     "remove": "(remove)",
     "by": "Proposed by {{model}}",
     "echoNote_one": "The same word appears {{count}} word earlier.",
-    "echoNote_other": "The same word appears {{count}} words earlier."
+    "echoNote_other": "The same word appears {{count}} words earlier.",
+    "spellingOthers": "Not in the dictionary. Other suggestions: {{words}}. If it is on purpose, \"Let it be\" adds it to your dictionary.",
+    "spellingNote": "Not in the dictionary. If it is on purpose, \"Let it be\" adds it to your dictionary.",
+    "spellingNone": "Not in the dictionary and no suggestions: check it yourself. If it is on purpose, add it to your personal dictionary."
   },
   "footer": {
     "scene_one": "{{count}} word in this scene",

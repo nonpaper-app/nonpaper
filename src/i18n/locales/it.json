@@ -128,7 +128,8 @@
       "anachronism": "Anacronismo",
       "echo": "Ripetizione",
       "adverb": "Avverbio in -mente",
-      "tic": "Parola tic"
+      "tic": "Parola tic",
+      "spelling": "Ortografia"
     },
     "checks": "Controlli sulla scena",
     "run": {
@@ -144,11 +145,15 @@
       "clean": {
         "proof": "Nessun errore trovato in questa scena.",
         "anachronism": "Nessun anacronismo trovato.",
-        "repetition": "Nessuna ripetizione da segnalare."
+        "repetition": "Nessuna ripetizione da segnalare.",
+        "spelling": "Nessuna parola sconosciuta in questa scena."
       },
-      "noModel": "Per questo serve l'AI locale: un modello scaricato in Ollama, gratis, che lavora senza far uscire il testo dal computer.",
+      "noModel": "Per questo serve l'AI locale: un modello scaricato in Ollama, gratis, che lavora senza far uscire il testo dal computer. Ortografia funziona anche senza.",
       "setup": "Prepara l'AI locale",
-      "error": "Non è andata: {{error}}"
+      "error": "Non è andata: {{error}}",
+      "spelling": "Ortografia",
+      "spellingHint": "Parole che il dizionario non conosce, con Hunspell e i dizionari di LibreOffice. Gira sul tuo computer, senza AI. «Lascia com'è» aggiunge la parola al tuo dizionario.",
+      "noDictionary": "Il controllo ortografico c'è per italiano e inglese: per questa lingua manca ancora il dizionario."
     },
     "states": {
       "open": "Da vedere",
@@ -162,7 +167,10 @@
     "remove": "(togli)",
     "by": "Proposta da {{model}}",
     "echoNote_one": "La stessa parola compare {{count}} parola prima.",
-    "echoNote_other": "La stessa parola compare {{count}} parole prima."
+    "echoNote_other": "La stessa parola compare {{count}} parole prima.",
+    "spellingOthers": "Non è nel dizionario. Altre proposte: {{words}}. Se è voluta, «Lascia com'è» la aggiunge al tuo dizionario.",
+    "spellingNote": "Non è nel dizionario. Se è voluta, «Lascia com'è» la aggiunge al tuo dizionario.",
+    "spellingNone": "Non è nel dizionario e non ho proposte: controllala tu. Se è voluta, aggiungila al dizionario personale."
   },
   "footer": {
     "scene_one": "{{count}} parola nella scena",
