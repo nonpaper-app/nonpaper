@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
-import { Check, Eye, Hourglass, LoaderCircle, Repeat2, SpellCheck, Undo2, X } from "lucide-react";
+import { Check, Eye, Hourglass, LoaderCircle, Repeat2, SpellCheck, SpellCheck2, Undo2, X } from "lucide-react";
 import type { ProofSuggestion } from "../data/sample";
 
 export type ProofState = "open" | "accepted" | "kept" | "seen" | "gone";
-export type CheckKind = "proof" | "anachronism" | "repetition";
+export type CheckKind = "spelling" | "proof" | "anachronism" | "repetition";
 
 export interface ChecksState {
   busy: CheckKind | null;
@@ -29,7 +29,7 @@ interface Props {
   canRun: boolean;
 }
 
-const checkIcons = { proof: SpellCheck, anachronism: Hourglass, repetition: Repeat2 } as const;
+const checkIcons = { spelling: SpellCheck2, proof: SpellCheck, anachronism: Hourglass, repetition: Repeat2 } as const;
 
 const kindColor = (p: ProofSuggestion) =>
   p.kind === "anachronism" ? "text-pencil-blue" : p.replacement !== undefined ? "text-pencil-red" : "text-graphite";
@@ -46,7 +46,7 @@ export function ProofPanel(props: Props) {
       <div className="border-b border-rule p-4">
         <p className="text-[13px] text-graphite">{t("proof.intro")}</p>
         <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label={t("proof.checks")}>
-          {(["proof", "anachronism", "repetition"] as const).map((k) => {
+          {(["spelling", "proof", "anachronism", "repetition"] as const).map((k) => {
             const Icon = checkIcons[k];
             const busy = checks.busy === k;
             return (
@@ -65,7 +65,7 @@ export function ProofPanel(props: Props) {
           })}
         </div>
         <div aria-live="polite" className="text-[12.5px] text-graphite">
-          {checks.busy && checks.busy !== "repetition" && (
+          {checks.busy && checks.busy !== "repetition" && checks.busy !== "spelling" && (
             <p className="mt-2">
               {checks.progress && checks.progress.total > 1
                 ? t("proof.run.progress", { done: checks.progress.done + 1, total: checks.progress.total })
@@ -82,6 +82,8 @@ export function ProofPanel(props: Props) {
                     {t("proof.run.setup")}
                   </button>
                 </>
+              ) : checks.error.message === "no-dictionary" ? (
+                <p>{t("proof.run.noDictionary")}</p>
               ) : (
                 <p>{t("proof.run.error", { error: checks.error.message })}</p>
               )}

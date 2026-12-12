@@ -46,6 +46,7 @@ import { Screenplay, type RevisionColour } from "./screenplay/elements";
 import { activeRevision } from "./screenplay/production";
 import { Citation, Footnote } from "./editor/notes";
 import { NotesFoot, focusNoteOf } from "./components/NotesFoot";
+import { findMisspellings, namesToIgnore, spellerFor } from "./text/spelling";
 import { defaultDeviceName, deviceId } from "./project/device";
 import { estimatePages } from "./screenplay/fountain";
 import { ScreenplayBar } from "./components/ScreenplayBar";
@@ -930,8 +931,15 @@ export default function App() {
 
   const handleKeep = (p: ProofSuggestion) => {
     if (!editor) return;
-    keepOriginal(editor, p.id);
-    setProofStates((s) => ({ ...s, [p.id]: p.replacement === undefined ? "seen" : "kept" }));
+    // A word the dictionary did not know, kept as it is: it joins the writer's dictionary, and its
+    // other marks in the scene go too.
+    const same = p.kind === "spelling" ? proofsRef.current.filter((q) => q.kind === "spelling" && q.original.toLowerCase() === p.original.toLowerCase() && (proofStates[q.id] ?? "open") === "open") : [p];
+    if (p.kind === "spelling") {
+      const dict = settings.dictionary.split("\n").map((w) => w.trim()).filter(Boolean);
+      if (!dict.some((w) => w.toLowerCase() === p.original.toLowerCase())) changeSettings({ dictionary: [...dict, p.original].join("\n") });
+    }
+    for (const q of same) keepOriginal(editor, q.id);
+    setProofStates((s) => ({ ...s, ...Object.fromEntries(same.map((q) => [q.id, q.replacement === undefined ? "seen" : "kept"])) }));
     if (p.logId) setAiLog((l) => settle(l, p.logId!, p.replacement === undefined ? "seen" : "rejected"));
     setActiveProof(null);
   };
@@ -952,7 +960,7 @@ export default function App() {
     // A check that runs again replaces its own open findings in this scene.
     const sameKind = (p: ProofSuggestion) =>
       p.sceneId === sceneId &&
-      (kind === "proof" ? p.replacement !== undefined : kind === "anachronism" ? p.kind === "anachronism" : ["echo", "adverb", "tic"].includes(p.kind));
+      (kind === "spelling" ? p.kind === "spelling" : kind === "proof" ? p.replacement !== undefined && p.kind !== "spelling" : kind === "anachronism" ? p.kind === "anachronism" : ["echo", "adverb", "tic"].includes(p.kind));
     const stale = proofsRef.current.filter((p) => sameKind(p) && (proofStates[p.id] ?? "open") === "open");
     // Out of the list first: once their marks go, they must not show up as "no longer applies".
     setProofs((all) => all.filter((p) => !stale.includes(p)));
@@ -980,6 +988,40 @@ export default function App() {
           by: "nonpaper",
         })),
       );
+      return;
+    }
+    if (kind === "spelling") {
+      const speller = spellerFor(settings.manuscriptLanguage);
+      if (!speller) {
+        setChecks({ busy: null, error: { kind, message: "no-dictionary" } });
+        return;
+      }
+      setChecks({ busy: kind });
+      try {
+        const dictionary = settings.dictionary.split("\n").map((w) => w.trim()).filter(Boolean);
+        const names = flatten(sections.flatMap((s) => s.nodes)).map((n) => n.title);
+        const found = await findMisspellings(text, await speller, namesToIgnore(names, dictionary));
+        const stamp = Date.now().toString(36);
+        keep(
+          found.map((f, i) => ({
+            id: `sp-${stamp}-${i}`,
+            sceneId,
+            kind: "spelling" as const,
+            original: f.word,
+            at: f.start,
+            ...(f.suggestions.length && { replacement: f.suggestions[0] }),
+            note:
+              f.suggestions.length > 1
+                ? t("proof.spellingOthers", { words: f.suggestions.slice(1, 4).join(", ") })
+                : f.suggestions.length
+                  ? t("proof.spellingNote")
+                  : t("proof.spellingNone"),
+            by: "nonpaper",
+          })),
+        );
+      } catch (e) {
+        setChecks({ busy: null, error: { kind, message: e instanceof Error ? e.message : String(e) } });
+      }
       return;
     }
     checkAbort.current?.abort();
