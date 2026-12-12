@@ -94,7 +94,13 @@ Decided on 2026-12-04:
 - **Notebook** pages also exist for Places and Timeline, which have no binder item of their own.
 - **Places on the map** (OpenStreetMap with Leaflet, BSD-2): every place has a pin that can be moved with a click, and there is a map of all the project's places. No react-leaflet (Hippocratic license, not OSI).
 - **Traveling to places**: links without API keys to Panoramax (street-level photos, open), Mapillary and Google Street View; a **Today / In <year of the story>** comparison with integrated OpenHistoricalMap.
-- To resolve before release: tiles from tile.openstreetmap.org have a usage policy that forbids heavy traffic. The app will need a tile provider (or self-hosted tiles) and an offline cache of the project's areas. Later: address search (Nominatim, max 1 request/s) and the integrated Panoramax viewer (@panoramax/web-viewer, MIT).
+- **Offline map of the places** (December 2026, `src/maps/area.ts`). tile.openstreetmap.org forbids offline use and "save this area" features, so the saved area does not come from there. In the desktop app, the Atlas offers to save the area of the places in the project:
+  - a box around the placed places, with a 2 km margin, at most 30 km a side;
+  - taken from the Protomaps daily planet build (one PMTiles file, data © OpenStreetMap contributors, ODbL) with range requests, the way `pmtiles extract` does it, zoom 0–15;
+  - written as a PMTiles v3 archive in `atlas/places.pmtiles` (Trieste in the sample: 98 tiles, 4.3 MB, about 25 s);
+  - drawn on this computer by protomaps-leaflet (BSD-3), with the same print-like filter as the online map.
+  Inside the area the map works without a connection and travels with the project. Outside it, the online OpenStreetMap tiles are only browsed interactively, which their policy allows. The download is desktop-only because the build sends no CORS headers. `format.test` covers the round trip.
+- Later: address search (Nominatim, max 1 request/s) and the integrated Panoramax viewer (@panoramax/web-viewer, MIT).
 
 ## UI prototype (2026-12-04)
 - Vite + React 19 + TypeScript + Tailwind v4 + TipTap 3 + i18next + Excalidraw. Start with `pnpm dev` at http://localhost:5199.

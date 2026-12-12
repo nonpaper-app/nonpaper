@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { BinderNode } from "../data/sample";
 import { MapView } from "./MapView";
+import type { MapArea } from "../maps/area";
 import { TravelBar } from "./TravelBar";
 
 interface Props {
@@ -10,10 +11,11 @@ interface Props {
   year?: number;
   onMove: (id: string, lat: number, lng: number) => void;
   onOpen: (id: string) => void;
+  area?: { info: MapArea; tiles: Blob };
 }
 
 /** The map in a place's card: today (OpenStreetMap) or in the story's years (OpenHistoricalMap). */
-export function PlaceMap({ place, places, year, onMove, onOpen }: Props) {
+export function PlaceMap({ place, places, year, onMove, onOpen, area }: Props) {
   const { t } = useTranslation();
   const [when, setWhen] = useState<"today" | "then">("today");
   const placed = place.lat != null && place.lng != null;
@@ -40,7 +42,7 @@ export function PlaceMap({ place, places, year, onMove, onOpen }: Props) {
       )}
 
       {when === "today" || !placed ? (
-        <MapView places={places} activeId={place.id} onMove={onMove} onOpen={onOpen} className="h-72" />
+        <MapView places={places} activeId={place.id} onMove={onMove} onOpen={onOpen} area={area} className="h-72" />
       ) : (
         <iframe
           title={t("travel.historyYear", { year })}

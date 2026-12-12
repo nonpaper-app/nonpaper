@@ -278,6 +278,9 @@ export default function App() {
   }, []);
   const [versions, setVersions] = useState<Record<string, SceneVersion[]>>({});
   const [submissions, setSubmissions] = useState<Submission[]>([]);
+  /** The map of the places kept in the project for offline use (atlas/places.pmtiles). */
+  const [atlasTiles, setAtlasTiles] = useState<Blob | undefined>();
+  const mapArea = settings.mapArea && atlasTiles ? { info: settings.mapArea, tiles: atlasTiles } : undefined;
   const [bookTab, setBookTab] = useState<BookTab>("rhythm");
   const [galley, setGalley] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -497,6 +500,7 @@ export default function App() {
         ...(settings.publish && { publish: settings.publish }),
         ...(settings.production && { production: settings.production }),
         ...(settings.references && { references: settings.references }),
+        ...(settings.mapArea && atlasTiles && { mapArea: settings.mapArea }),
       },
       sections,
       docs: docs.current,
@@ -511,6 +515,7 @@ export default function App() {
       versions,
       aiLog,
       submissions,
+      atlasTiles,
     };
   };
 
@@ -603,7 +608,7 @@ export default function App() {
     setSaveStatus("pending");
     const id = window.setTimeout(() => void saveRef.current(), 1200);
     return () => window.clearTimeout(id);
-  }, [edits, sections, postits, timeline, notes, highlights, storyboards, versions, aiLog, submissions, settings.storyYear, settings.dailyGoal, settings.dictionary, settings.tics, settings.advisorReadsProject, settings.drawer, settings.manuscriptLanguage, settings.printLayout, settings.epubLayout, settings.cover, settings.publish, settings.production, settings.references, projectTitle]);
+  }, [edits, sections, postits, timeline, notes, highlights, storyboards, versions, aiLog, submissions, settings.storyYear, settings.dailyGoal, settings.dictionary, settings.tics, settings.advisorReadsProject, settings.drawer, settings.manuscriptLanguage, settings.printLayout, settings.epubLayout, settings.cover, settings.publish, settings.production, settings.references, settings.mapArea, atlasTiles, projectTitle]);
 
   /** `keep`: the same project read again (changes from another device), staying where the writer was. */
   const applyProject = (data: ProjectData, sample = false, keep = false) => {
@@ -622,6 +627,7 @@ export default function App() {
     setVersions(data.versions);
     setAiLog(data.aiLog);
     setSubmissions(data.submissions);
+    setAtlasTiles(data.atlasTiles);
     // Findings belong to the session: a project opens clean, the sample with its example corrections.
     const startProofs = sample && data.kind === "novel" ? initialProofs : [];
     setProofs(startProofs);
@@ -630,7 +636,7 @@ export default function App() {
     if (!keep) setGalley(false);
     if (data.kind !== "screenplay" && !keep) setSceneView("script");
     setProjectTitle(data.title);
-    setSettings((s) => ({ ...s, printLayout: undefined, epubLayout: undefined, cover: undefined, publish: undefined, production: undefined, references: undefined, tics: "", advisorReadsProject: false, drawer: undefined, ...data.settings }));
+    setSettings((s) => ({ ...s, printLayout: undefined, epubLayout: undefined, cover: undefined, publish: undefined, production: undefined, references: undefined, mapArea: undefined, tics: "", advisorReadsProject: false, drawer: undefined, ...data.settings }));
     const counts = Object.fromEntries(Object.entries(data.docs).map(([id, html]) => [id, countWords(htmlToText(html))]));
     setWordCounts(counts);
     const scenes = data.sections.find((s) => s.id === "manuscript")?.nodes ?? [];
@@ -1583,6 +1589,7 @@ export default function App() {
                 place={docNode}
                 places={places}
                 year={settings.storyYear}
+                area={mapArea}
                 onMove={movePlace}
                 onOpen={select}
               />
@@ -1741,7 +1748,17 @@ export default function App() {
           )}
           {view === "media" && node && node.mime !== "application/pdf" && <MediaView node={node} />}
 
-          {view === "atlas" && <Atlas places={places} onOpen={select} />}
+          {view === "atlas" && (
+            <Atlas
+              places={places}
+              onOpen={select}
+              area={mapArea}
+              onArea={(a) => {
+                setAtlasTiles(a?.tiles);
+                changeSettings({ mapArea: a?.info });
+              }}
+            />
+          )}
 
           {view === "timeline" && (
             <TimelineView

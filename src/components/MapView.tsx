@@ -2,7 +2,10 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { leafletLayer } from "protomaps-leaflet";
+import { PMTiles } from "pmtiles";
 import type { BinderNode } from "../data/sample";
+import { AREA_MAX_ZOOM, BytesSource, type MapArea } from "../maps/area";
 
 interface Props {
   places: BinderNode[];
@@ -11,6 +14,8 @@ interface Props {
   onMove?: (id: string, lat: number, lng: number) => void;
   onOpen?: (id: string) => void;
   className?: string;
+  /** The area taken for offline use, and its tiles: drawn on this computer, with or without a connection. */
+  area?: { info: MapArea; tiles: Blob };
 }
 
 const FALLBACK: L.LatLngTuple = [45.6495, 13.7768]; // Trieste, where the sample project is set
@@ -25,11 +30,12 @@ function pin(active: boolean, label: string) {
 }
 
 /** OpenStreetMap map with the project's places, rendered like a printed map. */
-export function MapView({ places, activeId, onMove, onOpen, className = "" }: Props) {
+export function MapView({ places, activeId, onMove, onOpen, className = "", area }: Props) {
   const { t } = useTranslation();
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const layer = useRef<L.LayerGroup | null>(null);
+  const offline = useRef<L.LayerGroup | null>(null);
   const handlers = useRef({ onMove, onOpen, activeId });
   handlers.current = { onMove, onOpen, activeId };
 
@@ -46,6 +52,7 @@ export function MapView({ places, activeId, onMove, onOpen, className = "" }: Pr
       const { onMove, activeId } = handlers.current;
       if (onMove && activeId) onMove(activeId, e.latlng.lat, e.latlng.lng);
     });
+    offline.current = L.layerGroup().addTo(m);
     layer.current = L.layerGroup().addTo(m);
     map.current = m;
     return () => {
@@ -53,6 +60,40 @@ export function MapView({ places, activeId, onMove, onOpen, className = "" }: Pr
       map.current = null;
     };
   }, []);
+
+  // The offline area, over the online map: inside it the map needs no connection.
+  const areaKey = area?.info.at;
+  useEffect(() => {
+    const group = offline.current;
+    if (!group) return;
+    group.clearLayers();
+    if (!area) return;
+    let gone = false;
+    void area.tiles.arrayBuffer().then((buf) => {
+      if (gone) return;
+      const b = area.info.bounds;
+      const lang = document.documentElement.lang?.slice(0, 2) || "en";
+      // protomaps-leaflet's layer is a Leaflet GridLayer; its typings return a plain object.
+      const tiles = leafletLayer({
+        url: new PMTiles(new BytesSource(new Uint8Array(buf), `area:${area.info.at}`)),
+        flavor: "light",
+        lang,
+        maxDataZoom: AREA_MAX_ZOOM,
+        bounds: [
+          [b.south, b.west],
+          [b.north, b.east],
+        ],
+        attribution: '<a href="https://protomaps.com">Protomaps</a>',
+        className: "np-tiles",
+      }) as unknown as L.Layer;
+      group.addLayer(tiles);
+    });
+    return () => {
+      gone = true;
+      group.clearLayers();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [areaKey]);
 
   // Markers: redrawn when the places change.
   useEffect(() => {
