@@ -1,6 +1,6 @@
 import { htmlToFountain } from "../screenplay/fountain";
 import { htmlToMarkdown } from "../project/format";
-import { allScenes, plain, type ExportSource, type Run } from "./source";
+import { allScenes, bibliography, plain, type ExportSource, type Run } from "./source";
 
 /** Plain-text exports: Final Draft (FDX), Fountain and Markdown. */
 
@@ -89,5 +89,8 @@ export function toMarkdown(src: ExportSource, docs: Record<string, string>): str
       out.push(htmlToMarkdown(docs[s.id] ?? "").trim());
     });
   }
+  // Notes are already ^[text] in the Markdown; the works cited close it.
+  const bib = bibliography(src, src.cited ?? []);
+  if (bib.length) out.push(`## ${src.noteLabels?.bibliography ?? "Bibliography"}`, ...bib);
   return out.filter(Boolean).join("\n\n") + "\n";
 }

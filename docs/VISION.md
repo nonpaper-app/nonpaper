@@ -48,7 +48,7 @@ For everyone. The core is shared (binder, research, AI, snapshots, targets, expo
 | Prose | free text, scenes | DOCX, EPUB, manuscript PDF | v1 |
 | Screenplay | Fountain (scene, action, character, dialogue) | standard-format PDF, FDX | v1 |
 | Stage play | character, line, stage direction | script PDF | v1.x |
-| Essay | notes and bibliography | DOCX, PDF with citations | v1.x |
+| Essay | notes and bibliography | DOCX, PDF with citations | done 12 December 2026 (see "Essays: notes and citations") |
 | Poetry | line breaks and spacing preserved exactly | PDF | v2 |
 
 The AI adapts to the type too (e.g. the proofreader does not "fix" the punctuation of a poem).
@@ -368,7 +368,7 @@ Blogs only get drafts, published by the writer from their site; social posts go 
   - Zotero 7+ on the computer, through its local API at `localhost:23119`, which needs "Allow other applications…" in Zotero's settings;
   - zotero.org, with the user ID and a read-only key.
 
-  Inserting citations into the text as footnotes is for the essay type (v1.x).
+  **Cite** puts the work at the cursor of the open text: a footnote in note styles, the citation in brackets in author–date styles (see "Essays: notes and citations").
 
 ## The AI at work, and tools without AI (12 December 2026)
 - **Proofreader** (local Ollama, structured output): typos, accents, grammar, punctuation and name consistency, read in chunks. A finding is kept only if its text appears verbatim in the scene. **Anachronisms** use the scene's year and places. **Repetitions** (echoes, -mente adverbs, the writer's own tics from Settings) run with no AI. Findings are marks for the session only: they are never saved into the text.
@@ -380,3 +380,13 @@ Blogs only get drafts, published by the writer from their site; social posts go 
 - Without AI: **scene versions** with word diff and restore (a safety copy is taken first), **search and replace** across the project (⌘⇧F, text only, titles untouched), **read aloud** (system voices), **book rhythm** (words, words per sentence and dialogue per scene, with a table view), **submissions** tracker, **the drawer** (lock the scenes for 7–42 days) and the **galley proof** (Garamond, justified, hyphenated, read-only).
 - **Scene strip**: place picker, moon phase, sunrise and sunset (local solar time), historical weather on click (Open-Meteo archive, from 1940 only) and the age of the characters mentioned.
 - New files in `.non`: `versions.json`, `ai-log.json`, `submissions.json`.
+
+## Essays: notes and citations (12 December 2026)
+
+- **Essay** is a third project type in New project. It is prose with notes and a bibliography; notes also work in a novel, since types can be mixed.
+- **Footnotes** (`src/editor/notes.ts`): ⌘⌥F (Ctrl+Alt+F) or the button at the foot of the sheet puts a note at the cursor. Its number is its place in the scene, and its text is written at the foot of the sheet, as on a printed page. Clicking a number goes to its note; Enter or Escape goes back to the text. Notes are plain text.
+- **Citations** from Zotero (Research › Zotero › Cite), in the CSL style chosen in Settings: a footnote with the citation in note styles (Chicago notes), "(Rossi 2020, 12)" in the text in author–date styles (APA, MLA). Either way the work joins `references` in `project.json` (title, citation, bibliography entry, by Zotero key), and only cited works make the bibliography.
+- **Saved** as Pandoc inline notes, `^[text]`, so the Markdown stays readable and converts with Pandoc; a note that cites a work keeps its key as a small `<sup data-note data-cite>` tag, and an in-text citation as `<span data-cite>`.
+- **Export**: DOCX has Word's own footnotes and closes with the bibliography (hanging indent). PDF and EPUB put the notes at the end of each chapter, numbered from 1 in each chapter, then the bibliography; in the EPUB each number links to its note and back (`doc-noteref`, `doc-backlink`). Markdown keeps `^[text]` and ends with the bibliography.
+- Later: footnotes at the bottom of each PDF page, and italics inside notes.
+

@@ -44,13 +44,15 @@ import { defaultSettings, textScale, type Settings } from "./settings";
 import { ProjectMenu, type SaveStatus } from "./components/ProjectMenu";
 import { Screenplay, type RevisionColour } from "./screenplay/elements";
 import { activeRevision } from "./screenplay/production";
+import { Citation, Footnote } from "./editor/notes";
+import { NotesFoot, focusNoteOf } from "./components/NotesFoot";
 import { estimatePages } from "./screenplay/fountain";
 import { ScreenplayBar } from "./components/ScreenplayBar";
 import { screenplayAllDocs, screenplaySections } from "./data/sampleScreenplay";
 import { sampleStoryboards } from "./data/sampleStoryboard";
 import { StoryboardView } from "./components/StoryboardView";
 import { ExportDialog } from "./components/ExportDialog";
-import { chaptersOf, type ExportSource } from "./export/source";
+import { chaptersOf, citedIn, type ExportSource } from "./export/source";
 import { epubDefault, presets } from "./export/layout";
 import { coverDefault } from "./cover/design";
 import { isbnValid } from "./publish/package";
@@ -286,6 +288,8 @@ export default function App() {
       // No forced empty paragraph at the end: in a screenplay every line must be a screenplay element.
       StarterKit.configure({ trailingNode: false }),
       ProofMark,
+      Footnote,
+      Citation,
       Screenplay.configure({
         onSplit: (html, heading) => splitRef.current(html, heading),
         characters: () => charactersRef.current,
@@ -296,6 +300,7 @@ export default function App() {
     editorProps: {
       attributes: { spellcheck: "false", "aria-label": projectTitle },
       handleClick: (_view, _pos, event) => {
+        if (focusNoteOf(event.target as HTMLElement)) return false;
         const el = (event.target as HTMLElement).closest("[data-proof-id]");
         const id = el?.getAttribute("data-proof-id");
         if (id && document.body.dataset.mode === "revision") {
@@ -476,6 +481,7 @@ export default function App() {
         ...(settings.cover && { cover: settings.cover }),
         ...(settings.publish && { publish: settings.publish }),
         ...(settings.production && { production: settings.production }),
+        ...(settings.references && { references: settings.references }),
       },
       sections,
       docs: docs.current,
@@ -512,7 +518,7 @@ export default function App() {
     setSaveStatus("pending");
     const id = window.setTimeout(() => void saveRef.current(), 1200);
     return () => window.clearTimeout(id);
-  }, [edits, sections, postits, timeline, notes, highlights, storyboards, versions, aiLog, submissions, settings.storyYear, settings.dailyGoal, settings.dictionary, settings.tics, settings.advisorReadsProject, settings.drawer, settings.manuscriptLanguage, settings.printLayout, settings.epubLayout, settings.cover, settings.publish, settings.production, projectTitle]);
+  }, [edits, sections, postits, timeline, notes, highlights, storyboards, versions, aiLog, submissions, settings.storyYear, settings.dailyGoal, settings.dictionary, settings.tics, settings.advisorReadsProject, settings.drawer, settings.manuscriptLanguage, settings.printLayout, settings.epubLayout, settings.cover, settings.publish, settings.production, settings.references, projectTitle]);
 
   const applyProject = (data: ProjectData, sample = false) => {
     setProjectKind(data.kind);
@@ -538,7 +544,7 @@ export default function App() {
     setGalley(false);
     if (data.kind !== "screenplay") setSceneView("script");
     setProjectTitle(data.title);
-    setSettings((s) => ({ ...s, printLayout: undefined, epubLayout: undefined, cover: undefined, publish: undefined, production: undefined, tics: "", advisorReadsProject: false, drawer: undefined, ...data.settings }));
+    setSettings((s) => ({ ...s, printLayout: undefined, epubLayout: undefined, cover: undefined, publish: undefined, production: undefined, references: undefined, tics: "", advisorReadsProject: false, drawer: undefined, ...data.settings }));
     const counts = Object.fromEntries(Object.entries(data.docs).map(([id, html]) => [id, countWords(htmlToText(html))]));
     setWordCounts(counts);
     const scenes = data.sections.find((s) => s.id === "manuscript")?.nodes ?? [];
@@ -1120,6 +1126,20 @@ export default function App() {
     setSections((secs) => secs.map((s) => (s.id === "research" ? { ...s, nodes: [...s.nodes, { id, kind: "note", title: it.title || it.citation }] } : s)));
   };
 
+  /**
+   * Cites a Zotero work at the cursor: a footnote in note styles (Chicago notes), the citation in the text
+   * in author–date styles, "(Rossi 2020)". The work joins the project's references, for the bibliography.
+   */
+  const citeReference = (it: ZoteroItem) => {
+    if (!editor) return;
+    changeSettings({ references: { ...settings.references, [it.key]: { title: it.title, citation: it.citation, bib: it.bib } } });
+    const citation = it.citation || it.title;
+    const at = editor.state.selection.to;
+    if (/^\(.*\)$/.test(citation.trim()))
+      editor.chain().focus().insertContentAt(at, [{ type: "text", text: " " }, { type: "text", text: citation.trim(), marks: [{ type: "citation", attrs: { cite: it.key } }] }]).run();
+    else editor.chain().focus().insertContentAt(at, { type: "footnote", attrs: { note: citation, cite: it.key } }).run();
+  };
+
   const saveResearch = (agentName: string, question: string, answer: ResearchAnswer) => {
     const id = `rs-${Date.now()}`;
     const short = question.length > 42 ? `${question.slice(0, 40)}…` : question;
@@ -1166,16 +1186,21 @@ export default function App() {
     changeSettings({ production: { ...settings.production, lock } });
   };
 
+  const citedTitles = useMemo(() => Object.fromEntries(Object.entries(settings.references ?? {}).map(([k, w]) => [k, w.title || w.citation])), [settings.references]);
   const exportSource = (): ExportSource => {
     if (editor) docs.current[docIdRef.current] = editor.getHTML();
+    const chapters = chaptersOf(sections.find((s) => s.id === "manuscript")?.nodes ?? [], docs.current);
     return {
       title: projectTitle,
       author: settings.author,
       language: settings.manuscriptLanguage,
       kind: projectKind,
-      chapters: chaptersOf(sections.find((s) => s.id === "manuscript")?.nodes ?? [], docs.current),
+      chapters,
       storyboards,
       words: manuscriptWords,
+      references: settings.references,
+      cited: citedIn(chapters.flatMap((c) => c.scenes.map((s) => docs.current[s.id] ?? ""))),
+      noteLabels: { notes: t("export.labels.notes", { lng: settings.manuscriptLanguage }), bibliography: t("export.labels.bibliography", { lng: settings.manuscriptLanguage }) },
     };
   };
   /** Pages and trim of the book as laid out for print: the spine of the cover depends on them. */
@@ -1428,6 +1453,8 @@ export default function App() {
               </p>
             )}
             <EditorContent editor={editor} />
+            {/* Notes at the foot of the sheet, for prose (a screenplay has none). */}
+            {editor && !isScript && docNode?.kind === "scene" && <NotesFoot editor={editor} version={edits} cited={citedTitles} />}
           </article>
           {view === "text" && !storyboardOn && !galley && !(drawerClosed && docNode?.kind === "scene") && (
             <ReadAloud
@@ -1659,6 +1686,7 @@ export default function App() {
                   apiKey={settings.apiKeys.zotero}
                   onBack={() => setZoteroOpen(false)}
                   onAdd={addReference}
+                  onCite={editor && !isScript && docNode?.kind === "scene" ? citeReference : undefined}
                   onSetup={() => {
                     setSettingsSection("links");
                     setSettingsOpen(true);

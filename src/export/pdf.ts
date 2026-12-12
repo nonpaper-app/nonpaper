@@ -75,6 +75,10 @@ export const safe = (s: string) =>
 
 export type Line = Run[];
 
+/** A note's number: smaller, and raised above the line. */
+const runSize = (r: Run, size: number) => (r.sup ? size * 0.62 : size);
+const rise = (r: Run, size: number) => (r.sup ? size * 0.36 : 0);
+
 /** Soft hyphen: where hyphenation may break a word. */
 export const SHY = String.fromCharCode(173);
 const unshy = (t: string) => t.split(SHY).join("");
@@ -89,7 +93,7 @@ export function wrap(runs: Run[], width: number, fonts: Fonts, size: number, fir
   for (const r of runs)
     for (const part of safe(r.text).split(/(\s+)/))
       if (part) words.push({ ...r, text: /^\s+$/.test(part) ? " " : part });
-  const w = (r: Run) => fontOf(fonts, r).widthOfTextAtSize(unshy(r.text), size);
+  const w = (r: Run) => fontOf(fonts, r).widthOfTextAtSize(unshy(r.text), runSize(r, size));
 
   const lines: Line[] = [];
   let line: Run[] = [];
@@ -141,14 +145,14 @@ function merge(line: Run[]): Run[] {
   const out: Run[] = [];
   for (const r of line) {
     const last = out[out.length - 1];
-    if (last && !!last.italic === !!r.italic && !!last.bold === !!r.bold && last.rev === r.rev) last.text += r.text;
+    if (last && !!last.italic === !!r.italic && !!last.bold === !!r.bold && last.rev === r.rev && !last.sup && !r.sup) last.text += r.text;
     else out.push({ ...r });
   }
   return out;
 }
 
 export const lineWidth = (line: Line, fonts: Fonts, size: number) =>
-  line.reduce((n, r) => n + fontOf(fonts, r).widthOfTextAtSize(r.text, size), 0);
+  line.reduce((n, r) => n + fontOf(fonts, r).widthOfTextAtSize(r.text, runSize(r, size)), 0);
 
 /** Draws a line; with `justify` the spaces stretch so the line fills `width`. */
 export function drawLine(
@@ -164,8 +168,8 @@ export function drawLine(
   if (!opts.justify) {
     for (const r of line) {
       const font = fontOf(fonts, r);
-      page.drawText(r.text, { x, y, size, font, color });
-      x += font.widthOfTextAtSize(r.text, size);
+      page.drawText(r.text, { x, y: y + rise(r, size), size: runSize(r, size), font, color });
+      x += font.widthOfTextAtSize(r.text, runSize(r, size));
     }
     return;
   }
@@ -179,8 +183,8 @@ export function drawLine(
         x += font.widthOfTextAtSize(" ", size) + extra;
         continue;
       }
-      page.drawText(part, { x, y, size, font, color });
-      x += font.widthOfTextAtSize(part, size);
+      page.drawText(part, { x, y: y + rise(r, size), size: runSize(r, size), font, color });
+      x += font.widthOfTextAtSize(part, runSize(r, size));
     }
   }
 }

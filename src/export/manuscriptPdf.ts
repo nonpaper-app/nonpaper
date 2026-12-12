@@ -2,7 +2,7 @@ import type { PDFPage } from "pdf-lib";
 import { drawLine, ink, lineWidth, loadFonts, newPdf, text, wrap, type Fonts, type Line } from "./pdf";
 import { hyphenateRuns } from "./hyphenate";
 import { MM, monospace, type PrintLayout } from "./layout";
-import { plain, type ExportSource, type Run } from "./source";
+import { plain, withEndnotes, type ExportSource, type Run } from "./source";
 import { cartelle, countChars, roundedWords } from "./standards";
 
 export interface ManuscriptLabels {
@@ -25,7 +25,9 @@ interface Page {
  * The novel laid out as the writer chose (see layout.ts). The text block is a grid of lines at
  * the chosen leading: every line sits on it, on every page. Right-hand (recto) pages are odd.
  */
-export async function manuscriptPdf(src: ExportSource, l: PrintLayout, labels: ManuscriptLabels): Promise<Uint8Array> {
+export async function manuscriptPdf(source: ExportSource, l: PrintLayout, labels: ManuscriptLabels): Promise<Uint8Array> {
+  // Notes go to the end of each chapter, the bibliography to the end of the book.
+  const src = withEndnotes(source);
   const W = l.page.width * MM;
   const H = l.page.height * MM;
   const doc = await newPdf(src.title, src.author, src.language);

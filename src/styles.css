@@ -511,3 +511,28 @@ html[data-theme="notturno"] .np-pdf-page canvas {
   opacity: 0.55;
   pointer-events: none;
 }
+
+/* Notes: the number is the note's place in the text, counted on screen and on export. */
+.manuscript .ProseMirror {
+  counter-reset: fn;
+}
+.manuscript .ProseMirror sup.fn {
+  counter-increment: fn;
+  cursor: pointer;
+  padding: 0 0.08em;
+  color: var(--color-pencil-blue);
+  font-family: var(--font-ui, inherit);
+  font-size: 0.68em;
+  line-height: 0;
+}
+.manuscript .ProseMirror sup.fn::after {
+  content: counter(fn);
+}
+.manuscript .ProseMirror sup.fn.ProseMirror-selectednode {
+  outline: 1px solid var(--color-pencil-blue);
+  border-radius: 2px;
+}
+.manuscript .ProseMirror span.cite {
+  text-decoration: underline dotted var(--color-graphite);
+  text-underline-offset: 0.2em;
+}

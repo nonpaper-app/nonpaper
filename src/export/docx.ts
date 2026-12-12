@@ -1,4 +1,5 @@
 import {
+  FootnoteReferenceRun,
   AlignmentType,
   Document,
   Footer,
@@ -14,7 +15,7 @@ import {
 } from "docx";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { fontNames, monospace, type PrintLayout } from "./layout";
-import { plain, type ExportSource, type Run } from "./source";
+import { bibliography, plain, type ExportSource, type Run } from "./source";
 import { cartelle, countChars, roundedWords } from "./standards";
 import type { ManuscriptLabels } from "./manuscriptPdf";
 
@@ -46,7 +47,15 @@ export async function manuscriptDocx(src: ExportSource, l: PrintLayout, labels: 
   const vBottom = grid ? vTop : Math.round(l.margins.bottom * MMTW);
   const margin = { top: vTop, bottom: vBottom, left: inner, right: outer, header: Math.round(vTop / 2), footer: Math.round(vBottom / 2) };
 
-  const runs = (rs: Run[]) => rs.map((x) => new TextRun({ text: x.text, italics: x.italic, bold: x.bold }));
+  // Notes are Word's own footnotes, numbered by Word.
+  const footnotes: Record<string, { children: Paragraph[] }> = {};
+  const runs = (rs: Run[]) =>
+    rs.map((x) => {
+      if (x.note === undefined) return new TextRun({ text: x.text, italics: x.italic, bold: x.bold });
+      const id = Object.keys(footnotes).length + 1;
+      footnotes[id] = { children: [new Paragraph({ children: [new TextRun({ text: x.note, size: Math.round(size * 1.7) })] })] };
+      return new FootnoteReferenceRun(id);
+    });
   const empty = () => new Paragraph({ spacing: line, children: [] });
   const centred = (s: string, opts: { bold?: boolean; scale?: number; align?: "center" | "left" } = {}) =>
     new Paragraph({
@@ -79,7 +88,7 @@ export async function manuscriptDocx(src: ExportSource, l: PrintLayout, labels: 
         if (l.sceneBreak) body.push(centred(l.sceneBreak), empty());
       }
       scene.paragraphs.forEach((p) => {
-        if (!plain(p)) return;
+        if (!plain(p) && !p.runs.some((r) => r.note !== undefined)) return;
         const flush = l.indent === 0 || (l.flushFirst && first);
         body.push(
           new Paragraph({
@@ -96,6 +105,14 @@ export async function manuscriptDocx(src: ExportSource, l: PrintLayout, labels: 
   });
   if (l.end) body.push(empty(), centred(l.end));
   if (body.length) chapters.push(body);
+  // The bibliography closes the book, on a page of its own, hanging indent as in every style guide.
+  const bib = bibliography(src, src.cited ?? []);
+  if (bib.length)
+    chapters.push([
+      centred(src.noteLabels?.bibliography ?? "Bibliography", { bold: true, scale: l.chapter.scale, align: l.chapter.align }),
+      empty(),
+      ...bib.map((b) => new Paragraph({ spacing: { ...line, after: Math.round(l.leading * TW * 0.5) }, indent: { left: 720, hanging: 720 }, children: [new TextRun(b)] })),
+    ]);
 
   /* ---- Running heads and page numbers ---- */
   const surname = src.author.trim().split(/\s+/).pop() ?? "";
@@ -189,6 +206,7 @@ export async function manuscriptDocx(src: ExportSource, l: PrintLayout, labels: 
     creator: src.author || "Nonpaper",
     title: src.title,
     evenAndOddHeaderAndFooters: l.mirror,
+    footnotes,
     hyphenation: l.hyphenate ? { autoHyphenation: true } : undefined,
     styles: {
       default: {

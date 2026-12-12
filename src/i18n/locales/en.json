@@ -190,8 +190,11 @@
     "pdf": "PDF document"
   },
   "notes": {
-    "placeholder": "Notes on “{{title}}”: doubts, ideas, things to check.",
-    "hint": "The notebook is yours. The advisor reads it only if you allow it."
+    "title": "Notes",
+    "placeholder": "Note text",
+    "add": "Footnote ({{keys}})",
+    "citing": "Cites: {{title}}",
+    "citation": "Citation"
   },
   "atlas": {
     "title": "Map of places",
@@ -514,7 +517,8 @@
     "kind": "Project type",
     "kinds": {
       "novel": "Novel",
-      "screenplay": "Screenplay"
+      "screenplay": "Screenplay",
+      "essay": "Essay"
     },
     "samples": "Samples"
   },
@@ -687,6 +691,24 @@
           "name": "Word (DOCX)",
           "hint": "For notes in Word: the same layout, with page numbers redone by Word"
         }
+      },
+      "essay": {
+        "pdf": {
+          "name": "PDF",
+          "hint": "Notes at the end of each chapter, bibliography at the close"
+        },
+        "docx": {
+          "name": "Word (DOCX)",
+          "hint": "Real footnotes, for editors and journals"
+        },
+        "epub": {
+          "name": "Ebook (EPUB 3)",
+          "hint": "Notes linked to the text; accessible"
+        },
+        "md": {
+          "name": "Markdown",
+          "hint": "Notes as ^[text], readable by Pandoc"
+        }
       }
     },
     "author": "Author",
@@ -717,7 +739,9 @@
       "titlePage": "Title page",
       "a11ySummary": "Fully navigable by headings and table of contents, logical reading order, no visual-only content.",
       "cover": "Cover",
-      "omitted": "OMITTED"
+      "omitted": "OMITTED",
+      "notes": "Notes",
+      "bibliography": "Bibliography"
     },
     "menu": "Export…",
     "coverPage": "Cover as the first page",
@@ -1326,7 +1350,9 @@
       "offline": "Zotero does not answer: is it open? The browser may block the call; the desktop app works.",
       "forbidden": "Zotero is open but does not let other programs read it: turn it on in Zotero, Settings › Advanced.",
       "missing": "The zotero.org user ID or key is missing."
-    }
+    },
+    "cite": "Cite",
+    "citeHint": "Inserts the citation at the cursor: as a footnote in note styles, in brackets in author–date styles. The work joins the bibliography."
   },
   "reference": {
     "open": "Reference picture",
