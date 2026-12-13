@@ -1,6 +1,6 @@
 [package]
 name = "nonpaper"
-version = "0.1.1"
+version = "0.1.2"
 description = "Nonpaper, a writing app for writers who do research"
 authors = ["Nonpaper contributors"]
 license = "AGPL-3.0-only"
