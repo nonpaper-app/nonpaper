@@ -11,8 +11,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "postinstall": "node scripts/copy-excalidraw-fonts.mjs",
-    "desktop": "PATH=\"$HOME/.cargo/bin:$PATH\" tauri dev",
-    "tauri": "PATH=\"$HOME/.cargo/bin:$PATH\" tauri",
+    "desktop": "node scripts/tauri.mjs dev",
+    "tauri": "node scripts/tauri.mjs",
     "site": "pnpm build && node site/build.mjs",
     "test": "vitest run"
   },
