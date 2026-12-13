@@ -427,5 +427,13 @@
   "dlFirstMac": "The first time, macOS asks you to confirm: System Settings → Privacy & Security → Open Anyway.",
   "dlFirstWindows": "The first time, Windows asks you to confirm: “More info” → “Run anyway”.",
   "dlFirstLinux": "For the AppImage: make it executable, then open it.",
-  "dlAvailable": "App for"
+  "dlAvailable": "App for",
+  "navGuide": "Guide",
+  "guideHref": "guide/",
+  "guideRoot": "../",
+  "guideHome": "../",
+  "guideOther": "../it/guida/",
+  "navHome": "Home",
+  "guideToc": "Contents",
+  "guideDescription": "How to install and use Nonpaper: projects, binder, writing, maps and places, screenplays, proofreading, export, sync."
 }
