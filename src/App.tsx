@@ -1,11 +1,12 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { canMove, insertNode, lastFolder, moveNode, pathTo, removeNode, type Place } from "./data/tree";
 import { openUrl } from "./publish/handoff";
 import { checkForUpdate, skipUpdate, type Update } from "./desktop/updates";
 import { useTranslation } from "react-i18next";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Archive, BookOpen, Clapperboard, DoorClosed, DoorOpen, FileText, GanttChart, LayoutGrid, MapPin, Network, PanelLeft, PanelRight, Search, Settings2 } from "lucide-react";
-import { Binder } from "./components/Binder";
+import { Binder, type NewKind } from "./components/Binder";
 import { ResearchPanel } from "./components/ResearchPanel";
 import { AdvisorPanel } from "./components/AdvisorPanel";
 import { ProofPanel, type CheckKind, type ChecksState, type ProofState } from "./components/ProofPanel";
@@ -101,6 +102,7 @@ import {
   type Postit,
   type ProofSuggestion,
   type Section,
+  type SectionId,
 } from "./data/sample";
 
 // Excalidraw is heavy: it loads only when you open a drawing.
@@ -368,7 +370,7 @@ export default function App() {
   }, [mode]);
 
   const select = useCallback(
-    (id: string) => {
+    (id: string, focus = true) => {
       if (!editor) return;
       setSelectedId(id);
       setActiveProof(null);
@@ -377,8 +379,8 @@ export default function App() {
       docs.current[docIdRef.current] = editor.getHTML();
       docIdRef.current = id;
       editor.commands.setContent(docs.current[id] ?? "", { emitUpdate: false });
-      // Let the page mount before focusing it.
-      requestAnimationFrame(() => editor.commands.focus("start"));
+      // Let the page mount before focusing it (not for a new node, whose title is being typed).
+      if (focus) requestAnimationFrame(() => editor.commands.focus("start"));
     },
     [editor, allNodes],
   );
@@ -460,6 +462,90 @@ export default function App() {
     );
     setImportFile(null);
     setSelectedId(partId);
+  };
+
+  /* ---------- Editing the binder ---------- */
+
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  /** A node just added: selected once it is in the tree. */
+  const [pendingSelect, setPendingSelect] = useState<string | null>(null);
+  useEffect(() => {
+    if (pendingSelect && allNodes.some((n) => n.id === pendingSelect)) {
+      select(pendingSelect, pendingSelect !== renamingId);
+      setPendingSelect(null);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingSelect, allNodes, select]);
+  /** The last deletion, for a few seconds, so it can be undone. */
+  const [undo, setUndo] = useState<{ title: string; sections: Section[] } | null>(null);
+  useEffect(() => {
+    if (!undo) return;
+    const id = window.setTimeout(() => setUndo(null), 10000);
+    return () => window.clearTimeout(id);
+  }, [undo]);
+
+  const addNode = (kind: NewKind) => {
+    const id = `${{ scene: "sc", chapter: "ch", part: "pt", note: "nt", character: "pc", place: "pl" }[kind]}-${Date.now()}`;
+    const title = t(`binder.new.${kind}`);
+    const sectionId: SectionId = kind === "note" ? "research" : kind === "character" ? "characters" : kind === "place" ? "places" : "manuscript";
+    const node: BinderNode =
+      kind === "scene"
+        ? { id, kind: "scene", title, status: "todo" }
+        : kind === "chapter" || kind === "part"
+          ? { id, kind: "folder", title, children: [] }
+          : { id, kind, title };
+    setSections((secs) =>
+      secs.map((sec) => {
+        if (sec.id !== sectionId) return sec;
+        let at: Place = { end: true };
+        if (sectionId === "manuscript") {
+          const sel = allNodes.find((n) => n.id === selectedId);
+          const path = pathTo(sec.nodes, selectedId);
+          const folders = path ? (sel?.kind === "folder" ? [...path, sel] : path) : [];
+          if (kind === "scene") {
+            if (path && sel?.kind === "scene") at = { after: sel.id };
+            else if (folders.length) at = { inside: folders.at(-1)!.id };
+            else {
+              const last = lastFolder(sec.nodes);
+              if (last) at = { inside: last.id };
+            }
+          } else if (kind === "chapter" && folders.length) at = { after: folders.at(-1)!.id };
+          else if (kind === "part" && folders.length) at = { after: folders[0].id };
+        } else if (pathTo(sec.nodes, selectedId)) at = { after: selectedId };
+        return { ...sec, nodes: insertNode(sec.nodes, node, at) };
+      }),
+    );
+    if (textKinds.includes(node.kind)) docs.current[id] = "";
+    setPendingSelect(id);
+    setRenamingId(id);
+  };
+
+  const deleteNode = (id: string) => {
+    const gone = allNodes.find((n) => n.id === id);
+    if (!gone) return;
+    setUndo({ title: gone.title, sections });
+    let removed: string[] = [];
+    const next = sections.map((sec) => {
+      const r = removeNode(sec.nodes, id);
+      removed = removed.concat(r.removed);
+      return { ...sec, nodes: r.nodes };
+    });
+    setSections(next);
+    // The open page went: open the first scene that is left, or nothing.
+    if (removed.includes(selectedId) || removed.includes(docIdRef.current)) {
+      const first = next.flatMap((sec) => flatten(sec.nodes)).find((n) => isText(n));
+      if (first) setPendingSelect(first.id);
+      else setSelectedId("");
+    }
+  };
+
+  const binderEdit = {
+    renamingId,
+    onRenaming: setRenamingId,
+    onRename: (id: string, title: string) => patchNode(id, { title }),
+    onDelete: deleteNode,
+    onMove: (id: string, by: -1 | 1) => setSections((secs) => secs.map((sec) => ({ ...sec, nodes: moveNode(sec.nodes, id, by) }))),
+    canMove: (id: string, by: -1 | 1) => sections.some((sec) => canMove(sec.nodes, id, by)),
   };
 
   const addMap = () => {
@@ -1546,6 +1632,9 @@ export default function App() {
               onOpenAtlas={() => setSelectedId(ATLAS)}
               atlasOpen={selectedId === ATLAS}
               onAddMap={addMap}
+              onAdd={addNode}
+              screenplay={projectKind === "screenplay"}
+              {...binderEdit}
             />
           </aside>
         )}
@@ -2032,12 +2121,27 @@ export default function App() {
             </button>
           </span>
         )}
+        {undo && (
+          <span className={othersOpen.length || update ? "flex items-center gap-2" : "ml-auto flex items-center gap-2"} role="status">
+            {t("binder.edit.deleted", { title: undo.title })}
+            <button
+              type="button"
+              onClick={() => {
+                setSections(undo.sections);
+                setUndo(null);
+              }}
+              className="text-pencil-blue underline underline-offset-2"
+            >
+              {t("binder.edit.undo")}
+            </button>
+          </span>
+        )}
         {syncNote && (
-          <span className={othersOpen.length || update ? "" : "ml-auto"} role="status">
+          <span className={othersOpen.length || update || undo ? "" : "ml-auto"} role="status">
             {syncNote}
           </span>
         )}
-        <span className={othersOpen.length || syncNote || update ? "" : "ml-auto"}>
+        <span className={othersOpen.length || syncNote || update || undo ? "" : "ml-auto"}>
           {t(`project.status.${saveStatus}`, { name: folder.current?.name ?? "" })}
         </span>
       </footer>

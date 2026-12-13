@@ -27,7 +27,38 @@
     "collapse": "Collapse {{title}}",
     "maps": "Maps",
     "addMap": "New map",
-    "newMap": "Untitled map"
+    "newMap": "Untitled map",
+    "add": {
+      "manuscript": "Add to the manuscript",
+      "research": "Add to research",
+      "scene": "New scene",
+      "chapter": "New chapter",
+      "part": "New part",
+      "note": "New note",
+      "character": "New character",
+      "place": "New place"
+    },
+    "new": {
+      "scene": "Untitled scene",
+      "chapter": "Untitled chapter",
+      "part": "Untitled part",
+      "note": "Untitled note",
+      "character": "Unnamed character",
+      "place": "Unnamed place"
+    },
+    "edit": {
+      "menu": "Actions for “{{title}}”",
+      "rename": "Rename",
+      "renameField": "New title for “{{title}}”",
+      "up": "Move up",
+      "down": "Move down",
+      "delete": "Delete…",
+      "confirm": "Delete “{{title}}”",
+      "confirmWith_one": "Delete “{{title}}” and the {{count}} item in it",
+      "confirmWith_other": "Delete “{{title}}” and the {{count}} items in it",
+      "deleted": "“{{title}}” deleted.",
+      "undo": "Undo"
+    }
   },
   "status": {
     "todo": "To write",
