@@ -27,7 +27,38 @@
     "collapse": "Chiudi {{title}}",
     "maps": "Mappe",
     "addMap": "Nuova mappa",
-    "newMap": "Mappa senza titolo"
+    "newMap": "Mappa senza titolo",
+    "add": {
+      "manuscript": "Aggiungi al manoscritto",
+      "research": "Aggiungi alla ricerca",
+      "scene": "Nuova scena",
+      "chapter": "Nuovo capitolo",
+      "part": "Nuova parte",
+      "note": "Nuova nota",
+      "character": "Nuovo personaggio",
+      "place": "Nuovo luogo"
+    },
+    "new": {
+      "scene": "Scena senza titolo",
+      "chapter": "Capitolo senza titolo",
+      "part": "Parte senza titolo",
+      "note": "Nota senza titolo",
+      "character": "Personaggio senza nome",
+      "place": "Luogo senza nome"
+    },
+    "edit": {
+      "menu": "Azioni per «{{title}}»",
+      "rename": "Rinomina",
+      "renameField": "Nuovo titolo per «{{title}}»",
+      "up": "Sposta su",
+      "down": "Sposta giù",
+      "delete": "Elimina…",
+      "confirm": "Elimina «{{title}}»",
+      "confirmWith_one": "Elimina «{{title}}» e {{count}} voce dentro",
+      "confirmWith_other": "Elimina «{{title}}» e le {{count}} voci dentro",
+      "deleted": "«{{title}}» eliminato.",
+      "undo": "Annulla"
+    }
   },
   "status": {
     "todo": "Da scrivere",
