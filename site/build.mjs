@@ -396,6 +396,7 @@ function guidePage(t, md) {
 <link rel="icon" type="image/svg+xml" href="${r}favicon.svg">
 <link rel="preload" href="${r}fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${r}site.css">
+<script src="${r}guide.js" defer></script>
 </head>
 <body class="guide-page">
 <header class="bar">
@@ -437,6 +438,7 @@ mkdirSync(join(out, "img"));
 for (const l of ["en", "it"]) cpSync(join(here, "img", `${l}-proof.jpg`), join(out, "img", `${l}-proof.jpg`));
 cpSync(join(here, "site.css"), join(out, "site.css"));
 cpSync(join(here, "site.js"), join(out, "site.js"));
+cpSync(join(here, "guide.js"), join(out, "guide.js"));
 cpSync(join(root, "public/favicon.svg"), join(out, "favicon.svg"));
 mkdirSync(join(out, "fonts"));
 const fs = join(root, "node_modules/@fontsource-variable");
