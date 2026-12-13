@@ -1,5 +1,6 @@
 mod dictation;
 mod handoff;
+mod opened;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -9,6 +10,7 @@ pub fn run() {
     .plugin(tauri_plugin_http::init())
     .plugin(tauri_plugin_opener::init())
     .manage(dictation::Dictation::default())
+    .manage(opened::Opened::default())
     .invoke_handler(tauri::generate_handler![
       dictation::dictation_available,
       dictation::dictation_models,
@@ -18,6 +20,7 @@ pub fn run() {
       dictation::dictation_transcribe,
       handoff::calibre_add,
       handoff::reveal_file,
+      opened::opened_projects,
     ])
     .setup(|app| {
       if cfg!(debug_assertions) {
@@ -29,6 +32,13 @@ pub fn run() {
       }
       Ok(())
     })
-    .run(tauri::generate_context!())
-    .expect("error while building tauri application");
+    .build(tauri::generate_context!())
+    .expect("error while building tauri application")
+    .run(|_app, _event| {
+      #[cfg(any(target_os = "macos", target_os = "ios"))]
+      if let tauri::RunEvent::Opened { urls } = _event {
+        let paths = urls.iter().filter_map(|u| u.to_file_path().ok()).map(|p| p.to_string_lossy().into_owned()).collect();
+        opened::open(_app, paths);
+      }
+    });
 }

@@ -4,7 +4,7 @@ import type { BinderNode, ConceptMap, Postit, Section } from "../data/sample";
 import type { PdfHighlight } from "../components/PdfView";
 import { applyScriptMarks, fountainToHtml, htmlToFountain, scriptMarks } from "../screenplay/fountain";
 import type { Shot } from "../storyboard/types";
-import { asHandle, isDesktop, pathOf, pickDesktopFolder } from "../desktop/tauriFs";
+import { asHandle, isDesktop, pathOf, pickDesktopFolder, pickDesktopProject } from "../desktop/tauriFs";
 import type { EpubLayout, PrintLayout } from "../export/layout";
 import { emptyTimeline, type Timeline } from "../timeline/types";
 import type { AiEvent } from "../ai/log";
@@ -695,7 +695,7 @@ export async function createProjectFolder(title: string) {
 }
 
 export async function pickProjectFolder() {
-  if (isDesktop()) return pickDesktopFolder();
+  if (isDesktop()) return pickDesktopProject();
   return window.showDirectoryPicker({ mode: "readwrite", id: "nonpaper-projects" });
 }
 

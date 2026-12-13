@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -6,6 +6,8 @@ import { leafletLayer } from "protomaps-leaflet";
 import { PMTiles } from "pmtiles";
 import type { BinderNode } from "../data/sample";
 import { AREA_MAX_ZOOM, BytesSource, type MapArea } from "../maps/area";
+import type { Found } from "../maps/geocode";
+import { MapSearch } from "./MapSearch";
 
 interface Props {
   places: BinderNode[];
@@ -16,6 +18,8 @@ interface Props {
   className?: string;
   /** The area taken for offline use, and its tiles: drawn on this computer, with or without a connection. */
   area?: { info: MapArea; tiles: Blob };
+  /** In the atlas: make a new place where a search landed. */
+  onCreateAt?: (name: string, lat: number, lng: number) => void;
 }
 
 const FALLBACK: L.LatLngTuple = [45.6495, 13.7768]; // Trieste, where the sample project is set
@@ -30,7 +34,7 @@ function pin(active: boolean, label: string) {
 }
 
 /** OpenStreetMap map with the project's places, rendered like a printed map. */
-export function MapView({ places, activeId, onMove, onOpen, className = "", area }: Props) {
+export function MapView({ places, activeId, onMove, onOpen, className = "", area, onCreateAt }: Props) {
   const { t } = useTranslation();
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
@@ -132,12 +136,51 @@ export function MapView({ places, activeId, onMove, onOpen, className = "", area
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeKey]);
 
+  // A search result: the map goes there; on a place's card its pin moves, in the atlas a new place can start there.
+  const [found, setFound] = useState<Found | null>(null);
+  const foundLayer = useRef<L.Marker | null>(null);
+  const pick = (f: Found) => {
+    const m = map.current;
+    if (!m) return;
+    m.setView([f.lat, f.lng], Math.max(m.getZoom(), 16));
+    const { onMove, activeId } = handlers.current;
+    foundLayer.current?.remove();
+    foundLayer.current = null;
+    if (onMove && activeId) {
+      onMove(activeId, f.lat, f.lng);
+      setFound(null);
+    } else {
+      foundLayer.current = L.marker([f.lat, f.lng], { icon: L.divIcon({ className: "", html: '<span class="np-pin is-found"></span>', iconSize: [18, 18], iconAnchor: [9, 18] }) }).addTo(m);
+      setFound(f);
+    }
+  };
+
   return (
-    <div
-      ref={el}
-      role="region"
-      aria-label={t("atlas.title")}
-      className={`np-map overflow-hidden rounded-[3px] shadow-[0_0_0_1px_var(--color-rule)] ${className}`}
-    />
+    <div className={`relative ${className}`}>
+      <div
+        ref={el}
+        role="region"
+        aria-label={t("atlas.title")}
+        className="np-map h-full w-full overflow-hidden rounded-[3px] shadow-[0_0_0_1px_var(--color-rule)]"
+      />
+      <MapSearch onPick={pick} placeholder={t(activeId && onMove ? "atlas.search.placeholderPlace" : "atlas.search.placeholder")} />
+      {found && onCreateAt && (
+        <div className="absolute bottom-3 left-1/2 z-[500] flex max-w-[90%] -translate-x-1/2 items-center gap-3 rounded-md bg-paper px-3 py-2 font-ui text-[13px] shadow-[0_0_0_1px_var(--color-rule),0_10px_24px_-12px_rgb(0_0_0/0.45)]">
+          <span className="truncate">{found.name.split(",")[0]}</span>
+          <button
+            type="button"
+            onClick={() => {
+              onCreateAt(found.name.split(",")[0], found.lat, found.lng);
+              foundLayer.current?.remove();
+              foundLayer.current = null;
+              setFound(null);
+            }}
+            className="shrink-0 font-medium text-pencil-blue hover:underline"
+          >
+            {t("atlas.search.create")}
+          </button>
+        </div>
+      )}
+    </div>
   );
 }

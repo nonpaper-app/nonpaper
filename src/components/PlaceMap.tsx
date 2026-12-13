@@ -18,6 +18,7 @@ interface Props {
 export function PlaceMap({ place, places, year, onMove, onOpen, area }: Props) {
   const { t } = useTranslation();
   const [when, setWhen] = useState<"today" | "then">("today");
+  const [copied, setCopied] = useState(false);
   const placed = place.lat != null && place.lng != null;
 
   return (
@@ -59,6 +60,23 @@ export function PlaceMap({ place, places, year, onMove, onOpen, area }: Props) {
             ? t("travel.thenNote")
             : `${t("atlas.move")} ${t("atlas.offline")}`}
       </p>
+
+      {placed && (
+        <p className="mt-1 flex items-center gap-2 font-ui text-[12px] text-graphite">
+          {t("atlas.coords")}: <span className="tabular-nums text-ink">{place.lat!.toFixed(5)}, {place.lng!.toFixed(5)}</span>
+          <button
+            type="button"
+            onClick={() => {
+              void navigator.clipboard.writeText(`${place.lat!.toFixed(6)}, ${place.lng!.toFixed(6)}`);
+              setCopied(true);
+              window.setTimeout(() => setCopied(false), 1500);
+            }}
+            className="text-pencil-blue hover:underline"
+          >
+            {copied ? t("atlas.copied") : t("atlas.copy")}
+          </button>
+        </p>
+      )}
 
       {placed && <TravelBar lat={place.lat!} lng={place.lng!} year={year} />}
     </section>

@@ -13,7 +13,7 @@
   "binder": {
     "title": "Binder",
     "manuscript": "Manoscritto",
-    "research": "Ricerca",
+    "research": "Materiali",
     "characters": "Personaggi",
     "places": "Luoghi",
     "words_one": "{{count}} parola",
@@ -30,7 +30,7 @@
     "newMap": "Mappa senza titolo",
     "add": {
       "manuscript": "Aggiungi al manoscritto",
-      "research": "Aggiungi alla ricerca",
+      "research": "Aggiungi ai materiali",
       "scene": "Nuova scena",
       "chapter": "Nuovo capitolo",
       "part": "Nuova parte",
@@ -79,7 +79,7 @@
     "versions": "Versioni"
   },
   "research": {
-    "intro": "Fai una domanda a più agent insieme e confronta le risposte. Salva nella Ricerca solo ciò che ti serve.",
+    "intro": "Fai una domanda a più agent insieme e confronta le risposte. Salva nei Materiali solo ciò che ti serve.",
     "question": "Domanda",
     "placeholder": "Chiedi qualcosa…",
     "useSelection": "Usa la selezione",
@@ -96,7 +96,7 @@
     "answering": "{{done}} di {{count}} agent hanno risposto",
     "answered_one": "Ha risposto {{count}} agent",
     "answered_other": "Hanno risposto {{count}} agent",
-    "saveHint": "Salva questa risposta nella Ricerca del progetto",
+    "saveHint": "Salva questa risposta nei Materiali del progetto",
     "manuscript": "Il tuo manoscritto",
     "noKey": "Manca la chiave API di questo servizio.",
     "noLocal": "Serve l'AI locale (Ollama).",
@@ -256,7 +256,19 @@
       "noPlaces": "Segna almeno un luogo sulla mappa per salvarne la zona.",
       "desktopOnly": "Salvare la zona per l'uso offline si fa dall'app desktop.",
       "failed": "Non è andata: {{error}}"
-    }
+    },
+    "search": {
+      "placeholder": "Cerca un indirizzo, un luogo o incolla le coordinate",
+      "placeholderPlace": "Cerca dove si trova, o incolla le coordinate",
+      "none": "Nessun risultato.",
+      "failed": "La ricerca non ha risposto. Controlla la connessione.",
+      "clear": "Cancella la ricerca",
+      "credit": "Ricerca: Nominatim, © contributori OpenStreetMap",
+      "create": "Nuovo luogo qui"
+    },
+    "coords": "Coordinate",
+    "copy": "Copia",
+    "copied": "Copiate"
   },
   "travel": {
     "title": "Viaggia nel luogo",
@@ -382,7 +394,7 @@
     "customKey": "Chiave (se serve)",
     "customModel": "modello",
     "links": {
-      "intro": "Programmi con cui Nonpaper lavora. Zotero: cerchi nella tua bibliografia e porti un riferimento nella Ricerca. Nonpaper legge soltanto, non modifica la tua libreria.",
+      "intro": "Programmi con cui Nonpaper lavora. Zotero: cerchi nella tua bibliografia e porti un riferimento nei Materiali. Nonpaper legge soltanto, non modifica la tua libreria.",
       "local": "Zotero sul computer",
       "web": "zotero.org",
       "localHint": "Zotero 7 o successivo, aperto. In Zotero: Impostazioni › Avanzate › «Consenti ad altre applicazioni di questo computer di comunicare con Zotero».",
@@ -460,7 +472,7 @@
     "preview": "Anteprima della scena",
     "more_one": "…e un altro paragrafo",
     "more_other": "…e altri {{count}} paragrafi",
-    "attach": "Allega il PDF originale alla Ricerca",
+    "attach": "Allega il PDF originale ai Materiali",
     "ai": "Ricostruzione con AI",
     "aiHint": "Un agent AI rilegge l'impaginazione e corregge titoli, dialoghi e note. Usa la tua chiave API (Impostazioni › Agent AI) o Ollama in locale.",
     "cancel": "Annulla",
@@ -1120,7 +1132,7 @@
         "accepted": "Accettata",
         "rejected": "Lasciato com'era",
         "seen": "Vista",
-        "saved": "Salvata nella Ricerca",
+        "saved": "Salvata nei Materiali",
         "kept": "Tenuta",
         "discarded": "Scartata",
         "lapsed": "Superata"
@@ -1398,7 +1410,7 @@
     "search": "Cerca in Zotero",
     "placeholder": "Titolo, autore o anno",
     "none": "Nessun riferimento trovato.",
-    "add": "Aggiungi alla Ricerca",
+    "add": "Aggiungi ai Materiali",
     "added": "Aggiunto",
     "copy": "Copia la citazione",
     "setup": "Impostazioni",
@@ -1413,11 +1425,11 @@
   "reference": {
     "open": "Immagine di riferimento",
     "title": "Immagine di riferimento",
-    "intro": "Un'immagine per atmosfera, luce e luogo, fatta dal modello scelto in Impostazioni › Immagini (ora: {{provider}}). È una proposta: se la tieni va nella Ricerca, segnata come generata dall'AI.",
+    "intro": "Un'immagine per atmosfera, luce e luogo, fatta dal modello scelto in Impostazioni › Immagini (ora: {{provider}}). È una proposta: se la tieni va nei Materiali, segnata come generata dall'AI.",
     "describe": "Descrivi il riferimento",
     "placeholder": "Il molo di Trieste all'alba, febbraio 1923, bora, ghiaccio sulle bitte…",
     "generate": "Genera",
-    "keep": "Tienila nella Ricerca",
+    "keep": "Tienila nei Materiali",
     "madeBy": "Generata da {{model}}. Riferimento, non opera tua.",
     "caption": "Generata da {{model}} come riferimento: non è opera dell'autore."
   },

@@ -1,4 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { asHandle, isDesktop } from "./desktop/tauriFs";
 import { canMove, insertNode, lastFolder, moveNode, pathTo, removeNode, type Place } from "./data/tree";
 import { openUrl } from "./publish/handoff";
 import { checkForUpdate, skipUpdate, type Update } from "./desktop/updates";
@@ -760,6 +761,27 @@ export default function App() {
     setReopen(null);
     await rememberProject(handle);
   };
+
+  // Projects opened from the Finder (double-click on a .non, or dropped on the Dock icon).
+  const openFolderRef = useRef(openFolder);
+  openFolderRef.current = openFolder;
+  useEffect(() => {
+    // Wait for the editor: opening a project fills it.
+    if (!isDesktop() || !editor) return;
+    let stop: (() => void) | undefined;
+    const take = async () => {
+      const { invoke } = await import("@tauri-apps/api/core");
+      const paths = await invoke<string[]>("opened_projects");
+      const last = paths.filter((p) => p.endsWith(".non")).at(-1);
+      if (last) await openFolderRef.current(asHandle(last)).catch((e) => console.error(e));
+    };
+    void (async () => {
+      const { listen } = await import("@tauri-apps/api/event");
+      stop = await listen("project-opened", () => void take());
+      await take();
+    })();
+    return () => stop?.();
+  }, [editor]);
 
   const projectActions = {
     // Saves what is on screen (the sample too) into a new `.non` folder, then keeps saving there.
@@ -1849,6 +1871,12 @@ export default function App() {
               places={places}
               onOpen={select}
               area={mapArea}
+              onCreateAt={(title, lat, lng) => {
+                const id = `pl-${Date.now()}`;
+                setSections((secs) => secs.map((sec) => (sec.id === "places" ? { ...sec, nodes: [...sec.nodes, { id, kind: "place", title, lat, lng }] } : sec)));
+                docs.current[id] = "";
+                setPendingSelect(id);
+              }}
               onArea={(a) => {
                 setAtlasTiles(a?.tiles);
                 changeSettings({ mapArea: a?.info });
