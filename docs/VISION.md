@@ -100,7 +100,8 @@ Decided on 2026-12-04:
   - written as a PMTiles v3 archive in `atlas/places.pmtiles` (Trieste in the sample: 98 tiles, 4.3 MB, about 25 s);
   - drawn on this computer by protomaps-leaflet (BSD-3), with the same print-like filter as the online map.
   Inside the area the map works without a connection and travels with the project. Outside it, the online OpenStreetMap tiles are only browsed interactively, which their policy allows. The download is desktop-only because the build sends no CORS headers. `format.test` covers the round trip.
-- Later: address search (Nominatim, max 1 request/s) and the integrated Panoramax viewer (@panoramax/web-viewer, MIT).
+- **Search on the map** (December 2026, `src/maps/geocode.ts`, `MapSearch`). The box over every map takes an address or a place name, searched with Nominatim on Enter only: at most one request a second, and the desktop app sends an identifying User-Agent. It also takes coordinates or a Google Maps or OpenStreetMap link. On a place's card the pin moves there. In the atlas the map goes there, with "New place here". The card shows the coordinates, with a copy button.
+- Later: the integrated Panoramax viewer (@panoramax/web-viewer, MIT).
 
 ## UI prototype (2026-12-04)
 - Vite + React 19 + TypeScript + Tailwind v4 + TipTap 3 + i18next + Excalidraw. Start with `pnpm dev` at http://localhost:5199.
@@ -430,4 +431,12 @@ Nonpaper is non-profit and will not pay for a developer certificate.
 - **Releases.** Pushing a `v*` tag builds every system. The release stays a draft while the files upload, then the `publish` job makes it public.
 - **Website.** It asks GitHub for the latest release and shows a button for the visitor's system, with the other systems as links. On a Mac the button picks Apple Silicon or Intel where the browser says which, otherwise Apple Silicon. Without a release the box stays hidden.
 - **Updates.** An unsigned app cannot replace itself safely without its own update keys, so the app only tells the writer. At most once a day, `src/desktop/updates.ts` asks GitHub for the latest release, and the status bar offers "Download" or "Skip this version". Tauri's updater, with a free key pair of our own (no Apple), could later install updates in place.
+
+## The project as one document on the Mac (13 December 2026)
+
+A `.non` project is a folder of plain files. On the Mac the app now declares it as a package type (`org.nonpaper.project`, conforming to `com.apple.package`), so the Finder shows it as one document with the app's icon. "Show Package Contents" still opens the files. Windows and Linux keep showing a folder.
+- **Opening.** The Open window on the Mac chooses a `.non` like a file. A double-click in the Finder, or a drop on the Dock icon, opens the project: the Rust side keeps the paths macOS sends, even before the page has loaded, until the page asks for them (`src-tauri/src/opened.rs`).
+- **Checked:** `NSWorkspace.isFilePackageAtPath` is true for a `.non` once the app is registered, false for a plain folder.
+- **Not yet checked:** the double-click on a real project.
+- **The binder's "Research" section is now "Materials".** The research panel, where the agents look for sources, keeps the name "Research". The folder inside the project is unchanged.
 

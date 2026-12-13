@@ -11,10 +11,11 @@ interface Props {
   onOpen: (id: string) => void;
   area?: { info: MapArea; tiles: Blob };
   onArea: (area: { info: MapArea; tiles: Blob } | undefined) => void;
+  onCreateAt: (name: string, lat: number, lng: number) => void;
 }
 
 /** The map of all the project's places, and the area kept in the project for offline use. */
-export function Atlas({ places, onOpen, area, onArea }: Props) {
+export function Atlas({ places, onOpen, area, onArea, onCreateAt }: Props) {
   const { t, i18n } = useTranslation();
   const unplaced = places.filter((p) => p.lat == null || p.lng == null);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
@@ -50,7 +51,7 @@ export function Atlas({ places, onOpen, area, onArea }: Props) {
         <h1 className="font-display text-[24px] font-medium">{t("atlas.title")}</h1>
         <p className="text-[12.5px] text-graphite">{t("atlas.intro")}</p>
       </div>
-      <MapView places={places} onOpen={onOpen} area={area} className="min-h-0 flex-1" />
+      <MapView places={places} onOpen={onOpen} area={area} onCreateAt={onCreateAt} className="min-h-0 flex-1" />
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-graphite">
         {progress ? (
           <>

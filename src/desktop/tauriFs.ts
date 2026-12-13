@@ -92,6 +92,16 @@ export class DesktopDirectoryHandle {
 export const asHandle = (path: string) => new DesktopDirectoryHandle(path) as unknown as FileSystemDirectoryHandle;
 export const pathOf = (h: FileSystemDirectoryHandle) => (h as unknown as DesktopDirectoryHandle).path;
 
+/** On the Mac a `.non` project is a package, shown as one document: it is chosen like a file. */
+export const projectsArePackages = () => /Mac/.test(navigator.userAgent);
+
+export async function pickDesktopProject(title?: string) {
+  if (!projectsArePackages()) return pickDesktopFolder(title);
+  const path = await open({ directory: false, multiple: false, title, filters: [{ name: "Nonpaper", extensions: ["non"] }] });
+  if (!path) throw new DOMException("No project chosen", "AbortError");
+  return asHandle(path);
+}
+
 export async function pickDesktopFolder(title?: string) {
   const path = await open({ directory: true, multiple: false, title, recursive: true });
   if (!path) throw new DOMException("No folder chosen", "AbortError");

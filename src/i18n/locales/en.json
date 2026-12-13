@@ -13,7 +13,7 @@
   "binder": {
     "title": "Binder",
     "manuscript": "Manuscript",
-    "research": "Research",
+    "research": "Materials",
     "characters": "Characters",
     "places": "Places",
     "words_one": "{{count}} word",
@@ -30,7 +30,7 @@
     "newMap": "Untitled map",
     "add": {
       "manuscript": "Add to the manuscript",
-      "research": "Add to research",
+      "research": "Add to materials",
       "scene": "New scene",
       "chapter": "New chapter",
       "part": "New part",
@@ -79,7 +79,7 @@
     "versions": "Versions"
   },
   "research": {
-    "intro": "Ask several agents at once and compare their answers. Save to Research only what you need.",
+    "intro": "Ask several agents at once and compare their answers. Save to Materials only what you need.",
     "question": "Question",
     "placeholder": "Ask something…",
     "useSelection": "Use selection",
@@ -96,7 +96,7 @@
     "answering": "{{done}} of {{count}} agents have answered",
     "answered_one": "{{count}} agent answered",
     "answered_other": "{{count}} agents answered",
-    "saveHint": "Save this answer to the project's Research",
+    "saveHint": "Save this answer to the project's Materials",
     "manuscript": "Your manuscript",
     "noKey": "This service's API key is missing.",
     "noLocal": "This needs the local AI (Ollama).",
@@ -256,7 +256,19 @@
       "noPlaces": "Put at least one place on the map to save its area.",
       "desktopOnly": "Saving the area for offline use is done in the desktop app.",
       "failed": "That didn't work: {{error}}"
-    }
+    },
+    "search": {
+      "placeholder": "Search an address, a place, or paste coordinates",
+      "placeholderPlace": "Search where it is, or paste coordinates",
+      "none": "No results.",
+      "failed": "The search did not answer. Check the connection.",
+      "clear": "Clear the search",
+      "credit": "Search: Nominatim, © OpenStreetMap contributors",
+      "create": "New place here"
+    },
+    "coords": "Coordinates",
+    "copy": "Copy",
+    "copied": "Copied"
   },
   "travel": {
     "title": "Travel to this place",
@@ -382,7 +394,7 @@
     "customKey": "Key (if needed)",
     "customModel": "model",
     "links": {
-      "intro": "Programs Nonpaper works with. Zotero: search your bibliography and bring a reference into Research. Nonpaper only reads; it never changes your library.",
+      "intro": "Programs Nonpaper works with. Zotero: search your bibliography and bring a reference into Materials. Nonpaper only reads; it never changes your library.",
       "local": "Zotero on this computer",
       "web": "zotero.org",
       "localHint": "Zotero 7 or later, open. In Zotero: Settings › Advanced › “Allow other applications on this computer to communicate with Zotero”.",
@@ -460,7 +472,7 @@
     "preview": "Scene preview",
     "more_one": "…and one more paragraph",
     "more_other": "…and {{count}} more paragraphs",
-    "attach": "Attach the original PDF to Research",
+    "attach": "Attach the original PDF to Materials",
     "ai": "AI reconstruction",
     "aiHint": "An AI agent re-reads the layout and fixes headings, dialogue and footnotes. It uses your API key (Settings › AI agents) or Ollama locally.",
     "cancel": "Cancel",
@@ -1120,7 +1132,7 @@
         "accepted": "Accepted",
         "rejected": "Let it be",
         "seen": "Seen",
-        "saved": "Saved to Research",
+        "saved": "Saved to Materials",
         "kept": "Kept",
         "discarded": "Discarded",
         "lapsed": "No longer applies"
@@ -1398,7 +1410,7 @@
     "search": "Search Zotero",
     "placeholder": "Title, author or year",
     "none": "No references found.",
-    "add": "Add to Research",
+    "add": "Add to Materials",
     "added": "Added",
     "copy": "Copy the citation",
     "setup": "Settings",
@@ -1413,11 +1425,11 @@
   "reference": {
     "open": "Reference picture",
     "title": "Reference picture",
-    "intro": "A picture for mood, light and place, made by the model chosen in Settings › Images (now: {{provider}}). It is a proposal: kept, it goes to Research, marked as AI-generated.",
+    "intro": "A picture for mood, light and place, made by the model chosen in Settings › Images (now: {{provider}}). It is a proposal: kept, it goes to Materials, marked as AI-generated.",
     "describe": "Describe the reference",
     "placeholder": "The Trieste pier at dawn, February 1923, bora wind, ice on the bollards…",
     "generate": "Generate",
-    "keep": "Keep it in Research",
+    "keep": "Keep it in Materials",
     "madeBy": "Made by {{model}}. A reference, not your work.",
     "caption": "Made by {{model}} as a reference: not the author's work."
   },
