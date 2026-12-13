@@ -541,9 +541,20 @@ h2 { font-size: clamp(30px, 3.2vw, 42px); line-height: 1.08; }
 .guide { display: grid; grid-template-columns: 220px minmax(0, 40em); gap: 64px; max-width: 1080px; margin: 0 auto; padding: 120px 32px 96px; }
 .guide-toc { position: sticky; top: 96px; align-self: start; font-size: 14px; }
 .guide-toc p { color: var(--mute); margin-bottom: 10px; }
-.guide-toc ol { list-style: none; padding: 0; display: grid; gap: 6px; }
-.guide-toc a { color: var(--text); text-decoration: none; }
-.guide-toc a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.guide-toc ol { list-style: none; padding: 0; display: grid; position: relative; box-shadow: inset 1px 0 rgb(28 27 24 / 0.12); }
+.guide-toc li a { display: block; padding: 4px 0 4px 16px; color: var(--mute); text-decoration: none; transition: color 0.3s, transform 0.3s; }
+.guide-toc a.is-read { color: var(--text); }
+.guide-toc a.is-current { color: var(--ink); font-weight: 600; transform: translateX(4px); }
+.guide-toc a:hover { color: var(--ink); }
+.guide-toc a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 3px; }
+.toc-fill, .toc-mark { position: absolute; left: 0; top: 0; width: 1px; pointer-events: none; }
+.toc-fill { background: rgb(28 27 24 / 0.35); height: 0; }
+.toc-mark { width: 3px; left: -1px; border-radius: 2px; background: var(--ink); }
+.guide-toc ol.is-ready .toc-mark { transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .guide-toc li a, .guide-toc ol.is-ready .toc-mark { transition: none; }
+  .guide-toc a.is-current { transform: none; }
+}
 .guide-body { font-size: 17px; line-height: 1.65; color: var(--text); }
 .guide-body h1 { font-size: clamp(34px, 3.4vw, 48px); line-height: 1.02; letter-spacing: -0.04em; color: var(--ink); margin-bottom: 20px; }
 .guide-body h1 + p { font-size: 19px; color: var(--mute); }
@@ -557,5 +568,8 @@ h2 { font-size: clamp(30px, 3.2vw, 42px); line-height: 1.08; }
 @media (max-width: 860px) {
   .guide { grid-template-columns: 1fr; gap: 24px; padding-top: 96px; }
   .guide-toc { position: static; }
-  .guide-toc ol { grid-template-columns: 1fr 1fr; }
+  .guide-toc ol { grid-template-columns: 1fr 1fr; box-shadow: none; }
+  .guide-toc li a { padding-left: 0; }
+  .guide-toc a.is-current { transform: none; }
+  .toc-fill, .toc-mark { display: none; }
 }
