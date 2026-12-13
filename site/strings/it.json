@@ -427,5 +427,13 @@
   "dlFirstMac": "La prima volta macOS chiede conferma: Impostazioni di Sistema → Privacy e sicurezza → Apri comunque.",
   "dlFirstWindows": "La prima volta Windows chiede conferma: «Ulteriori informazioni» → «Esegui comunque».",
   "dlFirstLinux": "Per l’AppImage: rendila eseguibile, poi aprila.",
-  "dlAvailable": "App per"
+  "dlAvailable": "App per",
+  "navGuide": "Guida",
+  "guideHref": "guida/",
+  "guideRoot": "../../",
+  "guideHome": "../",
+  "guideOther": "../../guide/",
+  "navHome": "Home",
+  "guideToc": "Indice",
+  "guideDescription": "Come installare e usare Nonpaper: progetti, binder, scrittura, mappe e luoghi, sceneggiature, correttore, esportazione, sincronizzazione."
 }

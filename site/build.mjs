@@ -1,11 +1,13 @@
 // Builds the website (nonpaper-app.github.io/nonpaper) into dist-site/:
 //   /            English
 //   /it/         Italian
+//   /guide/      the guide, in English (site/guide/en.md); /it/guida/ in Italian
 //   /app/        the web app itself (from `pnpm build`, copied if dist/ exists)
 // Usage: node site/build.mjs   (after `pnpm build` to include the app)
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { marked } from "marked";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -248,6 +250,7 @@ function page(t) {
   <a class="brand" href="${r}${t.lang === "en" ? "" : "it/"}">${LOGO}Nonpaper</a>
   <nav>
     <a href="#tour">${esc(t.navFeatures)}</a>
+    <a href="${t.guideHref}">${esc(t.navGuide)}</a>
     <a href="${REPO}">${esc(t.navCode)}</a>
     <a href="${t.otherLangHref}" hreflang="${t.otherLang}" lang="${t.otherLang}">${esc(t.otherLangLabel)}</a>
     <a class="btn small" href="${app}">${esc(t.navTry)}</a>
@@ -272,7 +275,7 @@ function page(t) {
         <a data-asset=".AppImage" href="${REPO}/releases/latest">${esc(t.dlLinux)}</a>
         <a data-asset=".deb" href="${REPO}/releases/latest">${esc(t.dlLinuxDeb)}</a>
       </p>
-      <p class="dl-help" hidden data-mac="${esc(t.dlFirstMac)}" data-windows="${esc(t.dlFirstWindows)}" data-linux="${esc(t.dlFirstLinux)}"><span></span> <a href="${REPO}#option-2-the-app-for-mac-windows-or-linux">${esc(t.dlHow)}</a></p>
+      <p class="dl-help" hidden data-mac="${esc(t.dlFirstMac)}" data-windows="${esc(t.dlFirstWindows)}" data-linux="${esc(t.dlFirstLinux)}"><span></span> <a href="${t.guideHref}#${t.lang === "it" ? "installare" : "installing"}">${esc(t.dlHow)}</a></p>
       <p class="note">${esc(t.ctaNote)} <a href="${REPO}">${esc(t.ctaCode)}</a></p>
       <p class="scroll-hint">${esc(t.hint)}</p>
     </header>${steps}
@@ -362,6 +365,56 @@ function page(t) {
 </main>
 
 <footer class="foot">
+  <p><span class="flogo">${LOGO}Nonpaper</span><span>${esc(t.footer)} <a href="${t.guideHref}">${esc(t.navGuide)}</a> <a href="${REPO}">GitHub</a></span></p>
+</footer>
+</body>
+</html>
+`;
+}
+
+
+/** The guide: Markdown in site/guide/<lang>.md, with a table of contents made from its sections. */
+function guidePage(t, md) {
+  const slug = (x) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/<[^>]+>/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const toc = [];
+  const body = marked.parse(md).replace(/<h2>(.*?)<\/h2>/g, (_, h) => {
+    const id = slug(h);
+    toc.push([id, h]);
+    return `<h2 id="${id}">${h}</h2>`;
+  });
+  const r = t.guideRoot;
+  const title = md.match(/^# (.*)$/m)[1];
+  return `<!DOCTYPE html>
+<html lang="${t.lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(t.guideDescription)}">
+<meta name="theme-color" content="#ffffff">
+<link rel="alternate" hreflang="${t.otherLang}" href="${t.guideOther}">
+<link rel="icon" type="image/svg+xml" href="${r}favicon.svg">
+<link rel="preload" href="${r}fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="${r}site.css">
+</head>
+<body class="guide-page">
+<header class="bar">
+  <a class="brand" href="${t.guideHome}">${LOGO}Nonpaper</a>
+  <nav>
+    <a href="${t.guideHome}">${esc(t.navHome)}</a>
+    <a href="${REPO}">${esc(t.navCode)}</a>
+    <a href="${t.guideOther}" hreflang="${t.otherLang}" lang="${t.otherLang}">${esc(t.otherLangLabel)}</a>
+    <a class="btn small" href="${r}app/?lang=${t.lang}">${esc(t.navTry)}</a>
+  </nav>
+</header>
+<div class="guide">
+  <nav class="guide-toc" aria-label="${esc(t.guideToc)}">
+    <p>${esc(t.guideToc)}</p>
+    <ol>${toc.map(([id, h]) => `<li><a href="#${id}">${h}</a></li>`).join("")}</ol>
+  </nav>
+  <main class="guide-body">${body}</main>
+</div>
+<footer class="foot">
   <p><span class="flogo">${LOGO}Nonpaper</span><span>${esc(t.footer)} <a href="${REPO}">GitHub</a></span></p>
 </footer>
 </body>
@@ -375,6 +428,9 @@ for (const lang of ["en", "it"]) {
   const t = JSON.parse(readFileSync(join(here, "strings", `${lang}.json`), "utf8"));
   await loadIcons(t.facts.map((f) => f[2]));
   writeFileSync(join(out, lang === "en" ? "index.html" : "it/index.html"), page(t));
+  const dir = join(out, lang === "en" ? "guide" : "it/guida");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "index.html"), guidePage(t, readFileSync(join(here, "guide", `${lang}.md`), "utf8")));
 }
 // Only the social preview images are used now.
 mkdirSync(join(out, "img"));
