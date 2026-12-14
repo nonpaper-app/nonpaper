@@ -20,6 +20,8 @@ All'apertura trovi un progetto di esempio, *Il guardiano del faro*: puoi toccare
 
 Per cominciare il tuo: menu **Progetto** (in alto a sinistra, sul titolo) → **Nuovo progetto**. Scegli il titolo, il tipo (romanzo, sceneggiatura o saggio) e la cartella che lo conterrà, per esempio Documenti. Nonpaper crea «Titolo.non» e da lì **salva da solo** a ogni modifica: non c'è un pulsante Salva. Lo stato è in basso a destra.
 
+**Hai già un testo?** Il **+** accanto a «Manoscritto» → **Importa un manoscritto** accetta Word (.docx), LibreOffice (.odt) e PDF. Capitoli e scene vengono dai titoli del documento, oppure da righe come «Capitolo 3» e dai separatori `* * *`. Corsivi e note a piè di pagina restano. Prima di importare vedi l'anteprima, e niente entra nel progetto finché non confermi. Da Pages e Google Docs scarica il testo in formato Word.
+
 Per riaprire un progetto: **Progetto → Apri un progetto…**. Sul Mac un progetto `.non` appare come un documento unico: un doppio clic nel Finder lo apre in Nonpaper.
 
 ## Il binder

@@ -428,7 +428,7 @@ export default function App() {
     );
   };
 
-  // Importing a manuscript from PDF.
+  // Importing a manuscript from PDF, Word or OpenDocument.
   const [importFile, setImportFile] = useState<File | null>(null);
   const doImport = (r: ManuscriptImport, title: string, file: File, attach: boolean) => {
     const stamp = Date.now();
@@ -440,7 +440,7 @@ export default function App() {
       title: c.title,
       children: c.scenes.map((sc, si) => {
         const id = `im-${stamp}-${ci}-${si}`;
-        docs.current[id] = sc.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join("");
+        docs.current[id] = (sc.html ?? sc.paragraphs.map(escapeHtml)).map((p) => `<p>${p}</p>`).join("");
         counts[id] = sc.words;
         imported += sc.words;
         return { id, kind: "scene", title: sc.title, status: "draft", synopsis: "" } as BinderNode;

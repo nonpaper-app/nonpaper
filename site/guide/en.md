@@ -20,6 +20,8 @@ The app opens on a sample project, *The Lighthouse Keeper*: touch anything, chan
 
 To start your own: the **Project** menu (top left, on the title) → **New project**. Choose the title, the kind (novel, screenplay or essay) and the folder to keep it in, Documents for example. Nonpaper creates "Title.non" and from then on **saves by itself** after every change: there is no Save button. The status is at the bottom right.
 
+**Already have a text?** The **+** next to Manuscript → **Import a manuscript** takes Word (.docx), LibreOffice (.odt) and PDF. Chapters and scenes come from the document's headings, or from lines such as "Chapter 3" and breaks such as `* * *`. Italics and footnotes are kept. You see a preview first, and nothing enters the project until you confirm. From Pages and Google Docs, download the text as Word.
+
 To open a project again: **Project → Open a project…**. On a Mac a `.non` project looks like a single document: double-click it in the Finder to open it in Nonpaper.
 
 ## The binder

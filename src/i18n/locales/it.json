@@ -450,7 +450,7 @@
     "badge": "Con AI"
   },
   "import": {
-    "button": "Importa un manoscritto (PDF)",
+    "button": "Importa un manoscritto (PDF, Word, ODT)",
     "title": "Importa «{{file}}»",
     "intro": "Letto sul tuo computer. Controlla l'anteprima: niente entra nel progetto finché non confermi.",
     "reading": "Leggo la pagina {{page}} di {{total}}…",
@@ -479,7 +479,15 @@
     "confirm_one": "Importa {{count}} scena",
     "confirm_other": "Importa {{count}} scene",
     "scanned": "Questo PDF sembra una scansione: le pagine sono immagini e non contengono testo da importare.",
-    "ocr": "Per riconoscere il testo delle scansioni (OCR) serve un agent AI: aggiungi la tua chiave in Impostazioni › Agent AI, oppure usa Ollama in locale."
+    "ocr": "Per riconoscere il testo delle scansioni (OCR) serve un agent AI: aggiungi la tua chiave in Impostazioni › Agent AI, oppure usa Ollama in locale.",
+    "documentError": "Non riesco a leggere questo file. Se è un vecchio .doc, aprilo in Word e salvalo come .docx; da Pages usa File › Esporta › Word.",
+    "doc": {
+      "styled": "Capitoli e scene presi dai titoli del documento.",
+      "unstyled": "Il documento non usa stili di titolo: ho riconosciuto i capitoli da righe come «Capitolo 3» e le scene dai separatori come * * *.",
+      "formatting": "Corsivi, grassetti e a capo mantenuti.",
+      "footnotes_one": "{{count}} nota a piè di pagina importata nel testo.",
+      "footnotes_other": "{{count}} note a piè di pagina importate nel testo."
+    }
   },
   "localAi": {
     "intro": "Un'AI che gira sul tuo computer: gratis, senza chiavi, e il testo non lascia mai il computer. Basta scaricare i modelli qui sotto.",

@@ -20,6 +20,8 @@ interface Line {
 export interface ImportedScene {
   title: string;
   paragraphs: string[];
+  /** The same paragraphs as HTML, with italics and notes, when the source has them (Word). */
+  html?: string[];
   words: number;
 }
 

@@ -450,7 +450,7 @@
     "badge": "With AI"
   },
   "import": {
-    "button": "Import a manuscript (PDF)",
+    "button": "Import a manuscript (PDF, Word, ODT)",
     "title": "Import “{{file}}”",
     "intro": "Read on your computer. Check the preview: nothing enters the project until you confirm.",
     "reading": "Reading page {{page}} of {{total}}…",
@@ -479,7 +479,15 @@
     "confirm_one": "Import {{count}} scene",
     "confirm_other": "Import {{count}} scenes",
     "scanned": "This PDF looks like a scan: its pages are images and contain no text to import.",
-    "ocr": "Recognising the text of scans (OCR) needs an AI agent: add your key in Settings › AI agents, or use Ollama locally."
+    "ocr": "Recognising the text of scans (OCR) needs an AI agent: add your key in Settings › AI agents, or use Ollama locally.",
+    "documentError": "I can't read this file. If it is an old .doc, open it in Word and save it as .docx; from Pages, use File › Export To › Word.",
+    "doc": {
+      "styled": "Chapters and scenes taken from the document's headings.",
+      "unstyled": "The document uses no heading styles: I recognized chapters from lines such as \"Chapter 3\" and scenes from breaks such as * * *.",
+      "formatting": "Italics, bold and line breaks kept.",
+      "footnotes_one": "{{count}} footnote imported into the text.",
+      "footnotes_other": "{{count}} footnotes imported into the text."
+    }
   },
   "localAi": {
     "intro": "An AI that runs on your computer: free, no keys, and your text never leaves your machine. Just download the models below.",
