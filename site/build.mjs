@@ -13,6 +13,29 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
 const out = join(root, "dist-site");
 const REPO = process.env.NONPAPER_REPO ?? "https://github.com/nonpaper-app/nonpaper";
+// Absolute address of the site: social previews and search engines need full URLs.
+const SITE = (process.env.NONPAPER_SITE ?? "https://nonpaper-app.github.io/nonpaper/").replace(/\/?$/, "/");
+
+/** Every page written, for sitemap.xml: [path, alternate path in the other language, language]. */
+const pages = [];
+
+/** Canonical URL, language alternates and social preview for a page at `path` (relative to SITE, e.g. "it/guida/"). */
+function seo(t, path, otherPath, title, description) {
+  pages.push([path, otherPath, t.lang]);
+  const en = t.lang === "en" ? path : otherPath;
+  return `<link rel="canonical" href="${SITE}${path}">
+<link rel="alternate" hreflang="${t.lang}" href="${SITE}${path}">
+<link rel="alternate" hreflang="${t.otherLang}" href="${SITE}${otherPath}">
+<link rel="alternate" hreflang="x-default" href="${SITE}${en}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nonpaper">
+<meta property="og:locale" content="${t.lang === "it" ? "it_IT" : "en_US"}">
+<meta property="og:url" content="${SITE}${path}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:image" content="${SITE}img/${t.lang}-proof.jpg">
+<meta name="twitter:card" content="summary_large_image">`;
+}
 
 // Icons: the app's own set (Lucide, ISC), taken from the icon modules' own exports and inlined.
 // Loaded before the pages are written, so that a missing or reshaped icon stops the build with its name.
@@ -235,10 +258,8 @@ function page(t) {
 <title>${esc(t.title)}</title>
 <meta name="description" content="${esc(t.description)}">
 <meta name="theme-color" content="#ffffff">
-<meta property="og:title" content="${esc(t.title)}">
-<meta property="og:description" content="${esc(t.description)}">
-<meta property="og:image" content="${r}img/${t.lang}-proof.jpg">
-<link rel="alternate" hreflang="${t.otherLang}" href="${t.otherLangHref}">
+${seo(t, t.lang === "en" ? "" : "it/", t.lang === "en" ? "it/" : "", t.title, t.description)}
+<meta name="google-site-verification" content="X65R__V4PEyhHe5bmTT1n1G_Z5VA50oUG9Jh1x9lnX8">
 <link rel="icon" type="image/svg+xml" href="${r}favicon.svg">
 <link rel="preload" href="${r}fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${r}fonts/quattro.woff2" as="font" type="font/woff2" crossorigin>
@@ -365,7 +386,7 @@ function page(t) {
 </main>
 
 <footer class="foot">
-  <p><span class="flogo">${LOGO}Nonpaper</span><span>${esc(t.footer)} <a href="${t.guideHref}">${esc(t.navGuide)}</a> <a href="${REPO}">GitHub</a></span></p>
+  <p><span class="flogo">${LOGO}Nonpaper</span><span>${esc(t.footer)} <a href="${t.guideHref}">${esc(t.navGuide)}</a> <a href="${t.privacyHref}">${esc(t.navPrivacy)}</a> <a href="${t.termsHref}">${esc(t.navTerms)}</a> <a href="${REPO}">GitHub</a></span></p>
 </footer>
 </body>
 </html>
@@ -373,8 +394,9 @@ function page(t) {
 }
 
 
-/** The guide: Markdown in site/guide/<lang>.md, with a table of contents made from its sections. */
-function guidePage(t, md) {
+/** A page from Markdown (the guide, privacy, terms), with a table of contents made from its sections.
+ *  Every such page sits one folder down: /guide/, /it/guida/, /privacy/, /it/privacy/… */
+function guidePage(t, md, path, otherPath, other = t.guideOther, description = t.guideDescription) {
   const slug = (x) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/<[^>]+>/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const toc = [];
   const body = marked.parse(md).replace(/<h2>(.*?)<\/h2>/g, (_, h) => {
@@ -390,9 +412,9 @@ function guidePage(t, md) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
-<meta name="description" content="${esc(t.guideDescription)}">
+<meta name="description" content="${esc(description)}">
 <meta name="theme-color" content="#ffffff">
-<link rel="alternate" hreflang="${t.otherLang}" href="${t.guideOther}">
+${seo(t, path, otherPath, title, description)}
 <link rel="icon" type="image/svg+xml" href="${r}favicon.svg">
 <link rel="preload" href="${r}fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${r}site.css">
@@ -404,7 +426,7 @@ function guidePage(t, md) {
   <nav>
     <a href="${t.guideHome}">${esc(t.navHome)}</a>
     <a href="${REPO}">${esc(t.navCode)}</a>
-    <a href="${t.guideOther}" hreflang="${t.otherLang}" lang="${t.otherLang}">${esc(t.otherLangLabel)}</a>
+    <a href="${other}" hreflang="${t.otherLang}" lang="${t.otherLang}">${esc(t.otherLangLabel)}</a>
     <a class="btn small" href="${r}app/?lang=${t.lang}">${esc(t.navTry)}</a>
   </nav>
 </header>
@@ -416,7 +438,7 @@ function guidePage(t, md) {
   <main class="guide-body">${body}</main>
 </div>
 <footer class="foot">
-  <p><span class="flogo">${LOGO}Nonpaper</span><span>${esc(t.footer)} <a href="${REPO}">GitHub</a></span></p>
+  <p><span class="flogo">${LOGO}Nonpaper</span><span>${esc(t.footer)} <a href="${t.guideHome}${t.privacyHref}">${esc(t.navPrivacy)}</a> <a href="${t.guideHome}${t.termsHref}">${esc(t.navTerms)}</a> <a href="${REPO}">GitHub</a></span></p>
 </footer>
 </body>
 </html>
@@ -431,7 +453,17 @@ for (const lang of ["en", "it"]) {
   writeFileSync(join(out, lang === "en" ? "index.html" : "it/index.html"), page(t));
   const dir = join(out, lang === "en" ? "guide" : "it/guida");
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, "index.html"), guidePage(t, readFileSync(join(here, "guide", `${lang}.md`), "utf8")));
+  const [guide, otherGuide] = lang === "en" ? ["guide/", "it/guida/"] : ["it/guida/", "guide/"];
+  writeFileSync(join(dir, "index.html"), guidePage(t, readFileSync(join(here, "guide", `${lang}.md`), "utf8"), guide, otherGuide));
+  // Privacy and terms (Google's sign-in links to them): /privacy/ and /it/privacy/, /terms/ and /it/terms/.
+  for (const doc of ["privacy", "terms"]) {
+    const d = join(out, lang === "en" ? doc : `it/${doc}`);
+    mkdirSync(d, { recursive: true });
+    const md = readFileSync(join(here, "legal", `${doc}.${lang}.md`), "utf8");
+    const other = lang === "en" ? `../it/${doc}/` : `../../${doc}/`;
+    const [path, otherPath] = lang === "en" ? [`${doc}/`, `it/${doc}/`] : [`it/${doc}/`, `${doc}/`];
+    writeFileSync(join(d, "index.html"), guidePage(t, md, path, otherPath, other, md.split("\n").find((l) => l && !l.startsWith("#"))));
+  }
 }
 // Only the social preview images are used now.
 mkdirSync(join(out, "img"));
@@ -451,5 +483,29 @@ cpSync(join(fs, "literata/files/literata-latin-opsz-normal.woff2"), join(out, "f
 cpSync(join(fs, "eb-garamond/files/eb-garamond-latin-wght-normal.woff2"), join(out, "fonts/garamond.woff2"));
 // GitHub Pages: serve files as they are (no Jekyll).
 writeFileSync(join(out, ".nojekyll"), "");
-if (existsSync(join(root, "dist/index.html"))) cpSync(join(root, "dist"), join(out, "app"), { recursive: true });
+if (existsSync(join(root, "dist/index.html"))) {
+  cpSync(join(root, "dist"), join(out, "app"), { recursive: true });
+  // The app is a JavaScript page with no text of its own: search engines should send people to the site and the guide.
+  const app = join(out, "app/index.html");
+  writeFileSync(app, readFileSync(app, "utf8").replace("</title>", `</title>\n    <meta name="robots" content="noindex">`));
+}
+// sitemap.xml with each page's language alternates (submit it in Google Search Console: ${SITE}sitemap.xml).
+const today = new Date().toISOString().slice(0, 10);
+writeFileSync(
+  join(out, "sitemap.xml"),
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${pages
+  .map(
+    ([p, o, l]) => `  <url>
+    <loc>${SITE}${p}</loc>
+    <lastmod>${today}</lastmod>
+    <xhtml:link rel="alternate" hreflang="${l}" href="${SITE}${p}"/>
+    <xhtml:link rel="alternate" hreflang="${l === "en" ? "it" : "en"}" href="${SITE}${o}"/>
+  </url>`,
+  )
+  .join("\n")}
+</urlset>
+`,
+);
 console.log(`Site built in ${out}`);

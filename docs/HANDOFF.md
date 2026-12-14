@@ -10,6 +10,15 @@ Last updated: 14 December 2026.
 - On `main`, after v0.1.2 and pushed: import from Word (`.docx`) and OpenDocument (`.odt`) — `src/import/{structure,docx,odt}.ts`, 5 tests in `src/import/documents.test.ts`. Not yet in a desktop release.
 - **In progress, not committed: the Google Drive connector** (below). The working tree holds it; nothing of it is on `main`.
 
+## In progress: GitHub Models as a research agent
+
+Done, not committed (the i18n files also hold the Google work): agent `github` in `src/ai/research.ts` (`GITHUB_MODELS_URL`, `askCustom` with GitHub headers and `netFetch`), `src/data/sample.ts`, a hint box in Settings › AI agents, `settings.github.*` strings, 2 tests in `research.test.ts`. Default model `openai/gpt-4.1` (the one in GitHub's docs; `openai/gpt-5-mini` gave an unclassified error in the owner's first try).
+In the browser the owner got a network error: `models.github.ai` sends no CORS headers, so it is **desktop-only** (`desktopOnlyAgents`, `DesktopOnlyError` → "works in the desktop app"; a red line in Settings on the web). To check in `pnpm desktop` with the owner's real token: that it answers and the default model exists. Existing writers see it off until they turn it on.
+
+## Done: the site for search engines
+
+`site/build.mjs`: absolute canonical, hreflang (with x-default) and Open Graph / Twitter tags on every page (`seo()`, base `NONPAPER_SITE`), `sitemap.xml`, `noindex` on `/app/`. After the push, the owner submits `https://nonpaper-app.github.io/nonpaper/sitemap.xml` in Google Search Console. Search Console ownership: the `google-site-verification` tag on the home pages (URL-prefix property).
+
 ## In progress: Google Drive and Google Docs
 
 What it does, as the owner chose it:
@@ -61,5 +70,6 @@ Why the desktop app needs a bridge: Google signs in only from web origins regist
 ## Later
 
 - **Microsoft (Word online / OneDrive)**: same shape as Google (import + send for comments). Blocked: registering an app needs an Entra tenant, and a personal Microsoft account (even one made through GitHub) has none; getting one means an Azure free account, which asks for a credit card. The owner decided to do it later.
+- No public API for consumer Microsoft Copilot; Microsoft 365 Copilot's Chat API (preview) needs Entra and a Copilot licence, the same block as the Microsoft connector.
 - No RTF export (owner's decision). Pages files cannot be read: users export to Word first.
 - Still unverified by hand: the Windows installer, double-clicking a `.non` in the Finder, the website's download area on each system.
