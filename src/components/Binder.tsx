@@ -151,7 +151,7 @@ export function Binder(props: Props) {
       <input
         ref={importInput}
         type="file"
-        accept="application/pdf"
+        accept="application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.odt,application/vnd.oasis.opendocument.text"
         hidden
         onChange={(e) => {
           const f = e.target.files?.[0];
