@@ -435,5 +435,9 @@
   "guideOther": "../../guide/",
   "navHome": "Home",
   "guideToc": "Indice",
-  "guideDescription": "Come installare e usare Nonpaper: progetti, binder, scrittura, mappe e luoghi, sceneggiature, correttore, esportazione, sincronizzazione."
+  "guideDescription": "Come installare e usare Nonpaper: progetti, binder, scrittura, mappe e luoghi, sceneggiature, correttore, esportazione, sincronizzazione.",
+  "navPrivacy": "Privacy",
+  "navTerms": "Termini",
+  "privacyHref": "privacy/",
+  "termsHref": "terms/"
 }
