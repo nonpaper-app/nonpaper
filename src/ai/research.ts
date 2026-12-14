@@ -82,7 +82,7 @@ async function postJson(url: string, body: unknown, headers: Record<string, stri
 /**
  * Where Gemini goes when its daily quota runs out (HTTP 429), if the writer allows it.
  * On the free tier Flash allows only about 20 requests a day, Flash-Lite far more: a lighter answer beats none.
- * See docs/VISION.md, "Gemini's free tier".
+ * See docs/features/ai.md, "Gemini's free tier".
  */
 export const GEMINI_FALLBACK = "gemini-flash-lite-latest";
 

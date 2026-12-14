@@ -1,0 +1,65 @@
+# Handoff
+
+State of the work for the next agent session (Claude Code, OpenCode or others). Read `AGENTS.md` first: its rules are not repeated here. Update this file at the end of every session; delete the sections that are done.
+
+Last updated: 14 December 2026.
+
+## Where things stand
+
+- Released: **v0.1.2** (Mac, Windows, Linux), website with the guide and its animated contents.
+- On `main`, after v0.1.2 and pushed: import from Word (`.docx`) and OpenDocument (`.odt`) — `src/import/{structure,docx,odt}.ts`, 5 tests in `src/import/documents.test.ts`. Not yet in a desktop release.
+- **In progress, not committed: the Google Drive connector** (below). The working tree holds it; nothing of it is on `main`.
+
+## In progress: Google Drive and Google Docs
+
+What it does, as the owner chose it:
+1. **Import from Google Docs** — Manuscript "+" › "Import from Google Docs…": Google's picker, then the document (a Google Doc exported as Word, or a `.docx`/`.odt` as it is) goes through the existing import dialog.
+2. **Open in Google Docs** — Export dialog, Word format: uploads the `.docx` to Drive converted to a Google Doc and opens it, to share and comment there.
+
+Permission: `drive.file` only (non-sensitive, no Google verification needed). No server: the token stays in memory, about an hour.
+
+### Files
+
+| File | What |
+|---|---|
+| `src/connectors/google.ts` | sign-in (Google Identity Services token client), picker, Drive download/upload, desktop bridge client |
+| `src/connectors/google.test.ts` | multipart body, bridge URL, bridge reply checks (3 tests) |
+| `src/components/GoogleBridge.tsx` | the web page the desktop app opens in the browser (`?connect=google&action=pick\|token&port=&state=`) |
+| `src/main.tsx` | renders `GoogleBridge` instead of `App` when `?connect=google` |
+| `src-tauri/src/bridge.rs` | `bridge_listen`: one-shot listener on `127.0.0.1:<random port>`, emits `bridge-reply`, stops after the reply or 10 minutes |
+| `src-tauri/capabilities/default.json` | opener may open `nonpaper-app.github.io`, `localhost:5199`, `docs.google.com` |
+| `src/App.tsx`, `Binder.tsx`, `ExportDialog.tsx` | menu item, status line, "Open in Google Docs" button |
+| `src/i18n/locales/{it,en}.json` | `import.google*`, `export.google*`, `connect.google.*` |
+| `site/legal/{privacy,terms}.{it,en}.md`, `site/build.mjs`, `site/strings/*` | privacy and terms pages (`/privacy/`, `/terms/`, `/it/privacy/`, `/it/terms/`), linked in the footers; Google's consent screen links to them |
+| `.github/workflows/pages.yml` | passes `secrets.GOOGLE_PICKER_KEY` as `VITE_GOOGLE_PICKER_KEY` to the web build |
+
+Why the desktop app needs a bridge: Google signs in only from web origins registered on the OAuth client, and the Tauri window's origin cannot be one. So the app opens the website in the system browser; the page signs in, picks, and sends the browser to `http://127.0.0.1:<port>/done?state=…&token=…&id=…`; Rust passes the query to the page; `readBridgeReply` checks `state`.
+
+### Checked so far
+
+- `pnpm typecheck` passes; the 3 connector tests pass; `cargo check` passes; `node site/build.mjs` builds the four legal pages.
+- In the browser (`pnpm dev`, localhost:5199): the menu item appears, clicking it opens Google's sign-in popup ("Apro Google Drive…" in the status bar). **The sign-in itself was not finished**: it needs the owner's click on Google's consent screen.
+
+### To do, in order
+
+1. **Web flow end to end** on localhost:5199: sign in, pick a Google Doc, see the import dialog with its chapters; then Export › Word › "Open in Google Docs" creates a doc and opens it. If Google answers `origin_mismatch` or `invalid_client`, new credentials can take minutes to hours to work.
+2. **GitHub secret**: the owner runs it (agents were not allowed to): `cut -d= -f2- .env.local | tr -d '\n' | gh secret set GOOGLE_PICKER_KEY -R nonpaper-app/nonpaper` — never print the key.
+3. **Desktop flow** (`pnpm tauri dev`): the bridge in dev points at `http://localhost:5199/`, so `pnpm dev` must run too. Things to watch:
+   - Chrome's local network access rules: check that the https page may navigate to `http://127.0.0.1:<port>`; if Chrome blocks or asks, fall back to showing a code the writer pastes in the app.
+   - The token arrives in the URL of a local request: it never leaves the computer, but it shows in the browser history for that tab. Acceptable for a one-hour, `drive.file` token; revisit if it matters.
+   - The app window should come to the front after the reply (`set_focus`).
+4. `pnpm test` (all), a guide paragraph (`site/guide/{it,en}.md`, section on importing and exporting), a section in `docs/features/import.md` and `docs/features/export.md`.
+5. Commit (`git commit -s`, `Assisted-by: Claude Code`), the owner pushes. A desktop release (0.1.3) ships it in the app.
+
+### Google Cloud setup (done, for reference)
+
+- Project `nonpaper-517708`; Drive API and Picker API on; consent screen published ("In production"), scope `drive.file` only; support email is the group `nonpaper@googlegroups.com`.
+- OAuth client (Web): the client ID is in `src/connectors/google.ts` (public by design). Authorized JavaScript origins: `https://nonpaper-app.github.io`, `http://localhost:5199`.
+- Picker browser key: in `.env.local` as `VITE_GOOGLE_PICKER_KEY` (git-ignored), restricted to the Picker API and to the site and localhost referrers.
+- Branding links: home `https://nonpaper-app.github.io/nonpaper/`, privacy `…/privacy/`, terms `…/terms/` (the pages above: they must be online before anyone outside sees the consent screen).
+
+## Later
+
+- **Microsoft (Word online / OneDrive)**: same shape as Google (import + send for comments). Blocked: registering an app needs an Entra tenant, and a personal Microsoft account (even one made through GitHub) has none; getting one means an Azure free account, which asks for a credit card. The owner decided to do it later.
+- No RTF export (owner's decision). Pages files cannot be read: users export to Word first.
+- Still unverified by hand: the Windows installer, double-clicking a `.non` in the Finder, the website's download area on each system.

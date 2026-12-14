@@ -8,9 +8,9 @@ and then write the book themselves.
 
 **Try it now in your browser:** [nonpaper-app.github.io/nonpaper](https://nonpaper-app.github.io/nonpaper/). A sample novel is already open: nothing to install, no account.
 
-> **Status: working prototype.** You can write, organise, save and export for real. The research and advice panels
-> still show sample answers unless you connect a local AI (see below). Expect rough edges, and keep a backup of
-> anything you care about.
+> **Status: early releases (0.x).** You can write, organise, save, import, export and prepare a book for publishing for real.
+> The AI is optional: research uses your own API keys, proofreading and advice a local AI (see below). Expect rough edges,
+> and keep a backup of anything you care about.
 
 ---
 
@@ -31,11 +31,12 @@ and then write the book themselves.
   - **research**: ask several AI services the same question and save the answers with their sources;
   - **advise**: comment and ask questions, without rewriting;
   - **proofread**: propose corrections that you accept or reject one by one;
-  - **sketch**, for people who cannot draw: propose storyboard shots with rough sketches, pointing at your own lines and never writing new ones.
+  - **sketch**, for people who cannot draw: propose storyboard shots with rough sketches, pointing at your own lines and never writing new ones;
+  - **illustrate the cover**: make a picture for it, never its words (title, author and back-cover text are yours).
 
   There is no "continue writing", no "rewrite in the style of…", no "generate a scene", and there will not be.
 - **Not a cloud service.** No account, no subscription, no server holding your work. Your projects stay on your computer.
-- **Not finished.** It is a prototype (see *Status* above). Importing from Scrivener and Word is planned, not done yet.
+- **Not finished.** It is young (see *Status* above). Word (`.docx`), OpenDocument (`.odt`) and PDF manuscripts can be imported; importing from Scrivener is planned, not done yet.
 - **Not a word processor for everything.** It is made for long fiction and scripts, not for letters, invoices or CVs.
 
 ---
@@ -103,7 +104,7 @@ pnpm typecheck    # type check
 pnpm site         # builds the website and the web app into dist-site/
 ```
 
-- Read [AGENTS.md](AGENTS.md) for the rules of the codebase (they apply to people too) and [docs/VISION.md](docs/VISION.md) for the design and what is planned.
+- Read [AGENTS.md](AGENTS.md) for the rules of the codebase (they apply to people too) and [docs/VISION.md](docs/VISION.md) for the design and what is planned; [docs/README.md](docs/README.md) maps the feature docs.
 - Where things are:
   - `src/components/` is the interface;
   - `src/project/format.ts` is the `.non` format;

@@ -2,7 +2,7 @@ import { strToU8, zipSync, type Zippable } from "fflate";
 
 /**
  * Publishing packages. No store we checked lets an independent author upload a book through a public API
- * (Amazon KDP, Kobo, Draft2Digital, StreetLib: web forms only; see docs/VISION.md "Publishing"), and
+ * (Amazon KDP, Kobo, Draft2Digital, StreetLib: web forms only; see docs/features/publishing.md), and
  * automating their websites would break their terms. So Nonpaper prepares everything a store asks for,
  * named and checked, with the details ready to paste: uploading takes minutes.
  */
