@@ -7,7 +7,7 @@ import { HttpError } from "./research";
  * from the writer's own words: image models misspell letters, and the AI never writes the book's text.
  * Every picture it makes is logged (role "cover") and, on KDP, must be declared as AI-generated.
  *
- * Providers (checked 12 December 2026, see docs/VISION.md "Covers"):
+ * Providers (checked 12 December 2026, see docs/features/publishing.md):
  * - OpenAI Images: works from the browser; the answer is base64.
  * - Gemini images ("Nano Banana"): paid only, and refuses browser calls: desktop app.
  * - Black Forest Labs FLUX: asynchronous (poll until Ready), refuses browser calls: desktop app.
