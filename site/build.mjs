@@ -300,10 +300,13 @@ ${seo(t, t.lang === "en" ? "" : "it/", t.lang === "en" ? "it/" : "", t.title, t.
       </p>
       <p class="dl-help" hidden data-mac="${esc(t.dlFirstMac)}" data-windows="${esc(t.dlFirstWindows)}" data-linux="${esc(t.dlFirstLinux)}"><span></span> <a href="${t.guideHref}#${t.lang === "it" ? "installare" : "installing"}">${esc(t.dlHow)}</a></p>
       <p class="note">${esc(t.ctaNote)} <a href="${REPO}">${esc(t.ctaCode)}</a></p>
+      <p class="research-jump"><a class="link" href="#research-tools">${esc(t.researchShowcase.jump)}</a></p>
       <p class="scroll-hint">${esc(t.hint)}</p>
     </header>${steps}
   </div>
 </section>
+
+${researchShowcase(t)}
 
 <section class="looks" aria-labelledby="looks" data-look="0">
   <div class="looks-head">
@@ -424,6 +427,29 @@ ${namingSection(t.play)}
 </body>
 </html>
 `;
+}
+
+function researchShowcase(t) {
+  const s = t.researchShowcase;
+  const items = (list) => list.map(([title, text, ic]) => `
+      <li>${icon(ic)}<div><h3>${esc(title)}</h3><p>${esc(text)}</p></div></li>`).join("");
+  return `<section class="research-band" aria-labelledby="research-tools">
+  <div class="wrap research-showcase">
+    <div class="research-feature">
+      <div class="research-copy">
+        <h2 id="research-tools">${esc(s.title)}</h2>
+        <p>${esc(s.text)}</p>
+        <ul class="research-media">${items(s.media)}</ul>
+      </div>
+      <figure class="research-photo">
+        <img src="${t.root}img/trieste-research.webp" width="1200" height="800" loading="lazy" decoding="async" alt="${esc(s.photoAlt)}">
+        <figcaption>${esc(s.photoCaption)}</figcaption>
+      </figure>
+    </div>
+    <ul class="research-more">${items(s.tools)}</ul>
+    <p><a class="link" href="${t.guideHref}#${s.guideAnchor}">${esc(s.guide)}</a></p>
+  </div>
+</section>`;
 }
 
 
@@ -571,7 +597,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, "it"), { recursive: true });
 for (const lang of ["en", "it"]) {
   const t = JSON.parse(readFileSync(join(here, "strings", `${lang}.json`), "utf8"));
-  await loadIcons(t.facts.map((f) => f[2]));
+  await loadIcons([...t.facts, ...t.researchShowcase.media, ...t.researchShowcase.tools].map((f) => f[2]));
   writeFileSync(join(out, lang === "en" ? "index.html" : "it/index.html"), page(t));
   const dir = join(out, lang === "en" ? "guide" : "it/guida");
   mkdirSync(dir, { recursive: true });
@@ -587,9 +613,10 @@ for (const lang of ["en", "it"]) {
     writeFileSync(join(d, "index.html"), guidePage(t, md, path, otherPath, other, md.split("\n").find((l) => l && !l.startsWith("#"))));
   }
 }
-// Only the social preview images are used now.
 mkdirSync(join(out, "img"));
-for (const l of ["en", "it"]) cpSync(join(here, "img", `${l}-proof.jpg`), join(out, "img", `${l}-proof.jpg`));
+for (const name of ["en-proof.jpg", "it-proof.jpg", "trieste-research.webp"]) {
+  cpSync(join(here, "img", name), join(out, "img", name));
+}
 cpSync(join(here, "site.css"), join(out, "site.css"));
 cpSync(join(here, "site.js"), join(out, "site.js"));
 cpSync(join(here, "guide.js"), join(out, "guide.js"));

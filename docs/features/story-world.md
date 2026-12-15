@@ -5,6 +5,7 @@ Board, drawings, notebook, concept maps, timeline, places and maps. Code: `src/c
 ## The world of the story (beyond the text)
 Decided on 2026-12-04:
 - **Board**: opening a folder shows its items as index cards (red line, blue lines) that can be reordered by dragging, plus free-floating colored sticky notes.
+- **Voice and video notes**: the Board's Cards view can record or import audio, play it back and keep a written note alongside it. Local Qwen3-ASR dictation adds transcription on request for an empty note. Video cards play local files or supported YouTube, Vimeo and Google Drive links. Local video files also appear in Research.
 - **Drawings** (Italian: *Tavole*): drawings, house floor plans, maps and diagrams with **Excalidraw** (MIT, compatible with the AGPL, hand-sketched look). No real CAD: that is a different category of software. Excalidraw's fonts are served locally, not from a CDN.
 - **Photos and PDFs**: dragged in or added to Research, viewable next to the text.
 - **Notebook**: notes for every binder item, also available in Writing mode (door closed). The AI advisor reads it only with the author's permission.

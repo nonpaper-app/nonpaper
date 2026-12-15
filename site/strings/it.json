@@ -5,7 +5,7 @@
   "otherLangHref": "../",
   "root": "../",
   "title": "Nonpaper: scrivi su carta, senza carta",
-  "description": "Nonpaper è un ambiente di scrittura libero e gratuito per romanzi, saggi, articoli e copioni di film, teatro, radio e fumetto. Importa da Word e Scrivener, corregge le bozze, esporta in PDF, Word ed EPUB. I file restano tuoi.",
+  "description": "Nonpaper è un ambiente di scrittura libero e gratuito per romanzi, saggi e copioni. Raccogli note vocali e video, importa da Word e Scrivener ed esporta in PDF, Word ed EPUB.",
   "navTry": "Prova nel browser",
   "navCode": "Codice",
   "ctaTry": "Prova nel browser",
@@ -62,6 +62,23 @@
   "contribute": "Come contribuire",
   "footer": "Nonpaper è software libero con licenza AGPL-3.0.",
   "headline": "Scrivi su carta. Senza carta.",
+  "researchShowcase": {
+    "jump": "Scopri le note vocali e i video",
+    "title": "Note vocali, video e ricerca",
+    "text": "Tieni un’intervista, una ripresa di riferimento e una citazione nello stesso progetto del manoscritto.",
+    "media": [
+      ["Note vocali", "Registra un’idea sulla bacheca del capitolo o importa un file audio. Puoi riascoltarlo, aggiungere un appunto e trascriverlo con la dettatura locale.", "audio-lines"],
+      ["Video", "Aggiungi alla bacheca un file o un link da YouTube, Vimeo o Google Drive. Rivedi un’intervista o una ripresa direttamente in Nonpaper.", "video"]
+    ],
+    "tools": [
+      ["Evidenziazioni nei PDF", "Evidenzia un passaggio per salvarlo nei Materiali come nota, con la citazione e il numero di pagina.", "highlighter"],
+      ["Mappe storiche", "Confronta la mappa di oggi con quella dell’anno in cui si svolge la tua storia.", "map"]
+    ],
+    "guide": "Come usare questi strumenti",
+    "guideAnchor": "note-vocali-video-e-pdf",
+    "photoAlt": "La Lanterna di Trieste vista dal molo, con il mare mosso",
+    "photoCaption": "Trieste, 1923. Illustrazione per Il guardiano del faro."
+  },
   "finalTitle": "Prova con il romanzo d’esempio",
   "story": {
     "project": "Il guardiano del faro",

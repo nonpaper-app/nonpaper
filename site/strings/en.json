@@ -5,7 +5,7 @@
   "otherLangHref": "it/",
   "root": "./",
   "title": "Nonpaper: paper, without the paper",
-  "description": "Nonpaper is a free, open source writing environment for novels, essays, articles and scripts for film, stage, radio and comics. It imports from Word and Scrivener, proofreads, and exports to PDF, Word and EPUB. Your files stay yours.",
+  "description": "Nonpaper is a free, open source writing environment for novels, essays and scripts. Keep voice notes and videos, import from Word and Scrivener, and export to PDF, Word and EPUB.",
   "navTry": "Try it in the browser",
   "navCode": "Code",
   "ctaTry": "Try it in the browser",
@@ -62,6 +62,23 @@
   "contribute": "How to contribute",
   "footer": "Nonpaper is free software under the AGPL-3.0 licence.",
   "headline": "Paper, without the paper.",
+  "researchShowcase": {
+    "jump": "Explore voice notes and videos",
+    "title": "Voice notes, video and research",
+    "text": "Keep an interview, a reference clip and a quotation in the same project as your manuscript.",
+    "media": [
+      ["Voice notes", "Record an idea on the chapter board or import an audio file. Play it back, add a note or transcribe it with local dictation.", "audio-lines"],
+      ["Video", "Add a file or a link from YouTube, Vimeo or Google Drive to the board. Revisit an interview or a reference clip inside Nonpaper.", "video"]
+    ],
+    "tools": [
+      ["PDF highlights", "Highlight a passage to save it as a Research note with the quotation and page number.", "highlighter"],
+      ["Historical maps", "Compare today’s map with the map for the year your story takes place.", "map"]
+    ],
+    "guide": "How to use these tools",
+    "guideAnchor": "voice-notes-video-and-pdfs",
+    "photoAlt": "The Lanterna lighthouse in Trieste viewed from the pier, with choppy water",
+    "photoCaption": "Trieste, 1923. An illustration for The Lighthouse Keeper."
+  },
   "finalTitle": "Try it with the sample novel",
   "story": {
     "project": "The Lighthouse Keeper",

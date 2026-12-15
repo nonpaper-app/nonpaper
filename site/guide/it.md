@@ -109,6 +109,12 @@ Le viste in alto:
 - **Luoghi**: la mappa di tutti i luoghi del progetto.
 - **Il libro**: il manoscritto impaginato, come lo leggerà chi lo compra.
 
+## Note vocali, video e PDF
+
+- **Note vocali.** Apri la Bacheca di un capitolo e scegli **Schede**. Sotto le scene premi **Registra o importa una nota vocale**, poi **Ferma e tieni**, oppure scegli **Importa un file audio**. Puoi riascoltare l’audio e aggiungere un appunto. Se hai configurato **Qwen3-ASR sul computer** in **Impostazioni → Dettatura**, puoi scegliere **Trascrivi** sulle note vocali che non hanno ancora testo.
+- **Video.** Sulla stessa bacheca, scegli **Aggiungi un video** e seleziona un file o incolla un link da YouTube, Vimeo o Google Drive. Su Drive, il file deve essere condiviso con chi ha il link. Puoi aggiungere file video anche ai Materiali e tenerli a vista mentre scrivi.
+- **Evidenziazioni nei PDF.** Apri un PDF nei Materiali, seleziona un brano e scegli **Evidenzia e cita**. La citazione e il suo numero di pagina compaiono in una nuova nota sotto il PDF.
+
 ## Luoghi e mappe
 
 Ogni luogo ha la sua scheda con una mappa. Per dire dove si trova:

@@ -109,6 +109,12 @@ The views at the top:
 - **Places**: the map of all the project's places.
 - **The book**: the manuscript laid out, as a reader will see it.
 
+## Voice notes, video and PDFs
+
+- **Voice notes.** Open a chapter’s Board and choose **Cards**. Below the scene cards, use **Record or import a voice note**, then **Stop and keep**, or choose **Import an audio file**. Play the recording and add a written note. With **Qwen3-ASR on this computer** set up under **Settings → Dictation**, choose **Transcribe** on a voice note whose text is still empty.
+- **Video.** On the same board, use **Add a video** and choose a file or paste a YouTube, Vimeo or Google Drive link. For Drive, the file must be shared with anyone who has the link. You can also add video files to Research and keep them in view while writing.
+- **PDF highlights.** Open a PDF in Research, select a passage and choose **Highlight and cite**. The quotation and its page number appear in a new note below the PDF.
+
 ## Places and maps
 
 Each place has its own card with a map. To say where it is:

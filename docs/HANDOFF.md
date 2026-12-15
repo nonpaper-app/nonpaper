@@ -13,6 +13,8 @@ Last updated: 15 December 2026.
 
 ## The site's things to try
 
+The home pages highlight voice notes, video, PDF highlights and historical maps in a bilingual section after the tour, linked from the opening. The guides explain how to add and revisit these materials. The image is a fictional period illustration of Trieste for the sample project.
+
 `site/play.ts`, after the four looks on the home page: a scene as novel, film, play, radio and comic; the sky of a date and place; the house style at work on typed text; a book whose spine grows with its pages; names. It imports the app's own code (`astro.ts`, `houseStyle.ts`, `cover/spec.ts`, `names.ts`), bundled by `site/build.mjs` into `play.js`. Strings under `play` in `site/strings`. `pnpm typecheck` does not cover it.
 
 ## After v0.2.0
