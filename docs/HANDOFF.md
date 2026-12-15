@@ -19,6 +19,7 @@ Last updated: 15 December 2026.
 
 - Import from Google Docs: the owner tried it with a real account on 15 December 2026 and it works; the picker key is in the repository's secrets.
 - PDF as a manuscript rewritten (`src/pdf/manuscript.ts`): on the website at the next push, on the desktop in the next release. Tried on PDFs made for the purpose, not yet on the owner's.
+- PDF manuscript import now accepts short documents with selectable text. Regression tests cover a one-line manuscript and pages with only a page number.
 
 ## Not checked for v0.2.0
 

@@ -66,7 +66,7 @@ export interface ManuscriptImport {
   words: number;
   removedLines: string[];
   joinedWords: string[];
-  /** Almost no text: it's a scan and needs OCR. */
+  /** No text to import, or only stray words over many pages: a scan, which needs OCR. */
   scanned: boolean;
 }
 
@@ -414,9 +414,6 @@ export function rebuild(fragments: Fragment[][], fallbackTitle: string): Manuscr
     body.push(...lines.filter((l) => !removed.has(l)));
   }
 
-  const totalChars = body.reduce((n, l) => n + l.text.length, 0);
-  const scanned = totalChars < fragments.length * 80;
-
   // The margins of every page and column: the leftmost place where lines often begin, the rightmost where they end.
   const margins = new Map<number, { left: number; right: number }>();
   const group = (key: (l: Line) => number) => {
@@ -598,12 +595,15 @@ export function rebuild(fragments: Fragment[][], fallbackTitle: string): Manuscr
     }))
     .filter((c) => c.scenes.length);
 
+  const words = result.reduce((n, c) => n + c.scenes.reduce((m, s) => m + s.words, 0), 0);
+  // A page or two may hold a single sentence; a longer file with a stamp or a title here and there is a scan.
+  const letters = body.reduce((n, l) => n + l.text.length, 0);
   return {
     pages: fragments.length,
     chapters: result,
-    words: result.reduce((n, c) => n + c.scenes.reduce((m, s) => m + s.words, 0), 0),
+    words,
     removedLines,
     joinedWords,
-    scanned,
+    scanned: words === 0 || (fragments.length > 2 && letters < fragments.length * 20),
   };
 }

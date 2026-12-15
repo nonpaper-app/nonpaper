@@ -70,6 +70,31 @@ const sentence = () => {
 const text = Array.from({ length: 60 }, (_, i) => (i % 4 === 1 ? `«${sentence()}»` : Array.from({ length: 1 + Math.floor(rnd() * 5) }, sentence).join(" ")));
 const paragraphs = (r: ReturnType<typeof rebuild>) => r.chapters.flatMap((c) => c.scenes.flatMap((s) => s.paragraphs));
 
+describe("PDFs with little or no text", () => {
+  it("imports a short manuscript with selectable text", () => {
+    const text = "La bora arrivò prima dell’alba.";
+    const result = rebuild([[line(text, 50, 500)]], "Libro");
+    expect(result.scanned).toBe(false);
+    expect(paragraphs(result)).toEqual([text]);
+  });
+
+  it("still flags pages with no manuscript text", () => {
+    const result = rebuild([[], [line("2", 200, 20)]], "Libro");
+    expect(result.scanned).toBe(true);
+    expect(paragraphs(result)).toEqual([]);
+  });
+
+  it("flags a scanned book with a few stray words", () => {
+    const pages: Fragment[][] = Array.from({ length: 40 }, () => []);
+    pages[0].push(line("Biblioteca civica di Trieste", 50, 300));
+    expect(rebuild(pages, "Libro").scanned).toBe(true);
+  });
+
+  it("flags a file with a title and nothing else", () => {
+    expect(rebuild([[line("Capitolo 1", 50, 500)]], "Libro").scanned).toBe(true);
+  });
+});
+
 describe("paragraphs", () => {
   it("come back from a book with mirrored margins", () => {
     const r = rebuild(set(text, { wide: 60, lines: 30, indent: 15, gap: 0, left: (p) => (p % 2 ? 70 : 40) }), "Libro");
