@@ -14,6 +14,27 @@ Code: `src/screenplay/`, `src/storyboard/`, `src/ai/shots.ts`.
   - **Screenplay DOCX** in the same layout (Courier, 1.5 in margin, cues and dialogue by indent, page numbers from page 2). Word repaginates, so revision stars and locked numbers are in the PDF only.
 - Still to do: deleted text marked as revised (today only added text is), Excalidraw as an alternative frame editor.
 
+## The kinds of script (15 December 2026)
+
+A script project is one of: **film** (above), **stage play**, **monologue** (dramatic or comic), **radio and podcast**, **comic book**. Chosen in New project, changed later from the menu in the bar above the page. The project kind stays `"screenplay"`; `settings.scriptFormat` (absent: film) and `settings.scriptTone` say which. Code: `src/screenplay/formats.ts` (elements offered, what Enter and Tab do), `src/export/scriptLayout.ts` drawn by `scriptPdf.ts` and `scriptDocx.ts`.
+
+- They share the same elements under different names: an action is a stage direction in a play, a sound on the radio; a transition is lights and curtain, or music. Film keeps the storyboard, dual dialogue, revisions and locked pages for itself; scene headings and transitions are recognised while typing only in a film.
+- **Stage**: Enter goes from a line to the next name; on an empty line it writes a direction. Export in English with centred names and indented directions in brackets, in Italian with the name in bold at the start of the line and directions in italics. Folders are acts, each on a new page. The list of characters, in order of appearance, follows the title page.
+- **Monologue**: text and directions in brackets, no names. The status bar shows how long it lasts (130 words a minute, two seconds a direction), and so does the title page. A new project gets a guide note in Materials, different for dramatic and comic: questions to answer, never lines to use (`scriptGuide` in the translations).
+- **Radio**: numbered lines, names in a column, sound and music in underlined capitals; duration as above.
+- **Comic**: a scene of the binder is a comic page. The `panel` element holds the panel's description; its number is automatic and starts again on every page, and an empty panel still counts. Buttons add a caption or a sound effect. On export each comic page starts a sheet, with its number of panels, and the lettering is numbered within the page.
+- **Fountain** for all. Panels are sections (`### description`, read as panels only in a comic). A monologue has no names, which Fountain needs for dialogue, so its text is plain paragraphs and its directions lines in brackets; `@`, `!` and a leading `\` mark what would be ambiguous. FDX for film and stage only.
+- Samples: a short play, a comic monologue and two comic pages (`scriptSamples` in `src/data/sampleScreenplay.ts`).
+
+## The writer's own formats (15 December 2026)
+
+"Your formats" in the menu above the page opens an editor (`src/components/ScriptFormatDialog.tsx`, `src/screenplay/own.ts`). A format starts from one of the five and sets, for each element: its name, the indents (percent of the line), alignment, capitals, bold, italics, underline, brackets, blank lines before, words written before it (`#` is its number in the scene) and what Enter creates next. Also: the font, a new page for each scene, which elements are used and in what order (the order of Tab), what a new scene opens with, and what Enter on an empty line does.
+
+- Kept in the project: `settings.ownScripts`, and `settings.ownScript` for the one in use. `scriptFormat` stays the format it starts from, so Fountain, the length in the status bar and an older Nonpaper still work. Deleting it changes no text.
+- The page uses generated CSS (`ownCss`), PDF and DOCX use `ownBlocks` in `scriptLayout.ts`, from the same numbers. Saved to a JSON file and loaded from one; values are checked and kept within bounds.
+- Elements cannot be invented: a format renames and restyles the seven there are, which is what Fountain can write. The panel is only in formats that start from the comic.
+- A format that starts from film has no dual dialogue, coloured revisions or locked pages in its layout: their buttons are hidden while it is in use.
+
 ## AI help with storyboards and drawings
 
 Many writers cannot draw. The AI helps with the picture, never with the words, and always as a proposal to keep or discard.

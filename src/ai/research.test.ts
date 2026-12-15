@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { GEMINI_FALLBACK, HttpError, MissingKeyError, askAgent, errorKind } from "./research";
+import { DesktopOnlyError, GEMINI_FALLBACK, HttpError, MissingKeyError, askAgent, errorKind } from "./research";
+
+const desktop = vi.hoisted(() => ({ on: false }));
+vi.mock("../desktop/tauriFs", () => ({ isDesktop: () => desktop.on }));
+vi.mock("../desktop/http", () => ({ netFetch: (u: string, i?: RequestInit) => fetch(u, i) }));
 
 const ok = (text: string) => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] }), { status: 200 });
 const quota = () => new Response('{"error":{"status":"RESOURCE_EXHAUSTED"}}', { status: 429 });
@@ -57,5 +61,32 @@ describe("OpenAI-compatible server", () => {
     expect(fetch.mock.calls[0][0]).toBe("http://localhost:1234/v1/chat/completions");
     expect((fetch.mock.calls[0][1] as RequestInit).headers).not.toHaveProperty("authorization");
     expect(a.unverified).toBe(true);
+  });
+});
+
+describe("GitHub Models", () => {
+  afterEach(() => {
+    desktop.on = false;
+  });
+
+  it("is refused in the browser, which GitHub does not answer", async () => {
+    await expect(askAgent("github", "domanda", { keys: { github: "tok" }, models: {}, lang: "it", ollamaUrl: "" })).rejects.toBeInstanceOf(DesktopOnlyError);
+    expect(errorKind(new DesktopOnlyError())).toBe("desktop");
+  });
+
+  it("in the desktop app asks GitHub's OpenAI-style endpoint with the token, and marks the answer as unverified", async () => {
+    desktop.on = true;
+    const fetch = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ model: "openai/gpt-4.1", choices: [{ message: { content: "risposta" } }] }), { status: 200 }));
+    vi.stubGlobal("fetch", fetch);
+    const answer = await askAgent("github", "domanda", { keys: { github: "tok" }, models: {}, lang: "it", ollamaUrl: "" });
+    expect(fetch.mock.calls[0][0]).toBe("https://models.github.ai/inference/chat/completions");
+    expect((fetch.mock.calls[0][1] as RequestInit).headers).toMatchObject({ authorization: "Bearer tok" });
+    expect(body(fetch.mock.calls[0]).model).toBe("openai/gpt-4.1");
+    expect(answer).toMatchObject({ text: "risposta", sources: [], unverified: true });
+  });
+
+  it("needs a token", async () => {
+    desktop.on = true;
+    await expect(askAgent("github", "domanda", { keys: {}, models: {}, lang: "it", ollamaUrl: "" })).rejects.toBeInstanceOf(MissingKeyError);
   });
 });

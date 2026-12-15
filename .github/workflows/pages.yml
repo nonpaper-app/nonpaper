@@ -31,6 +31,8 @@ jobs:
       - run: pnpm site
         env:
           NONPAPER_REPO: https://github.com/${{ github.repository }}
+          # Google's file picker: a browser key restricted to the Picker API and to the website's addresses.
+          VITE_GOOGLE_PICKER_KEY: ${{ secrets.GOOGLE_PICKER_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist-site

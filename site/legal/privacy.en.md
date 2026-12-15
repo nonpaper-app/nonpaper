@@ -18,6 +18,7 @@ Projects stay on your computer, in the folder you choose. Settings and AI servic
 - **Maps**: map tiles come from OpenStreetMap, OpenHistoricalMap and Protomaps; place search goes through Nominatim (OpenStreetMap), which receives what you search for.
 - **Sky and weather**: for the weather on a past date, Open-Meteo receives coordinates and date.
 - **Updates**: once a day the desktop app asks GitHub for the latest version.
+- **Dictionary**: when you ask for it, the word you look up opens on Treccani or Wiktionary in the browser. Synonyms stay on your computer.
 - **Zotero, blogs and social networks**: only if you connect them, and only when you publish.
 - **Google Drive and Google Docs**: see below.
 

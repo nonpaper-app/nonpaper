@@ -133,7 +133,7 @@ export function PublishPanel({ title, author, language, info, onInfo, cover, pri
 
   return (
     <section>
-      <h2 className="font-display text-[26px] leading-tight font-medium">{t("publish.title")}</h2>
+      <h2 className="text-[26px] leading-tight font-medium">{t("publish.title")}</h2>
       <p className="mt-2 mb-6 max-w-[62ch] text-[14px] text-graphite">{t("publish.intro")}</p>
 
       <div className="space-y-6">
@@ -146,7 +146,7 @@ export function PublishPanel({ title, author, language, info, onInfo, cover, pri
               onChange={(e) => set({ description: e.target.value })}
               rows={4}
               placeholder={cover?.blurb.trim() ? t("publish.descriptionFromBack") : t("publish.descriptionPlaceholder")}
-              className={`${field} font-book text-[14px]`}
+              className={`${field} text-[14px]`}
             />
           </label>
           <label className="block">

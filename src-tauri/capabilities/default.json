@@ -7,6 +7,7 @@
   ],
   "permissions": [
     "core:default",
+    "core:window:allow-set-fullscreen",
     "dialog:allow-open",
     "dialog:allow-save",
     {
@@ -17,6 +18,12 @@
         },
         {
           "path": "/Volumes/**"
+        },
+        {
+          "path": "$APPDATA/backups"
+        },
+        {
+          "path": "$APPDATA/backups/**"
         }
       ]
     },
@@ -28,6 +35,12 @@
         },
         {
           "path": "/Volumes/**"
+        },
+        {
+          "path": "$APPDATA/backups"
+        },
+        {
+          "path": "$APPDATA/backups/**"
         }
       ]
     },
@@ -39,6 +52,12 @@
         },
         {
           "path": "/Volumes/**"
+        },
+        {
+          "path": "$APPDATA/backups"
+        },
+        {
+          "path": "$APPDATA/backups/**"
         }
       ]
     },
@@ -50,6 +69,12 @@
         },
         {
           "path": "/Volumes/**"
+        },
+        {
+          "path": "$APPDATA/backups"
+        },
+        {
+          "path": "$APPDATA/backups/**"
         }
       ]
     },
@@ -61,6 +86,12 @@
         },
         {
           "path": "/Volumes/**"
+        },
+        {
+          "path": "$APPDATA/backups"
+        },
+        {
+          "path": "$APPDATA/backups/**"
         }
       ]
     },
@@ -72,6 +103,12 @@
         },
         {
           "path": "/Volumes/**"
+        },
+        {
+          "path": "$APPDATA/backups"
+        },
+        {
+          "path": "$APPDATA/backups/**"
         }
       ]
     },
@@ -83,6 +120,20 @@
         },
         {
           "path": "/Volumes/**"
+        },
+        {
+          "path": "$APPDATA/backups"
+        },
+        {
+          "path": "$APPDATA/backups/**"
+        }
+      ]
+    },
+    {
+      "identifier": "fs:allow-rename",
+      "allow": [
+        {
+          "path": "$APPDATA/backups/**"
         }
       ]
     },
@@ -138,6 +189,39 @@
         },
         {
           "url": "https://www.lulu.com/*"
+        },
+        {
+          "url": "https://nonpaper-app.github.io/*"
+        },
+        {
+          "url": "http://localhost:5199/*"
+        },
+        {
+          "url": "https://docs.google.com/*"
+        },
+        {
+          "url": "dict://*"
+        },
+        {
+          "url": "https://www.treccani.it/vocabolario/*"
+        },
+        {
+          "url": "https://en.wiktionary.org/wiki/*"
+        },
+        {
+          "url": "https://drive.google.com/*"
+        },
+        {
+          "url": "https://*.youtube.com/*"
+        },
+        {
+          "url": "https://youtu.be/*"
+        },
+        {
+          "url": "https://vimeo.com/*"
+        },
+        {
+          "url": "https://*.vimeo.com/*"
         }
       ]
     }

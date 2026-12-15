@@ -1,6 +1,7 @@
+import { keysOf, showCombo } from "../commands";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Bot, BookMarked, Cpu, Image, Languages, Mic, Minus, Palette, PenLine, Plus, SpellCheck, X } from "lucide-react";
+import { Archive, Bot, BookMarked, Cpu, Image, Languages, Mic, Minus, Palette, PenLine, Plus, SpellCheck, Type, Keyboard, Newspaper, Tags, X } from "lucide-react";
 import { postingDefault } from "../integrations/posting";
 import { defaultDeviceName } from "../project/device";
 import { artProviders, type ArtProvider } from "../ai/coverArt";
@@ -10,21 +11,33 @@ import { GEMINI_FALLBACK, defaultAgentModels } from "../ai/research";
 import { uiLanguages } from "../i18n";
 import { themePreview, themes, type NightSchedule, type Theme } from "../theme";
 import type { Settings, TextSize } from "../settings";
+import { FieldsEditor } from "./FieldsEditor";
+import { EditorSection } from "./EditorSection";
+import { ShortcutsSection } from "./ShortcutsSection";
+import { HouseSection } from "./HouseSection";
+import { ListEditor } from "./ListEditor";
+import { defaultStatuses } from "../project/lists";
 import { LocalAiSection } from "./LocalAiSection";
 import { DictationSection } from "./DictationSection";
+import { BackupsSection } from "./BackupsSection";
 
-type SectionId = "appearance" | "language" | "writing" | "dictation" | "agents" | "images" | "links" | "local" | "proof";
+type SectionId = "appearance" | "language" | "writing" | "editor" | "shortcuts" | "house" | "lists" | "dictation" | "agents" | "images" | "links" | "local" | "proof" | "backups";
 
 const sections: { id: SectionId; icon: typeof Palette }[] = [
   { id: "appearance", icon: Palette },
   { id: "language", icon: Languages },
   { id: "writing", icon: PenLine },
+  { id: "editor", icon: Type },
+  { id: "shortcuts", icon: Keyboard },
+  { id: "house", icon: Newspaper },
+  { id: "lists", icon: Tags },
   { id: "dictation", icon: Mic },
   { id: "agents", icon: Bot },
   { id: "images", icon: Image },
   { id: "links", icon: BookMarked },
   { id: "local", icon: Cpu },
   { id: "proof", icon: SpellCheck },
+  { id: "backups", icon: Archive },
 ];
 
 interface Props {
@@ -39,10 +52,12 @@ interface Props {
   onNight: (n: NightSchedule) => void;
   settings: Settings;
   onChange: (patch: Partial<Settings>) => void;
+  /** The open project, for its backups. */
+  project: { root: FileSystemDirectoryHandle | null; title: string; onOpenCopy: (handle: FileSystemDirectoryHandle) => Promise<void> };
 }
 
 /** All settings in one place, like the Preferences of Mac apps (⌘,). */
-export function SettingsDialog({ open, startSection, onClose, theme, onTheme, night, nightNow, onNight, settings, onChange }: Props) {
+export function SettingsDialog({ open, startSection, onClose, theme, onTheme, night, nightNow, onNight, settings, onChange, project }: Props) {
   const { t, i18n } = useTranslation();
   const ref = useRef<HTMLDialogElement>(null);
   const [section, setSection] = useState<SectionId>("appearance");
@@ -65,7 +80,7 @@ export function SettingsDialog({ open, startSection, onClose, theme, onTheme, ni
     >
       <div className="grid h-full grid-cols-[13rem_1fr]">
         <nav className="flex flex-col gap-0.5 border-r border-rule bg-chrome p-3">
-          <h2 id="settings-title" className="px-2 pt-1 pb-3 font-display text-[20px] font-medium">
+          <h2 id="settings-title" className="px-2 pt-1 pb-3 text-[20px] font-medium">
             {t("settings.title")}
           </h2>
           {sections.map(({ id, icon: Icon }) => (
@@ -82,7 +97,7 @@ export function SettingsDialog({ open, startSection, onClose, theme, onTheme, ni
               {t(`settings.sections.${id}`)}
             </button>
           ))}
-          <p className="mt-auto px-2 text-[11.5px] text-graphite">{t("settings.shortcut")}</p>
+          <p className="mt-auto px-2 text-[11.5px] text-graphite">{t("settings.shortcut", { keys: showCombo(keysOf("settings")) })}</p>
         </nav>
 
         <div className="relative min-h-0 overflow-y-auto p-7">
@@ -213,6 +228,28 @@ export function SettingsDialog({ open, startSection, onClose, theme, onTheme, ni
             </>
           )}
 
+          {open && section === "backups" && <BackupsSection {...project} />}
+
+          {section === "editor" && <EditorSection />}
+          {open && section === "shortcuts" && <ShortcutsSection />}
+          {section === "house" && <HouseSection house={settings.house} italian={settings.manuscriptLanguage === "it"} onChange={(house) => onChange({ house })} />}
+
+          {section === "lists" && (
+            <>
+              <p className="mb-5 max-w-[60ch] text-[13.5px] text-graphite">{t("lists.intro")}</p>
+              <ListEditor
+                title={t("lists.statuses")}
+                hint={t("lists.statusesHint")}
+                prefix="status"
+                items={(settings.statuses ?? defaultStatuses).map((s) => ({ ...s, name: s.name || t(`status.${s.id}`) }))}
+                onChange={(statuses) => onChange({ statuses })}
+              />
+              <ListEditor title={t("lists.labels")} hint={t("lists.labelsHint")} prefix="label" items={settings.labels ?? []} onChange={(labels) => onChange({ labels })} />
+              <ListEditor title={t("lists.keywords")} hint={t("lists.keywordsHint")} prefix="keyword" items={settings.keywords ?? []} onChange={(keywords) => onChange({ keywords })} />
+              <FieldsEditor fields={settings.fields ?? []} onChange={(fields) => onChange({ fields })} />
+            </>
+          )}
+
           {section === "dictation" && <DictationSection settings={settings} onChange={onChange} />}
 
           {section === "agents" && (
@@ -269,7 +306,7 @@ export function SettingsDialog({ open, startSection, onClose, theme, onTheme, ni
                           type="password"
                           autoComplete="off"
                           aria-label={t("settings.apiKey", { agent: a.name })}
-                          placeholder={t("settings.apiKeyPlaceholder")}
+                          placeholder={t(a.id === "github" ? "settings.github.token" : "settings.apiKeyPlaceholder")}
                           value={settings.apiKeys[a.id] ?? ""}
                           onChange={(e) => onChange({ apiKeys: { ...settings.apiKeys, [a.id]: e.target.value } })}
                           className="min-w-0 flex-1 rounded-md border border-rule bg-transparent px-2.5 py-1 font-mono text-[12.5px] focus:border-pencil-blue focus:outline-none"
@@ -289,6 +326,11 @@ export function SettingsDialog({ open, startSection, onClose, theme, onTheme, ni
                   );
                 })}
               </ul>
+              <div className="mt-4 rounded-md border border-rule px-3 py-2.5">
+                <p className="text-[13px] font-medium">{t("settings.github.title")}</p>
+                <p className="mt-1 max-w-[62ch] text-[12.5px] text-graphite">{t("settings.github.hint")}</p>
+                {!isDesktop() && <p className="mt-1 text-[12.5px] text-pencil-red">{t("settings.github.desktopOnly")}</p>}
+              </div>
               <div className="mt-4 rounded-md border border-rule px-3 py-2.5">
                 <p className="text-[13px] font-medium">{t("settings.gemini.title")}</p>
                 <p className="mt-1 max-w-[62ch] text-[12.5px] text-graphite">{t("settings.gemini.privacy")}</p>
@@ -332,7 +374,7 @@ export function SettingsDialog({ open, startSection, onClose, theme, onTheme, ni
                 onChange={(e) => onChange({ dictionary: e.target.value })}
                 rows={8}
                 aria-label={t("settings.dictionary")}
-                className="notebook w-full max-w-md resize-none rounded-md border border-rule bg-transparent px-3 font-book text-[15px] leading-[26px] focus:border-pencil-blue focus:outline-none"
+                className="notebook w-full max-w-md resize-none rounded-md border border-rule bg-transparent px-3 text-[15px] leading-[26px] focus:border-pencil-blue focus:outline-none"
               />
             </Field>
             <Field label={t("settings.tics")} hint={t("settings.ticsHint")}>
@@ -341,7 +383,7 @@ export function SettingsDialog({ open, startSection, onClose, theme, onTheme, ni
                 onChange={(e) => onChange({ tics: e.target.value })}
                 rows={5}
                 aria-label={t("settings.tics")}
-                className="notebook w-full max-w-md resize-none rounded-md border border-rule bg-transparent px-3 font-book text-[15px] leading-[26px] focus:border-pencil-blue focus:outline-none"
+                className="notebook w-full max-w-md resize-none rounded-md border border-rule bg-transparent px-3 text-[15px] leading-[26px] focus:border-pencil-blue focus:outline-none"
               />
             </Field>
             </>

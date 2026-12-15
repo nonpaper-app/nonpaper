@@ -22,21 +22,49 @@ Per cominciare il tuo: menu **Progetto** (in alto a sinistra, sul titolo) → **
 
 **Hai già un testo?** Il **+** accanto a «Manoscritto» → **Importa un manoscritto** accetta Word (.docx), LibreOffice (.odt) e PDF. Capitoli e scene vengono dai titoli del documento, oppure da righe come «Capitolo 3» e dai separatori `* * *`. Corsivi e note a piè di pagina restano. Prima di importare vedi l'anteprima, e niente entra nel progetto finché non confermi. Da Pages e Google Docs scarica il testo in formato Word.
 
+**Da un modello**: **Progetto → Nuovo da un modello** prepara parti, schede e materiali per un romanzo in tre atti, un giallo, un racconto, un saggio, un articolo, un film. Le schede fanno solo domande: il testo lo scrivi tu. Con **Salva come modello** tieni la struttura di un tuo progetto per il prossimo.
+
 Per riaprire un progetto: **Progetto → Apri un progetto…**. Sul Mac un progetto `.non` appare come un documento unico: un doppio clic nel Finder lo apre in Nonpaper.
+
+## Arrivare da Scrivener
+
+Menu **Progetto → Importa un progetto Scrivener**, poi scegli il progetto `.scriv` (o un suo zip). Diventa un progetto Nonpaper nuovo: quello di Scrivener viene solo letto e resta com'era.
+
+Passano il binder con le cartelle e i loro testi, sinossi, note, commenti, note a piè di pagina, immagini, etichette, stati, parole chiave, istantanee (qui si chiamano versioni), obiettivo di parole e scadenza. La Bozza diventa il Manoscritto, la Ricerca va nei Materiali, le schede di personaggi e luoghi nelle loro sezioni.
+
+Non passano le raccolte, i segnalibri, i metadati personalizzati, i file audio e video e le impostazioni di compilazione. Alla fine un resoconto elenca che cosa è rimasto fuori dal tuo progetto.
 
 ## Il binder
 
 La colonna di sinistra contiene tutto il progetto, in sezioni:
 
 - **Manoscritto**: parti, capitoli e scene, nell'ordine del libro.
-- **Materiali**: appunti, PDF e foto. Trascina qui i file dal computer.
+- **Materiali**: appunti, PDF, foto, video e pagine web. Trascina qui i file dal computer: RTF, testo, Markdown, HTML, OPML e copioni diventano appunti.
 - **Personaggi** e **Luoghi**: una scheda per ognuno.
 - **Mappe**: chi conosce chi, idee collegate.
 - **Tavole**: piante, schizzi, disegni.
 
 Il **+** accanto al nome di una sezione aggiunge una voce: nel Manoscritto scegli scena, capitolo o parte. Una voce nuova si apre con il nome pronto da scrivere.
 
-Il **…** su ogni voce la rinomina (anche con doppio clic o F2), la sposta su o giù, o la elimina. Prima di eliminare chiede conferma; subito dopo, in basso, c'è **Annulla**.
+Il **…** su ogni voce la rinomina (anche con doppio clic o F2), la duplica, la divide, la lascia fuori dal libro o la sposta nel **Cestino**, da dove puoi rimetterla al suo posto. Con ⌘ e maiuscole scegli più voci insieme, per raccoglierle in una cartella o cambiarne lo stato.
+
+Una cartella può avere un testo suo, che nel libro viene prima delle scene: **… → Testo della cartella**. **Sciogli la cartella** la toglie e lascia le scene al loro posto.
+
+Per trovare le voci c'è il filtro in alto, per titolo oppure per stato, etichetta e parola chiave. Da Personaggi, Luoghi e dal **…** delle cartelle le metti in ordine di titolo, data, stato o etichetta.
+
+Nel **+** del Manoscritto ci sono anche le pagine intorno alla storia: copyright, dedica, epigrafe, prefazione, ringraziamenti, biografia. Vanno da sole al loro posto nel libro.
+
+Gli stati, le etichette e le parole chiave si scelgono in **Impostazioni → Stati ed etichette**. Lì aggiungi anche **campi tuoi**, per esempio il punto di vista: li compili nella Scheda e li vedi nello Schema. Dalla Scheda scegli pure un'icona e prendi titolo e sinossi dalle prime parole del testo.
+
+**… → Copia in un altro progetto** porta le voci scelte, con tutto quello che contengono, in un altro progetto Nonpaper. Nel **+** dei Materiali, **Collega un file del computer** tiene solo il collegamento a un file che resta dov'è (nell'app, in Chrome e in Edge).
+
+## Più documenti insieme
+
+- **… → Apri a fianco** mette due documenti uno accanto all'altro, e scrivi in tutti e due. Le frecce in alto li scambiano. Commenti e bozze lavorano sulla pagina principale.
+- **… → Tieni a vista** apre un documento in un riquadro, da leggere mentre scrivi.
+- **… → Tieni come scheda** lo lascia sopra la pagina, a un clic.
+- Le frecce sopra il binder tornano ai documenti visti prima.
+- **Disposizioni della finestra**, in alto a destra, salva con un nome colonne, pannello e vista della bacheca, per ritrovarli quando vuoi.
 
 ## Scrivere
 
@@ -45,11 +73,29 @@ Ogni scena è una pagina. In cima ci sono titolo, sinossi e stato (da scrivere, 
 In alto a destra scegli la modalità:
 
 - **Scrittura**: solo tu e la pagina. L'AI resta fuori dalla stanza.
-- **Revisione**: si apre il pannello di destra con taccuino, versioni, ricerca, consulente e bozze.
+- **Revisione**: si apre il pannello di destra con scheda, taccuino, commenti, versioni, ricerca, consulente e bozze.
 
-Nella barra in basso vedi le parole della scena, del manoscritto e l'obiettivo del giorno (si imposta in **Impostazioni → Scrittura**). Dalle impostazioni scegli anche lo stile della pagina e la dimensione del testo; lo stile **Notturno** si può accendere da solo la sera.
+Nella barra in basso vedi le parole della scena, del manoscritto e l'obiettivo del giorno: cliccalo per l'obiettivo del progetto, la scadenza e la storia dei giorni scritti. Dalle impostazioni scegli anche lo stile della pagina e la dimensione del testo; lo stile **Notturno** si può accendere da solo la sera.
+
+**Solo la pagina**: con **⌥⌘↩** (Ctrl+Alt+Invio) resta a schermo intero il testo, con la riga che scrivi al centro. Esc per tornare.
 
 **Versioni**: nel pannello di destra salvi lo stato di una scena prima di riscriverla, e torni indietro quando vuoi.
+
+**La pagina come piace a te**: in **Impostazioni → Editor e barra** scegli carattere, dimensione e interlinea, e quali strumenti tenere sulla barra. Vale solo sul tuo computer. In **Impostazioni → Scorciatoie** cambi i tasti di ogni comando.
+
+**Strumenti sulla barra** (l'icona con matita e righello):
+
+- **Testo in pagine** mostra più o meno dove finiscono le pagine; il **Righello** regola rientri e tabulazioni del paragrafo.
+- **Copia la formattazione** (⌥⌘C) e **Incolla la formattazione** (⌥⌘V) passano l'aspetto di un testo a un altro; ⇧⌘V incolla senza formattazione.
+- **Sistema tutto il testo** toglie spazi doppi e paragrafi vuoti, e cambia virgolette e apostrofi dritti in tipografici.
+- **Suggerisci i nomi** completa in grigio personaggi, luoghi e parole del tuo dizionario: Tab accetta. È un elenco, non un'AI.
+- **Colore di revisione** segna in colore quello che scrivi da lì in poi. Non finisce mai nel libro.
+
+Accanto trovi data, caratteri speciali e interruzione di pagina (⇧⌘↩).
+
+**Strumenti di scrittura**, da **Strumenti** in basso: sinonimi senza connessione, dizionario, nomi per i personaggi, parole che usi di più e sessioni a tempo.
+
+**Cerca e sostituisci** (⇧⌘F) lavora su tutto il progetto, anche per formattazione: per esempio tutti i corsivi.
 
 **Dettatura**: il microfono in basso sulla pagina. Funziona con la dettatura del sistema, oppure con un modello che gira sul tuo computer (Impostazioni → Dettatura).
 
@@ -57,7 +103,7 @@ Nella barra in basso vedi le parole della scena, del manoscritto e l'obiettivo d
 
 Le viste in alto:
 
-- **Bacheca**: le scene di un capitolo come schede, con i post-it. Trascina le schede per cambiare l'ordine.
+- **Bacheca**: le scene di un capitolo come schede, con i post-it. Trascina le schede per cambiare l'ordine. **Schema** le mostra in una tabella con le colonne che vuoi, **Testo di seguito** una dopo l'altra. Su **Tavolo** metti le schede dove vuoi, senza cambiare il libro; **Per etichetta** le divide in colonne.
 - **Linea del tempo**: le scene sulla data in cui succedono, divise per filoni. Con **E se…?** provi un ramo alternativo senza toccare il manoscritto, e lo adotti se ti convince.
 - **Mappe**: chi conosce chi. Trascina dal bordo di una scheda a un'altra per collegarle.
 - **Luoghi**: la mappa di tutti i luoghi del progetto.
@@ -77,11 +123,13 @@ Nella **mappa dei luoghi** puoi cercare un posto e creare lì un luogo nuovo con
 
 Una scena collegata a un luogo mostra in cima alba, tramonto e fase della luna di quel giorno; per le date dal 1940 in poi, anche il meteo.
 
-## Sceneggiature
+## Copioni
 
-Scegli **Sceneggiatura** come tipo di progetto. Mentre scrivi, il formato si sistema da solo: intestazione di scena, azione, personaggio, dialogo. Con **Tab** e **Invio** passi da un elemento all'altro.
+Scegli **Copione** come tipo di progetto, poi il genere: film e serie, teatro, monologo drammatico o comico, radio e podcast, fumetto. Mentre scrivi, il formato si sistema da solo. Con **Tab** e **Invio** passi da un elemento all'altro. I monologhi mostrano la durata a voce; nei fumetti pagine, vignette e testi si numerano da soli.
 
-Per ogni scena c'è lo **storyboard**: inquadrature disegnate a mano o con una foto, con il taglio e le battute. L'animatic le fa scorrere in sequenza. Il copione si esporta in PDF, Fountain, Final Draft e Word.
+Nei film e nelle serie, per ogni scena c'è lo **storyboard**: inquadrature disegnate a mano o con una foto, con il taglio e le battute. L'animatic le fa scorrere in sequenza. Il copione si esporta in PDF, Word e Fountain; film e teatro anche in Final Draft.
+
+Se una produzione chiede un'impaginazione sua, **Formati tuoi** nel menu del genere parte da un formato di Nonpaper e ne cambia nomi, rientri e tasti.
 
 ## Saggi, note e bibliografia
 
@@ -103,6 +151,7 @@ Servono le chiavi dei servizi che scegli (Impostazioni → Agent AI), oppure un'
 Pannello **Bozze**, in modalità Revisione:
 
 - **Ortografia**: funziona sempre, anche offline e senza AI, con i dizionari di LibreOffice. «Lascia com'è» aggiunge la parola al tuo dizionario personale.
+- **Norme**: le norme editoriali della testata per cui scrivi. In **Impostazioni → Norme editoriali** scegli virgolette, trattini, accenti, lunghezza massima, le grafie preferite e le parole da evitare. Norme segna ogni punto diverso e accetti le correzioni una alla volta o tutte insieme. Le norme si salvano in un file da dare ai colleghi. Senza AI.
 - **Rileggi**: refusi e sviste, con l'AI.
 - **Anacronismi**: parole e oggetti che non esistevano nell'anno della storia.
 - **Ripetizioni**: parole ripetute e le tue parole tic (le scrivi in Impostazioni → Correttore). Anche questo senza AI.
@@ -111,7 +160,15 @@ Ogni segnalazione si accetta o si lascia: niente cambia finché non decidi tu.
 
 ## Esportare e pubblicare
 
-**Progetto → Esporta…** prepara il manoscritto in PDF, Word, EPUB, Markdown e, per le sceneggiature, Fountain e Final Draft. Prima di salvare vedi l'anteprima.
+**Progetto → Esporta…** prepara il manoscritto in PDF, Word, OpenDocument, EPUB, pagina web, testo semplice, Markdown, MultiMarkdown, LaTeX e, per i copioni, Fountain e Final Draft. Prima di salvare vedi l'anteprima; il PDF si può anche stampare. Tra le opzioni ci sono l'indice con i numeri di pagina e le sostituzioni valide solo per il file.
+
+Dalla stessa finestra esci anche voce per voce: un file per ogni testo, la scaletta in OPML, una tabella CSV con sinossi, stati e parole.
+
+**Tipi di sezione**: per parti, capitoli e scene decidi se mostrare il titolo, se cominciare una pagina e quale segno mettere prima. Nonpaper indovina il tipo dal binder; lo cambi nella Scheda.
+
+**Segnaposto**: scrivi `<$title>`, `<$author>`, `<$wordcount>` o `<$chapter>` nel testo e nel file esce il valore giusto. L'elenco è nella finestra di esportazione.
+
+**Schede e Schema** si stampano con l'icona della stampante sulla bacheca.
 
 **Il libro** prepara l'edizione: impaginazione per la stampa, copertina con dorso e codice a barre ISBN, e i file per Amazon KDP, IngramSpark, Lulu e gli store di ebook. Puoi mandare l'EPUB al Kindle, aggiungerlo a Calibre, o pubblicare un estratto sul tuo blog (WordPress, Ghost) e sui social (Mastodon, Bluesky).
 

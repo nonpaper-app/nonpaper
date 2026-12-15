@@ -19,10 +19,10 @@
     "words_one": "{{count}} word",
     "words_other": "{{count}} words",
     "drawings": "Drawings",
-    "addMedia": "Add photo or PDF",
+    "addMedia": "Add photo, PDF or video",
     "addDrawing": "New drawing",
     "newDrawing": "Untitled drawing",
-    "dropHint": "Drop photos and PDFs here",
+    "dropHint": "Drop photos, PDFs, videos, texts and links here",
     "expand": "Expand {{title}}",
     "collapse": "Collapse {{title}}",
     "maps": "Maps",
@@ -57,7 +57,58 @@
       "confirmWith_one": "Delete “{{title}}” and the {{count}} item in it",
       "confirmWith_other": "Delete “{{title}}” and the {{count}} items in it",
       "deleted": "“{{title}}” deleted.",
-      "undo": "Undo"
+      "undo": "Undo",
+      "duplicate": "Duplicate",
+      "split": "Split at the cursor",
+      "mergeNext": "Merge with the next scene",
+      "include": "Put back in the book",
+      "exclude": "Leave out of the book",
+      "status": "Status",
+      "label": "Label",
+      "noLabel": "None",
+      "newLabel": "New label…",
+      "toTrash": "Move to the trash",
+      "outOfBook": "Out of the book",
+      "copyTitle": "{{title}} (copy)",
+      "splitTitle": "{{title}} (continued)",
+      "group": "Put in a new folder",
+      "reference": "Keep in sight",
+      "bookmark": "Add to bookmarks",
+      "unbookmark": "Remove from bookmarks",
+      "noStatus": "No status",
+      "folderText": "The folder's text",
+      "hasText": "Has a text of its own",
+      "ungroup": "Ungroup the folder",
+      "beside": "Open beside",
+      "tab": "Keep as a tab",
+      "ungrouped": "Folder \"{{title}}\" ungrouped."
+    },
+    "addVideoLink": "Video from a link (YouTube, Vimeo, Drive)",
+    "trash": "Trash",
+    "trashEmpty": "Empty",
+    "trashRestore": "Put back",
+    "trashDeleteForever": "Delete for good",
+    "addTextFile": "Import texts and outlines",
+    "addWebPage": "Add a web page",
+    "filter": "Filter by title",
+    "filterClear": "Clear the filter",
+    "bookmarks": "Bookmarks",
+    "picked_one": "{{count}} item selected",
+    "picked_other": "{{count}} items selected",
+    "pickedClear": "Clear",
+    "newGroup": "New folder",
+    "back": "Back",
+    "forward": "Forward",
+    "filterBy": "Filter by status, label or keyword",
+    "filterNone": "No item matches the filter.",
+    "sort": {
+      "section": "Sort {{name}}",
+      "inside": "Sort what it holds",
+      "title": "By title",
+      "when": "By date in the story",
+      "status": "By status",
+      "label": "By label",
+      "undo": "Items put in order."
     }
   },
   "status": {
@@ -76,7 +127,9 @@
     "advisor": "Advisor",
     "proof": "Proofs",
     "notes": "Notebook",
-    "versions": "Versions"
+    "versions": "Versions",
+    "comments": "Comments",
+    "info": "Card"
   },
   "research": {
     "intro": "Ask several agents at once and compare their answers. Save to Materials only what you need.",
@@ -109,6 +162,7 @@
       "checkKey": "Check it",
       "model": "The model set in Settings no longer exists: leave the field empty to use the recommended one.",
       "network": "Cannot reach the service. Check the connection; in the desktop app some services may be blocked.",
+      "desktop": "This service does not take questions from a web page: it works in the Nonpaper desktop app.",
       "server": "The service has a problem right now. Try again shortly.",
       "other": "No answer. Try again shortly."
     },
@@ -160,7 +214,8 @@
       "echo": "Repetition",
       "adverb": "-ly adverb",
       "tic": "Pet word",
-      "spelling": "Spelling"
+      "spelling": "Spelling",
+      "house": "House style"
     },
     "checks": "Checks on this scene",
     "run": {
@@ -177,14 +232,19 @@
         "proof": "No mistakes found in this scene.",
         "anachronism": "No anachronisms found.",
         "repetition": "No repetitions worth flagging.",
-        "spelling": "No unknown words in this scene."
+        "spelling": "No unknown words in this scene.",
+        "house": "The text follows the house style."
       },
       "noModel": "This needs the local AI: a free model downloaded in Ollama, which works without your text leaving the computer. Spelling works without it.",
       "setup": "Set up the local AI",
       "error": "It didn't work: {{error}}",
       "spelling": "Spelling",
       "spellingHint": "Words the dictionary does not know, with Hunspell and LibreOffice's dictionaries. Runs on your computer, without AI. \"Let it be\" adds the word to your dictionary.",
-      "noDictionary": "Spelling is checked in Italian and English: the dictionary for this language is still missing."
+      "noDictionary": "Spelling is checked in Italian and English: the dictionary for this language is still missing.",
+      "house": "House style",
+      "houseHint": "Compares the text with the publication's house style. Runs on your computer, without AI.",
+      "noHouse": "This project has no house style yet.",
+      "setupHouse": "Write or load one"
     },
     "states": {
       "open": "To look at",
@@ -201,7 +261,9 @@
     "echoNote_other": "The same word appears {{count}} words earlier.",
     "spellingOthers": "Not in the dictionary. Other suggestions: {{words}}. If it is on purpose, \"Let it be\" adds it to your dictionary.",
     "spellingNote": "Not in the dictionary. If it is on purpose, \"Let it be\" adds it to your dictionary.",
-    "spellingNone": "Not in the dictionary and no suggestions: check it yourself. If it is on purpose, add it to your personal dictionary."
+    "spellingNone": "Not in the dictionary and no suggestions: check it yourself. If it is on purpose, add it to your personal dictionary.",
+    "acceptHouse_one": "Accept the house style correction",
+    "acceptHouse_other": "Accept the {{count}} house style corrections"
   },
   "footer": {
     "scene_one": "{{count}} word in this scene",
@@ -218,7 +280,25 @@
     "removePostit": "Remove sticky note",
     "open": "Open {{title}}",
     "empty": "This folder is empty.",
-    "postits": "Sticky notes"
+    "postits": "Sticky notes",
+    "voiceRecord": "Record or import a voice note",
+    "voiceStop": "Stop and keep",
+    "voicePlay": "Listen",
+    "voicePause": "Pause",
+    "voicePosition": "Position in the recording",
+    "voiceCaption": "What it is about…",
+    "voiceTranscribe": "Transcribe",
+    "voiceWriting": "Transcribing…",
+    "voiceFailed": "Could not transcribe: check dictation in the settings",
+    "voiceImport": "Import an audio file",
+    "videoAdd": "Add a video",
+    "videoLink": "Paste the link (YouTube, Vimeo, Drive)",
+    "videoFile": "or choose a file",
+    "folderText": "Open the folder's text",
+    "folderTextAdd": "Write a text for the folder",
+    "freeHint": "Put the cards where you like. The order of the book does not change.",
+    "freeReset": "Back to the grid",
+    "labelsNone": "There are no labels yet. Make one in Settings, Statuses and labels, or from the menu of an item."
   },
   "drawing": {
     "loading": "Opening the board…",
@@ -226,14 +306,23 @@
   },
   "media": {
     "caption": "Caption",
-    "pdf": "PDF document"
+    "pdf": "PDF document",
+    "videoUntitled": "Untitled video",
+    "videoFrom": "Video from {{site}}",
+    "videoLink": "Link to the video",
+    "videoSave": "Show",
+    "videoHint": "YouTube, Vimeo and Google Drive play here; other links open in the browser. On Drive the file must be shared with anyone who has the link.",
+    "videoNoPlayer": "This site does not let the video play inside Nonpaper.",
+    "videoOpen": "Open on {{site}}",
+    "videoChange": "Change link"
   },
   "notes": {
     "title": "Notes",
     "placeholder": "Note text",
-    "add": "Footnote ({{keys}})",
     "citing": "Cites: {{title}}",
-    "citation": "Citation"
+    "citation": "Citation",
+    "hint": "Notes for you on the open item: they never go into the text or the export.",
+    "addShort": "Footnote"
   },
   "atlas": {
     "title": "Map of places",
@@ -294,7 +383,8 @@
       "character": "Characters",
       "place": "Places",
       "scene": "Scenes"
-    }
+    },
+    "none": "This project has no maps yet. They show who knows whom, or how ideas are linked."
   },
   "views": {
     "label": "View",
@@ -318,7 +408,7 @@
     "title": "Settings",
     "open": "Settings",
     "close": "Close settings",
-    "shortcut": "Shortcut: ⌘ ,",
+    "shortcut": "Shortcut: {{keys}}",
     "sections": {
       "appearance": "Appearance",
       "language": "Language",
@@ -328,7 +418,12 @@
       "local": "Local AI",
       "dictation": "Dictation",
       "images": "Images",
-      "links": "Connections"
+      "links": "Connections",
+      "backups": "Backups",
+      "lists": "Statuses and labels",
+      "house": "House style",
+      "editor": "Editor and bar",
+      "shortcuts": "Shortcuts"
     },
     "theme": "Style",
     "textSize": "Text size",
@@ -368,6 +463,12 @@
     "manuscriptAgent": "Answers only by quoting passages of your book. Uses the local AI; without it, shows the passages.",
     "tics": "My pet words",
     "ticsHint": "One per line: the words or phrases you use too often («suddenly», «seemed»). The repetition check marks them.",
+    "github": {
+      "title": "GitHub Models, with your GitHub or Copilot account",
+      "token": "GitHub token",
+      "desktopOnly": "Works only in the desktop app: GitHub does not take questions from a web page.",
+      "hint": "Free with a GitHub account, with daily limits (higher with a Copilot plan). On github.com: Settings › Developer settings › Fine-grained tokens, give it the “Models: read” permission and paste it here. It cannot search the web: its answers have no sources and are marked as to be checked. The model can be changed in the field next to the token, with its name from GitHub's catalog (github.com/marketplace/models)."
+    },
     "gemini": {
       "title": "Gemini, free tier",
       "privacy": "On the free tier Google may use what you send to improve its products, and people may read it. Fine for research; for the manuscript use the local AI or a paid plan. The free tier also allows few requests: about 20 questions a day on Flash.",
@@ -487,7 +588,11 @@
       "formatting": "Italics, bold and line breaks kept.",
       "footnotes_one": "{{count}} footnote imported into the text.",
       "footnotes_other": "{{count}} footnotes imported into the text."
-    }
+    },
+    "google": "Import from Google Docs…",
+    "googleBusy": "Opening Google Drive…",
+    "googleFailed": "I couldn't get the document from Google Drive.",
+    "googleDismiss": "Close"
   },
   "localAi": {
     "intro": "An AI that runs on your computer: free, no keys, and your text never leaves your machine. Just download the models below.",
@@ -545,7 +650,7 @@
     "server": "Engine address (OpenAI-compatible)",
     "desktopNote": "Qwen3-ASR is not bundled with the app: in the desktop version it is downloaded only if you choose it here (0.6B, about 1.9 GB, or 1.7B, more accurate) and can be removed at any time.",
     "systemText": "The system's dictation, ready with nothing to download: on the Mac press Fn (or 🌐) twice, on Windows Win+H, on ChromeOS Search+D. It is less accurate with punctuation. Linux has none: there you need Qwen3-ASR.",
-    "shortcut": "Shortcut: ⌘⇧D to start and stop dictating, or the microphone next to the page.",
+    "shortcut": "Shortcut: {{keys}} to start and stop dictating, or the microphone next to the page.",
     "start": "Dictate",
     "stop": "Stop dictating",
     "noServer": "The dictation engine isn't responding.",
@@ -593,10 +698,12 @@
     "kind": "Project type",
     "kinds": {
       "novel": "Novel",
-      "screenplay": "Screenplay",
+      "screenplay": "Script",
       "essay": "Essay"
     },
-    "samples": "Samples"
+    "samples": "Samples",
+    "fromScrivener": "Import a Scrivener project",
+    "fromScrivenerHint": "The .scriv folder or its zip: it becomes a new project"
   },
   "screenplay": {
     "element": "Element",
@@ -635,7 +742,84 @@
       "salmon": "Salmon",
       "cherry": "Cherry"
     },
-    "revisionLabel": "{{colour}} revision {{date}}"
+    "revisionLabel": "{{colour}} revision {{date}}",
+    "format": "Kind of script",
+    "spoken": "≈ {{time}} in this text",
+    "spokenTotal": "Running time: ≈ {{time}} spoken",
+    "panels_one": "{{count}} panel",
+    "panels_other": "{{count}} panels",
+    "comicTotal_one": "Comic: {{count}} page, {{panels}}",
+    "comicTotal_other": "Comic: {{count}} pages, {{panels}}",
+    "panel": "Panel",
+    "addCaption": "Caption",
+    "addEffect": "Sound effect",
+    "captionCue": "CAPTION",
+    "effectCue": "SFX",
+    "kindsOf": {
+      "film": {
+        "name": "Film and TV",
+        "hint": "Industry format, a page a minute"
+      },
+      "stage": {
+        "name": "Stage play",
+        "hint": "Scenes, directions and lines"
+      },
+      "monologueDramatic": {
+        "name": "Dramatic monologue",
+        "hint": "One voice, with its running time"
+      },
+      "monologueComic": {
+        "name": "Comic monologue",
+        "hint": "One voice, with its running time"
+      },
+      "radio": {
+        "name": "Radio and podcast",
+        "hint": "Voices, sound and music"
+      },
+      "comic": {
+        "name": "Comic book",
+        "hint": "Pages, panels and lettering"
+      }
+    },
+    "formatElements": {
+      "stage": {
+        "heading": "Scene",
+        "action": "Stage direction",
+        "character": "Character",
+        "parenthetical": "Direction",
+        "dialogue": "Line",
+        "transition": "Lights and curtain"
+      },
+      "monologue": {
+        "heading": "Title",
+        "action": "Stage direction",
+        "character": "Character",
+        "parenthetical": "Beat or gesture",
+        "dialogue": "Text"
+      },
+      "radio": {
+        "heading": "Scene",
+        "action": "Sound",
+        "character": "Voice",
+        "parenthetical": "Delivery",
+        "dialogue": "Line",
+        "transition": "Music"
+      },
+      "comic": {
+        "heading": "Page",
+        "action": "Note",
+        "character": "Who speaks",
+        "parenthetical": "Tone",
+        "dialogue": "Text",
+        "panel": "Panel"
+      }
+    },
+    "formatKeys": {
+      "stage": "Enter goes from a line to the next character; Enter on an empty line writes a stage direction",
+      "monologue": "Write the text; Tab for a beat or a gesture",
+      "radio": "Enter goes from a line to the next voice; Enter on an empty line writes a sound",
+      "comic": "Enter goes from the panel to who speaks; Enter on an empty line opens the next panel"
+    }
   },
   "storyboard": {
     "mode": "Storyboard view",
@@ -737,13 +921,25 @@
           "name": "Word (DOCX)",
           "hint": "For editors, agents and anyone who edits in Word"
         },
+        "odt": {
+          "name": "OpenDocument (ODT)",
+          "hint": "For LibreOffice, with real styles and footnotes"
+        },
         "epub": {
           "name": "Ebook (EPUB 3)",
           "hint": "For e-readers and stores; accessible"
         },
+        "html": {
+          "name": "Web page (HTML)",
+          "hint": "One file that opens in any browser, with contents and pictures"
+        },
+        "txt": {
+          "name": "Plain text",
+          "hint": "Just the words, readable by any program"
+        },
         "md": {
           "name": "Markdown",
-          "hint": "Plain text, readable anywhere"
+          "hint": "The text with its formatting written as marks, for Pandoc and text editors"
         }
       },
       "screenplay": {
@@ -777,13 +973,47 @@
           "name": "Word (DOCX)",
           "hint": "Real footnotes, for editors and journals"
         },
+        "odt": {
+          "name": "OpenDocument (ODT)",
+          "hint": "For LibreOffice, with real styles and footnotes"
+        },
         "epub": {
           "name": "Ebook (EPUB 3)",
           "hint": "Notes linked to the text; accessible"
         },
+        "html": {
+          "name": "Web page (HTML)",
+          "hint": "One file that opens in any browser, with contents and pictures"
+        },
+        "txt": {
+          "name": "Plain text",
+          "hint": "Just the words, readable by any program"
+        },
         "md": {
           "name": "Markdown",
           "hint": "Notes as ^[text], readable by Pandoc"
+        }
+      },
+      "other": {
+        "mmd": {
+          "name": "MultiMarkdown",
+          "hint": "Markdown with metadata and numbered notes, for MultiMarkdown and the editors that read it"
+        },
+        "latex": {
+          "name": "LaTeX",
+          "hint": "To typeset the book in LaTeX: headings, notes and pictures already in place"
+        },
+        "items": {
+          "name": "A file for each text",
+          "hint": "A zip with numbered folders, in the order of the binder"
+        },
+        "opml": {
+          "name": "Outline (OPML)",
+          "hint": "Titles and synopses for OmniOutliner, Scrivener and mind maps"
+        },
+        "csv": {
+          "name": "Table (CSV)",
+          "hint": "Statuses, labels, words and synopses in a spreadsheet"
         }
       }
     },
@@ -799,7 +1029,10 @@
     "epubNote": "EPUB 3.3 with table of contents, landmarks and accessibility metadata (European Accessibility Act).",
     "ready": {
       "docx": "The Word document is ready ({{size}} KB). It follows the same standard as the PDF: exact line heights, so Word keeps the grid.",
-      "epub": "The ebook is ready ({{size}} KB): one chapter per file, table of contents and accessibility metadata."
+      "epub": "The ebook is ready ({{size}} KB): one chapter per file, table of contents and accessibility metadata.",
+      "odt": "The OpenDocument file is ready ({{size}} KB): real styles and footnotes, it opens in LibreOffice and Word.",
+      "items": "The zip is ready ({{size}} KB): a file for each text, in numbered folders.",
+      "latex": "The zip is ready ({{size}} KB): the LaTeX file and its folder of pictures."
     },
     "labels": {
       "writtenBy": "written by",
@@ -817,12 +1050,60 @@
       "cover": "Cover",
       "omitted": "OMITTED",
       "notes": "Notes",
-      "bibliography": "Bibliography"
+      "bibliography": "Bibliography",
+      "picture": "Picture",
+      "script": {
+        "cast": "Characters",
+        "sound": "SOUND",
+        "music": "MUSIC",
+        "panel": "Panel",
+        "page": "PAGE",
+        "panels_one": "{{count}} panel",
+        "panels_other": "{{count}} panels",
+        "duration": "Running time: about {{time}}"
+      }
     },
     "menu": "Export…",
     "coverPage": "Cover as the first page",
     "onlyRevised": "Only the revised pages",
-    "paperLocked": "{{paper}}: the pages are locked to this size."
+    "paperLocked": "{{paper}}: the pages are locked to this size.",
+    "google": "Open in Google Docs",
+    "googleHint": "Creates a Google Docs document with this text, to share and comment on. Nonpaper sees only the documents it creates or that you pick.",
+    "googleOpened": "Opened in Google Docs.",
+    "googleFailed": "I couldn't create the document on Google Drive.",
+    "scriptHints": {
+      "pdf": {
+        "stage": "Names centred, directions indented, the characters listed first",
+        "monologue": "Open line spacing for rehearsal, with the running time",
+        "radio": "Voices in a column, sound and music underlined",
+        "comic": "A sheet for each page, panels and lettering numbered"
+      },
+      "docx": "The same layout, to edit in Word",
+      "fountain": "Plain text, open and readable"
+    },
+    "print": "Print…",
+    "printHint": "Opens the PDF in your computer's program, where you print it",
+    "byItem": "Item by item",
+    "itemFormat": "Format of the files",
+    "itemFormats": {
+      "md": "Markdown",
+      "txt": "Text",
+      "docx": "Word"
+    },
+    "table": {
+      "position": "Position",
+      "title": "Title",
+      "type": "Type",
+      "status": "Status",
+      "label": "Label",
+      "keywords": "Keywords",
+      "synopsis": "Synopsis",
+      "words": "Words",
+      "characters": "Characters",
+      "target": "Target",
+      "when": "When",
+      "book": "In the book"
+    }
   },
   "layout": {
     "model": "Starting point",
@@ -938,7 +1219,23 @@
     "paragraphs": "Paragraphs",
     "paraIndent": "Indented",
     "paraSpaced": "Spaced",
-    "dropCap": "Drop cap at chapter start"
+    "dropCap": "Drop cap at chapter start",
+    "look": "Look of the text",
+    "lookText": "From the text's styles",
+    "lookLayout": "From the layout",
+    "lookTextHint": "Fonts, sizes, colours and spacing chosen in the editor go into the file; where you chose none, the layout decides.",
+    "lookLayoutHint": "One font and one size, the layout's. Italics, bold and alignment stay.",
+    "missingFonts_one": "The PDF cannot hold {{fonts}}, a font of this computer: it uses {{font}} instead.",
+    "missingFonts_other": "The PDF cannot hold {{fonts}}, fonts of this computer: it uses {{font}} instead.",
+    "partPage": "Parts on a page of their own",
+    "sceneTitles": "Scene titles",
+    "toc": "Table of contents with page numbers",
+    "replacements": "Replacements",
+    "replacementsHint": "Only in the exported file, in every format: the text of the project does not change.",
+    "find": "Find",
+    "replaceWith": "Replace with",
+    "addReplacement": "Add",
+    "removeReplacement": "Remove this replacement"
   },
   "timeline": {
     "title": "Timeline",
@@ -1014,9 +1311,45 @@
     "done_one": "Replaced in {{count}} place.",
     "done_other": "Replaced in {{count}} places.",
     "include": "Include in the replacement",
-    "hint": "Untick the places to leave as they are. Click a match to open it.",
+    "hint": "Only the text is replaced. Untick the places to leave as they are.",
     "replace_one": "Replace {{count}}",
-    "replace_other": "Replace {{count}}"
+    "replace_other": "Replace {{count}}",
+    "regex": "Regular expression",
+    "badRegex": "The expression is not valid: {{message}}",
+    "where": "Where to search",
+    "scopes": {
+      "text": "Text",
+      "titles": "Titles",
+      "synopsis": "Synopsis",
+      "notes": "Notebook",
+      "comments": "Comments"
+    },
+    "filters": {
+      "any": "All",
+      "status": "Status",
+      "label": "Label",
+      "keyword": "Keyword"
+    },
+    "more": "The first {{shown}} results are shown: narrow the search to see the others.",
+    "format": "Formatting",
+    "anyFormat": "Any",
+    "styleNamed": "Style: {{name}}",
+    "formats": {
+      "bold": "Bold",
+      "italic": "Italics",
+      "underline": "Underline",
+      "strike": "Strikethrough",
+      "highlight": "Highlight",
+      "superscript": "Superscript",
+      "subscript": "Subscript",
+      "link": "Link",
+      "font": "Font changed",
+      "size": "Size changed",
+      "color": "Colour changed",
+      "comment": "With a comment",
+      "annotation": "Annotation",
+      "revision": "Written in revision"
+    }
   },
   "readAloud": {
     "start": "Read aloud (the selection or the whole scene)",
@@ -1431,15 +1764,10 @@
     "citeHint": "Inserts the citation at the cursor: as a footnote in note styles, in brackets in author–date styles. The work joins the bibliography."
   },
   "reference": {
-    "open": "Reference picture",
-    "title": "Reference picture",
-    "intro": "A picture for mood, light and place, made by the model chosen in Settings › Images (now: {{provider}}). It is a proposal: kept, it goes to Materials, marked as AI-generated.",
-    "describe": "Describe the reference",
-    "placeholder": "The Trieste pier at dawn, February 1923, bora wind, ice on the bollards…",
-    "generate": "Generate",
-    "keep": "Keep it in Materials",
-    "madeBy": "Made by {{model}}. A reference, not your work.",
-    "caption": "Made by {{model}} as a reference: not the author's work."
+    "label": "In sight: {{title}}",
+    "open": "Open",
+    "close": "Close",
+    "empty": "No text yet."
   },
   "share": {
     "title": "Share an excerpt or an announcement",
@@ -1472,5 +1800,1314 @@
     "available": "Nonpaper {{version}} is available.",
     "download": "Download",
     "skip": "Skip this version"
+  },
+  "connect": {
+    "google": {
+      "title": {
+        "pick": "Import from Google Docs",
+        "token": "Open in Google Docs"
+      },
+      "intro": {
+        "pick": "Nonpaper asks you to sign in to Google to pick the document to import. Then you go back to the app.",
+        "token": "Nonpaper asks you to sign in to Google to create the document in your Drive. Then you go back to the app."
+      },
+      "scope": "Nonpaper sees only the documents you pick and those it creates, never the rest of your Drive. It has no server: the access stays on your computer and expires within the hour.",
+      "continue": "Continue with Google",
+      "cancel": "Cancel",
+      "done": "Done: go back to Nonpaper. You can close this page.",
+      "failed": "Google did not answer as it should. Try again; if it keeps happening, check that popups are not blocked for this site.",
+      "invalid": "This page opens from the Nonpaper app, not on its own."
+    }
+  },
+  "format": {
+    "bar": "Formatting",
+    "style": "Paragraph style",
+    "styles": {
+      "paragraph": "Text",
+      "h2": "Heading",
+      "h3": "Subheading",
+      "quote": "Quotation",
+      "bullet": "Bulleted list",
+      "ordered": "Numbered list"
+    },
+    "bold": "Bold",
+    "italic": "Italic",
+    "underline": "Underline",
+    "strike": "Strikethrough",
+    "undo": "Undo",
+    "redo": "Redo",
+    "highlight": "Highlight",
+    "align": "Alignment",
+    "aligns": {
+      "left": "Left",
+      "center": "Centred",
+      "right": "Right",
+      "justify": "Justified"
+    },
+    "link": "Link",
+    "linkAddress": "Address",
+    "unlink": "Remove link",
+    "apply": "Apply",
+    "image": "Picture",
+    "imageHint": "Insert a picture (you can also paste or drag one into the text)",
+    "table": "Table",
+    "tableHint": "Insert a table",
+    "tableActions": {
+      "rowBefore": "Row above",
+      "rowAfter": "Row below",
+      "colBefore": "Column on the left",
+      "colAfter": "Column on the right",
+      "deleteRow": "Delete row",
+      "deleteCol": "Delete column",
+      "headerRow": "Header row on/off",
+      "deleteTable": "Delete the table"
+    },
+    "break": "Scene break",
+    "breakHint": "Scene break (⁂)",
+    "font": "Font",
+    "fontSearch": "Search fonts",
+    "fontsBundled": "Included with Nonpaper",
+    "fontsComputer": "On this computer",
+    "fontsLoading": "Looking for fonts…",
+    "fontsMore": "and {{n}} more: search by name",
+    "fontsAsk": "Show every font on this computer",
+    "fontFromStyle": "From the style",
+    "size": "Size",
+    "sizeFromStyle": "From the style",
+    "color": "Text colour",
+    "colorAuto": "Automatic",
+    "highlightNone": "None",
+    "leading": "Line spacing",
+    "spacing": "Line and paragraph spacing",
+    "spaceAfter": "Space after",
+    "spaces": {
+      "none": "None",
+      "half": "Half a line",
+      "line": "One line"
+    },
+    "decimal": ".",
+    "superscript": "Superscript",
+    "subscript": "Subscript",
+    "clear": "Clear formatting",
+    "more": "More tools",
+    "list": "List",
+    "markers": {
+      "none": "No list",
+      "disc": "Bullet",
+      "circle": "Circle",
+      "diamond": "Diamond",
+      "square": "Square",
+      "dash": "Dash",
+      "check": "Check mark",
+      "decimal": "Numbers with a full stop",
+      "decimalParen": "Numbers with a bracket",
+      "upperAlpha": "Capital letters",
+      "lowerAlpha": "Small letters with a full stop",
+      "lowerAlphaParen": "Small letters with a bracket",
+      "upperRoman": "Roman numerals",
+      "lowerRoman": "Small Roman numerals"
+    },
+    "case": "Change case",
+    "cases": {
+      "upper": "UPPERCASE",
+      "lower": "lowercase",
+      "title": "Capitalise Words"
+    }
+  },
+  "styles": {
+    "title": "Styles",
+    "intro": "Change a style and every paragraph using it changes.",
+    "paragraph": "Paragraph styles",
+    "character": "Character styles",
+    "newParagraph": "New paragraph style",
+    "newCharacter": "New character style",
+    "newParagraphName": "New style",
+    "newCharacterName": "New character style",
+    "newFromSelection": "New style from selection…",
+    "edit": "Edit styles…",
+    "name": "Style name",
+    "reset": "Reset",
+    "delete": "Delete",
+    "close": "Close",
+    "sample": "The bora came before dawn, like another lodger who never pays the rent. Caterina heard it beating against the shutters of the room above the tobacco shop.",
+    "font": "Font",
+    "pageFont": "The theme's",
+    "inherit": "As body text",
+    "size": "Size",
+    "look": "Look",
+    "caps": "Capitals",
+    "capsOptions": {
+      "none": "Normal",
+      "upper": "UPPERCASE",
+      "small": "Small caps"
+    },
+    "color": "Colour",
+    "align": "Alignment",
+    "leading": "Line spacing",
+    "lines": "lines",
+    "spaceBefore": "Space before",
+    "spaceAfter": "Space after",
+    "indent": "First-line indent",
+    "indentHint": "0 for none. The first paragraph of a scene is never indented, as in books.",
+    "inset": "Indent from margins",
+    "builtin": {
+      "body": "Body text",
+      "h1": "Heading 1",
+      "h2": "Heading 2",
+      "h3": "Heading 3",
+      "quote": "Quotation"
+    },
+    "defaults": {
+      "epigraph": "Epigraph",
+      "letter": "Letter",
+      "centered": "Centred",
+      "caption": "Caption",
+      "thought": "Thought",
+      "smallcaps": "Small caps"
+    }
+  },
+  "comments": {
+    "add": "Comment",
+    "hint": "Select some words in the text to comment on them. Comments stay here beside the page and never reach the book.",
+    "hintSelected": "The comment hangs on the selected words.",
+    "empty": "No comments in \"{{title}}\".",
+    "text": "Comment text",
+    "placeholder": "Write the comment…",
+    "color": "Comment colour",
+    "remove": "Remove",
+    "annotation": "Annotation in the text (not in the book, not counted)"
+  },
+  "scrivener": {
+    "pick": "Choose the Scrivener project (.scriv or .zip)",
+    "notAProject": "This is not a Scrivener project",
+    "notAProjectHint": "The chosen folder has no .scrivx file. Choose the folder whose name ends in .scriv (or a zip that holds it).",
+    "done": "\"{{title}}\" came over from Scrivener",
+    "close": "Close",
+    "carried": "Texts, folders, synopses, notes, comments, annotations, footnotes, pictures, research, characters and places, labels, statuses, keywords, snapshots and what goes into the book all came over.",
+    "notCarried": "What did not come over, or changed:",
+    "untouched": "The Scrivener project is as it was: Nonpaper only read it.",
+    "report": {
+      "trash": "{{count}} items in Scrivener's trash were not brought over.",
+      "unknownStatus": "Statuses Nonpaper does not know: those items have no status.",
+      "collections": "Collections were not brought over.",
+      "bookmarks": "Bookmarks were not brought over.",
+      "projectTargets": "The project's word target or deadline was not brought over.",
+      "sectionTypes": "Section types were not brought over.",
+      "compileSettings": "Compile settings were not brought over: choose the layout in Export.",
+      "customMetadata": "Custom metadata was not brought over.",
+      "customIcons": "Custom icons were not brought over.",
+      "keywordHierarchy": "Nested keywords became one list.",
+      "webArchives": "Saved web pages were not brought over.",
+      "audioVideo": "Audio and video files were not brought over.",
+      "otherItems": "Some items of a kind Nonpaper cannot open were not brought over.",
+      "missingFiles": "Some items had no file in the project and were skipped.",
+      "unsupportedPictures": "Some pictures in the text, in formats other than PNG and JPEG, were left out.",
+      "internalLinks": "Links between documents became plain text.",
+      "folderText": "Folders that had their own text now keep it in a first scene with the same title.",
+      "mediaMoved": "Pictures and PDFs in the manuscript were moved to Research.",
+      "movedToResearch": "Items outside Draft and Research were put in Research."
+    }
+  },
+  "scriptGuide": {
+    "intro": "Questions for the writer: answer them here, the text is yours to write.",
+    "dramatic": {
+      "title": "Guide to the dramatic monologue",
+      "parts": [
+        {
+          "title": "Who speaks, and to whom",
+          "ask": [
+            "Who are they, and what has just happened to them?",
+            "Who are they speaking to: someone present, someone absent, the audience, themselves?",
+            "Why must it be said right now?"
+          ]
+        },
+        {
+          "title": "What they want",
+          "ask": [
+            "What do they want from whoever is listening?",
+            "What do they lose if they fail?",
+            "What are they hiding, or not yet aware of?"
+          ]
+        },
+        {
+          "title": "The path",
+          "ask": [
+            "What is the first sentence, already in the middle of things?",
+            "Where do they change their mind, tactics or tone?",
+            "When can they no longer go back?",
+            "How are they different at the end from who began?"
+          ]
+        },
+        {
+          "title": "On stage",
+          "ask": [
+            "Where are they, and what is in their hands?",
+            "Where do they fall silent, and why?",
+            "How long must it be? Auditions usually ask for one to three minutes: check the call."
+          ]
+        }
+      ]
+    },
+    "comic": {
+      "title": "Guide to the comic monologue",
+      "parts": [
+        {
+          "title": "The point of view",
+          "ask": [
+            "What does the speaker find absurd that others find normal?",
+            "Are they confident or struggling? What do they fail to notice?",
+            "Who is the target: someone powerful, themselves, a habit?"
+          ]
+        },
+        {
+          "title": "The material",
+          "ask": [
+            "What is the premise, in one sentence?",
+            "What does the audience expect at this point, and what comes instead?",
+            "Which exact details make the situation true?"
+          ]
+        },
+        {
+          "title": "The build",
+          "ask": [
+            "How does the situation get worse, step by step?",
+            "What can come back later, when nobody is thinking of it?",
+            "What is the funniest thing? Can it go last?",
+            "Is the funny word the last of its sentence?"
+          ]
+        },
+        {
+          "title": "Live",
+          "ask": [
+            "Where do you leave time to laugh?",
+            "What can go without losing the laugh?",
+            "Read aloud, how long does it run?"
+          ]
+        }
+      ]
+    }
+  },
+  "backups": {
+    "keep": "Backups to keep",
+    "keepHint": "Nonpaper makes a full copy of the project shortly after it opens, then every four hours if it changed. Backups stay on this computer, outside the project; the oldest are deleted on their own.",
+    "off": "None",
+    "list": "Backups of \"{{title}}\"",
+    "listHint": "Save a backup wherever you like (it is a zip) or open it as a new project: the one open now is not touched.",
+    "none": "No backups yet. The first comes shortly after the project opens.",
+    "sample": "The sample project has no backups: save it as your own project and it will.",
+    "save": "Save the zip",
+    "open": "Open as a new project",
+    "copyTitle": "{{title}} (copy of {{date}})",
+    "partial": "without the largest files",
+    "working": "Working",
+    "failed": "It did not work. The backup is still in its place: try again.",
+    "taken": "That folder already holds a project with this name: choose another.",
+    "unreadable": "Backups cannot be read in this browser."
+  },
+  "webPage": {
+    "title": "Add a web page",
+    "address": "Address",
+    "bad": "This does not look like the address of a web page.",
+    "add": "Add",
+    "busy": "Reading the page…",
+    "cancel": "Cancel",
+    "hintDesktop": "The page becomes a note in Research, with its title, address, date and text. If the site cannot be read, the link stays.",
+    "hintWeb": "A note with the address and date stays in Research. Only the desktop app can read the text of the page.",
+    "saved": "Saved on {{date}}",
+    "unreadable_one": "One file could not be read: {{names}}",
+    "unreadable_other": "{{count}} files could not be read: {{names}}"
+  },
+  "matter": {
+    "story": "Scene of the story",
+    "copyright": "Copyright",
+    "dedication": "Dedication",
+    "epigraph": "Epigraph",
+    "preface": "Preface",
+    "acknowledgements": "Acknowledgements",
+    "about": "About the author",
+    "where": {
+      "front": "In the book it comes before the story, on its own page.",
+      "back": "In the book it comes after the story, on its own page."
+    },
+    "empty": {
+      "copyright": "Year, name, rights, ISBN…",
+      "dedication": "Who it is for…",
+      "epigraph": "The quotation, and whose it is…",
+      "preface": "Before the story…",
+      "acknowledgements": "Who you want to thank…",
+      "about": "Who wrote the book…"
+    }
+  },
+  "inspector": {
+    "none": "None",
+    "nothing": "Open a scene, a folder or an item to see its card.",
+    "synopsis": "Synopsis",
+    "synopsisHint": "What happens, in two lines…",
+    "status": "Status",
+    "label": "Label",
+    "keywords": "Keywords",
+    "editLists": "Edit statuses, labels and keywords",
+    "target": "Word target",
+    "targetDone": "{{done}} written, {{percent}}%",
+    "targetNone": "{{done}} written",
+    "inBook": "Goes in the book",
+    "matter": "What page it is",
+    "bookmarked": "In the bookmarks",
+    "related": "Linked documents",
+    "relatedAdd": "Link a document",
+    "relatedRemove": "Unlink {{title}}",
+    "icon": "Icon in the binder",
+    "iconNone": "No icon",
+    "titleFromText": "Title from the text",
+    "synopsisFromText": "Synopsis from the text",
+    "synopsisKept": "There is a synopsis already: clear it to take it from the text"
+  },
+  "boardModes": {
+    "cards": "Cards",
+    "outline": "Outline",
+    "text": "Continuous text",
+    "free": "Table",
+    "labels": "By label"
+  },
+  "outline": {
+    "title": "Title",
+    "choose": "Choose the columns",
+    "columns": {
+      "synopsis": "Synopsis",
+      "status": "Status",
+      "label": "Label",
+      "keywords": "Keywords",
+      "words": "Words",
+      "target": "Target",
+      "when": "When",
+      "book": "In the book"
+    },
+    "synopsisOf": "Synopsis of {{title}}",
+    "targetOf": "Word target of {{title}}",
+    "inBookOf": "{{title}} goes in the book",
+    "titleOf": "Title of {{title}}"
+  },
+  "goals": {
+    "title": "Targets and statistics",
+    "close": "Close",
+    "project": "Words in the manuscript",
+    "projectDone": "{{done}} of {{goal}}, {{percent}}%",
+    "projectNone": "{{done}} so far",
+    "day": "Words a day",
+    "dayDone_one": "{{n}} word today",
+    "dayDone_other": "{{n}} words today",
+    "deadline": "To finish by",
+    "late": "The date has passed",
+    "daysLeft_one": "{{count}} writing day",
+    "daysLeft_other": "{{count}} writing days",
+    "pace_one": "{{n}} word a day",
+    "pace_other": "{{n}} words a day",
+    "usePace": "Use this pace as the daily target",
+    "days": "Days you write",
+    "history": "Last 30 days",
+    "historyAlt": "Days with words written: {{count}}. Average: {{average}} words.",
+    "historyDay_one": "{{date}}: {{n}} word",
+    "historyDay_other": "{{date}}: {{n}} words",
+    "today": "Today",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "stats": {
+      "average": "Average on writing days",
+      "streak": "Days in a row",
+      "scenes": "Scenes started",
+      "chars": "Characters, with spaces",
+      "cartelle": "Pages of 1,800 characters",
+      "reading": "Reading time"
+    }
+  },
+  "composition": {
+    "label": "Full screen",
+    "enter": "Write in full screen",
+    "typewriter": "Line at the centre",
+    "dim": "Only the paragraph you write",
+    "exit": "Leave"
+  },
+  "lists": {
+    "intro": "The lists of this project. Assign them from any item’s menu, from the Card and from the Outline.",
+    "statuses": "Statuses",
+    "statusesHint": "How far along a scene is.",
+    "labels": "Labels",
+    "labelsHint": "One colour for each item: a point of view, a plotline, a place.",
+    "keywords": "Keywords",
+    "keywordsHint": "As many as you like on each item: themes, objects, people.",
+    "color": "Colour of {{name}}",
+    "name": "Name",
+    "up": "Move {{name}} up",
+    "down": "Move {{name}} down",
+    "remove": "Remove {{name}}",
+    "new": "New name",
+    "add": "Add"
+  },
+  "house": {
+    "intro": "How the publication you write for does things: quotation marks, dashes, preferred spellings, words to avoid, length. In the Proofs panel, House style marks every difference and proposes the correction: you accept them, one by one or all together. It runs on your computer, without AI.",
+    "name": "Publication",
+    "namePlaceholder": "The paper's name",
+    "any": "As written",
+    "word": "word",
+    "quotes": "Quotation marks",
+    "dash": "Dash between clauses",
+    "dashShort": "– en dash",
+    "dashLong": "— em dash",
+    "ellipsis": "Ellipsis",
+    "ellipsisOne": "… one character",
+    "ellipsisThree": "... three dots",
+    "maxChars": "Most characters",
+    "maxCharsHint": "with spaces, for each text",
+    "accents": "Italian accents and apostrophes: perché, né, È, un po', qual è",
+    "euphonicD": "Italian euphonic d only before the same vowel",
+    "spaces": "No double spaces, no spaces before punctuation",
+    "auto": "Check by itself when I open a text in Revision",
+    "rules": "The publication's spellings and words",
+    "rulesHint": "Write the form to look for and how the publication writes it. Leave the second empty and the word is pointed out as one to avoid.",
+    "find": "Instead of",
+    "replace": "Write",
+    "note": "Why (optional)",
+    "matchCase": "Match capitals",
+    "removeRule": "Remove the rule {{find}}",
+    "addRule": "Add a rule",
+    "load": "Load a house style from a file",
+    "save": "Save the house style to a file",
+    "fileName": "House style",
+    "default": "Use it in new projects too",
+    "wrongFile": "This file does not hold a Nonpaper house style.",
+    "length": "{{done}} of {{max}} characters",
+    "reasons": {
+      "quotes": "The publication uses other quotation marks.",
+      "dash": "The publication uses another dash.",
+      "ellipsis": "The publication writes the ellipsis another way.",
+      "accents": "An accent or apostrophe to correct.",
+      "euphonicD": "The euphonic d goes only before the same vowel.",
+      "spaces": "One space too many.",
+      "rule": "This is how the publication writes it.",
+      "avoid": "A word the publication avoids."
+    }
+  },
+  "second": {
+    "label": "Beside: {{title}}",
+    "choose": "Choose the document beside",
+    "swap": "Swap the two pages",
+    "close": "Close the page beside"
+  },
+  "docTabs": {
+    "label": "Open documents",
+    "close": "Close the tab {{title}}"
+  },
+  "layouts": {
+    "title": "Window layouts",
+    "none": "Save the way you arranged the window: columns, panel, board view, second page.",
+    "name": "Layout name",
+    "save": "Save",
+    "remove": "Delete the layout {{name}}"
+  },
+  "fields": {
+    "title": "Your own fields",
+    "hint": "What you need to note on every item: point of view, length, \"checked\". Fill them in the Card and in the outline.",
+    "types": {
+      "text": "Text",
+      "date": "Date",
+      "check": "Yes or no"
+    }
+  },
+  "icons": {
+    "star": "Star",
+    "heart": "Heart",
+    "flag": "Flag",
+    "alert": "Warning",
+    "idea": "Idea",
+    "puzzle": "Puzzle",
+    "key": "Key",
+    "gem": "Gem",
+    "house": "House",
+    "bed": "Bed",
+    "church": "Church",
+    "trees": "Trees",
+    "leaf": "Leaf",
+    "flame": "Fire",
+    "rain": "Rain",
+    "snow": "Snow",
+    "sun": "Sun",
+    "moon": "Moon",
+    "ship": "Ship",
+    "anchor": "Anchor",
+    "train": "Train",
+    "car": "Car",
+    "plane": "Plane",
+    "rocket": "Rocket",
+    "mail": "Letter",
+    "phone": "Phone",
+    "music": "Music",
+    "theatre": "Theatre",
+    "coffee": "Coffee",
+    "wine": "Wine",
+    "sword": "Sword",
+    "crown": "Crown",
+    "skull": "Skull",
+    "ghost": "Ghost",
+    "cat": "Cat",
+    "dog": "Dog",
+    "bird": "Bird",
+    "child": "Child"
+  },
+  "sections": {
+    "title": "Section types",
+    "hint": "Parts, chapters and scenes follow the layout. Here you choose what differs, for every format, and add types of your own: an interlude, a letter, a document.",
+    "names": {
+      "part": "Part",
+      "chapter": "Chapter",
+      "scene": "Scene"
+    },
+    "auto": "Layout",
+    "yes": "Yes",
+    "no": "No",
+    "showTitle": "Show the title",
+    "newPage": "New page",
+    "separator": "Mark before it",
+    "like": "Set as a",
+    "name": "Name of the type",
+    "newName": "New type",
+    "unnamed": "Unnamed",
+    "add": "Add a type",
+    "remove": "Remove the type {{name}}",
+    "item": "Section type",
+    "automatic": "Automatic: {{name}}"
+  },
+  "placeholders": {
+    "title": "Placeholders",
+    "hint": "Type them in the text, in a title or on the copyright page: they take their value only in the exported file.",
+    "show": "See the placeholders",
+    "copy": "Copy",
+    "copied": "Copied",
+    "names": {
+      "title": "title of the book",
+      "author": "author",
+      "wordcount": "words",
+      "wordcount-1000": "words, to the nearest thousand",
+      "charcount": "characters",
+      "date": "today's date",
+      "year": "year",
+      "chapter": "number of the chapter",
+      "chapter-roman": "Roman number of the chapter",
+      "chaptertitle": "title of the chapter",
+      "part": "number of the part",
+      "part-roman": "Roman number of the part",
+      "parttitle": "title of the part"
+    }
+  },
+  "printBoard": {
+    "cards": "Print the cards",
+    "outline": "Print the outline",
+    "failed": "The pages could not be made ready to print. Try again.",
+    "frame": "Print",
+    "yes": "Yes",
+    "no": "No",
+    "words_one": "{{count}} word",
+    "words_other": "{{count}} words"
+  },
+  "commands": {
+    "settings": "Settings",
+    "search": "Search the project",
+    "export": "Export",
+    "compose": "Only the page",
+    "previous": "Previous document",
+    "next": "Next document",
+    "back": "Back",
+    "forward": "Forward",
+    "dictation": "Dictation",
+    "pages": "Show as pages",
+    "ruler": "Show the ruler",
+    "bold": "Bold",
+    "italic": "Italics",
+    "underline": "Underline",
+    "strike": "Strikethrough",
+    "highlight": "Highlight",
+    "superscript": "Superscript",
+    "subscript": "Subscript",
+    "upper": "Uppercase",
+    "lower": "Lowercase",
+    "title": "Capitalise words",
+    "body": "Text",
+    "h1": "Heading 1",
+    "h2": "Heading 2",
+    "h3": "Heading 3",
+    "quote": "Quotation",
+    "bullets": "Bulleted list",
+    "numbers": "Numbered list",
+    "left": "Align left",
+    "center": "Centre",
+    "right": "Align right",
+    "justify": "Justify",
+    "pageBreak": "Page break",
+    "comment": "Comment",
+    "annotation": "Annotation in the text",
+    "footnote": "Footnote",
+    "copyFormat": "Copy formatting",
+    "pasteFormat": "Paste formatting",
+    "pastePlain": "Paste and match style",
+    "tidySpaces": "Remove extra spaces",
+    "tidyQuotes": "Typographic quotes"
+  },
+  "shortcuts": {
+    "intro": "Click a shortcut and press the new keys. Esc leaves it as it is. They apply on this computer.",
+    "groups": {
+      "app": "Program",
+      "text": "Words",
+      "paragraph": "Paragraph",
+      "tools": "Tools"
+    },
+    "press": "Press the keys…",
+    "none": "None",
+    "change": "Change the shortcut for {{name}}",
+    "clear": "Remove the shortcut for {{name}}",
+    "clearShort": "Remove",
+    "reset": "Restore the shortcut for {{name}}",
+    "resetShort": "Restore",
+    "resetAll": "Restore all",
+    "clash": "Same shortcut as: {{names}}",
+    "reserved": "{{keys}} belongs to the system or to typing: choose another."
+  },
+  "editorPrefs": {
+    "intro": "The page the way you like it, over any appearance. It applies only on this computer and does not change exported files.",
+    "font": "Font",
+    "size": "Size",
+    "leading": "Line spacing",
+    "asAppearance": "The appearance's",
+    "points": "{{n}} points",
+    "smaller": "Smaller",
+    "bigger": "Bigger",
+    "reset": "Back to the appearance's type",
+    "pages": "Text as pages",
+    "pagesHint": "Shows roughly where pages end, in the proportions of the book. The PDF may break a few lines before or after.",
+    "ruler": "Ruler",
+    "rulerHint": "The paragraph's indents and tab stops, in centimetres.",
+    "completion": "Suggest names",
+    "completionHint": "After three letters, completes characters, places and words of the project's dictionary. Tab accepts.",
+    "bar": "Tools on the bar",
+    "barHint": "Put away the ones you do not use. Their shortcuts go on working.",
+    "barReset": "Show all",
+    "groups": {
+      "style": "Style",
+      "font": "Font and size",
+      "marks": "Bold, italics, underline",
+      "color": "Colour and highlighter",
+      "paragraph": "Alignment and spacing",
+      "lists": "Lists",
+      "insert": "Links, pictures, tables",
+      "symbols": "Date, page, special characters",
+      "remarks": "Comments and annotations",
+      "extra": "Strikethrough, superscript, case",
+      "tools": "Writing tools",
+      "history": "Undo and redo"
+    }
+  },
+  "ruler": {
+    "label": "Ruler",
+    "hint": "Click for a tab stop; drag it away to remove it, double-click to change its kind",
+    "cm": "{{n}} centimetres",
+    "first": "First-line indent",
+    "left": "Left indent",
+    "right": "Right indent",
+    "tab": {
+      "left": "Left tab stop",
+      "center": "Centre tab stop",
+      "right": "Right tab stop"
+    }
+  },
+  "tools": {
+    "label": "Writing tools",
+    "insert": "Date, page, special characters",
+    "pageBreak": "Page break",
+    "dateTime": "Date and time",
+    "characters": "Characters",
+    "spaces": {
+      "nbsp": "Non-breaking space",
+      "thin": "Thin space",
+      "hyphen": "Non-breaking hyphen",
+      "soft": "Hyphenation point"
+    },
+    "formatting": "Formatting",
+    "tidyAll": "Tidy the whole text",
+    "tidySelection": "Tidy the selection",
+    "tidy": {
+      "spaces": "Remove extra spaces",
+      "empty": "Remove empty paragraphs",
+      "curly": "Typographic quotes and apostrophes",
+      "straight": "Straight quotes and apostrophes"
+    },
+    "show": "Show",
+    "revision": "Revision colour for new text",
+    "revisionOff": "Stop colouring",
+    "revisionClear": "Remove revision colours"
+  },
+  "writingTools": {
+    "title": "Writing tools",
+    "open": "Tools",
+    "close": "Close",
+    "tabs": {
+      "synonyms": "Synonyms",
+      "names": "Names",
+      "words": "Words used",
+      "timer": "Session"
+    },
+    "synonyms": {
+      "word": "Word",
+      "mac": "Open in Dictionary",
+      "treccani": "Look up on Treccani",
+      "wiktionary": "Look up on Wiktionary",
+      "online": "The dictionary opens in the browser and gets only the word you look up. Synonyms stay on your computer.",
+      "failed": "The thesaurus cannot be read.",
+      "loading": "Opening the thesaurus…",
+      "none": "No synonyms for this word. Try the dictionary form: the singular, the infinitive.",
+      "replaceHint": "Click a synonym to put it in place of the word in the text.",
+      "followHint": "Click a synonym to see its own.",
+      "source": {
+        "it": "LibreItalia's Italian thesaurus, GNU GPL 3 licence.",
+        "en": "WordNet 2.1, Princeton University."
+      }
+    },
+    "names": {
+      "origin": "Origin",
+      "origins": {
+        "it": "Italian",
+        "en": "English",
+        "fr": "French",
+        "de": "German",
+        "es": "Spanish",
+        "sl": "Slovene",
+        "el": "Greek",
+        "ar": "Arabic"
+      },
+      "genders": {
+        "any": "All",
+        "f": "Female",
+        "m": "Male"
+      },
+      "periods": {
+        "old": "Born before 1930",
+        "mid": "1930-1979",
+        "new": "From 1980"
+      },
+      "starts": "Starts with",
+      "more": "More names",
+      "none": "No name starts like that.",
+      "copy": "Copy",
+      "add": "Add to characters",
+      "added": "{{name}} is among the characters.",
+      "copied": "{{name}} is copied."
+    },
+    "words": {
+      "all": "The whole manuscript",
+      "open": "The open text",
+      "common": "Articles, prepositions and common verbs too",
+      "total": "{{total}} words, {{different}} different"
+    },
+    "timer": {
+      "intro": "Write for a set time. What is left shows at the bottom; at the end you see how many words you added to the manuscript.",
+      "length": "Length in minutes",
+      "minutes_one": "{{count}} min",
+      "minutes_other": "{{count}} min",
+      "start": "Start",
+      "pause": "Pause",
+      "resume": "Resume",
+      "stop": "Stop",
+      "again": "New session",
+      "written_one": "{{count}} more word so far",
+      "written_other": "{{count}} more words so far",
+      "done_one": "Session over: {{count}} more word in {{minutes}} minutes.",
+      "done_other": "Session over: {{count}} more words in {{minutes}} minutes.",
+      "footer": "Session: {{time}}",
+      "over": "Session over"
+    }
+  },
+  "outside": {
+    "add": "Link a file on this computer…",
+    "explain": "The file stays where it is: the project keeps only the link. If you move it, or open the project on another computer, point at it again.",
+    "open": "Open the file",
+    "reveal": "Show in its folder",
+    "locate": "Locate the file",
+    "unsupported": "This browser cannot keep links to files. It works in the desktop app, in Chrome and in Edge.",
+    "said": {
+      "revealed": "Nonpaper does not open this kind of file by itself: it shows it in its folder.",
+      "downloaded": "The browser cannot show this kind of file: a copy was downloaded.",
+      "ask": "This file has not been chosen on this computer yet: use Locate the file.",
+      "missing": "The file is no longer there. Use Locate the file to find it.",
+      "denied": "The browser may not read the file.",
+      "failed": "The file cannot be opened."
+    }
+  },
+  "copyTo": {
+    "menu": "Copy to another project…",
+    "busy": "Copying to the other project…",
+    "done_one": "One item copied to {{title}}.",
+    "done_other": "{{count}} items copied to {{title}}.",
+    "same": "That is the open project: choose another.",
+    "isOpen": "That project is open elsewhere, or was until a minute ago. Close it and try again.",
+    "changed": "That project changed while copying: nothing was copied. Try again.",
+    "newer": "That project was saved by a newer Nonpaper.",
+    "empty": "There is nothing to copy.",
+    "notProject": "That folder is not a Nonpaper project.",
+    "failed": "The copy to the other project failed."
+  },
+  "ownScript": {
+    "title": "Your script formats",
+    "intro": "Start from one of Nonpaper's formats and change names, indents, type and where Enter and Tab go. It holds for the page, the PDF and Word.",
+    "close": "Close",
+    "inUse": "in use",
+    "new": "New format",
+    "newName": "{{base}}, mine",
+    "load": "Load from a file",
+    "save": "Save to a file",
+    "wrongFile": "This file does not hold a Nonpaper script format.",
+    "none": "You have no formats of your own yet. Make one with New format.",
+    "name": "Name",
+    "pages": "Each scene on a new page",
+    "basedOn": "Starts from: {{base}}",
+    "elementName": "Name of {{name}}",
+    "upper": "Capitals",
+    "bold": "Bold",
+    "italic": "Italics",
+    "underline": "Underlined",
+    "brackets": "In brackets",
+    "left": "Left indent, %",
+    "right": "right, %",
+    "before": "Blank lines before",
+    "prefix": "Written before",
+    "prefixHint": "Written by itself in front of the text. # becomes its number in the scene, for example Panel #.",
+    "next": "Enter goes to",
+    "first": "A new scene opens with",
+    "empty": "Enter on an empty line makes it",
+    "sample": "How it looks",
+    "use": "Use in this project",
+    "using": "In use in this project",
+    "remove": "Delete the format",
+    "removeHint": "If you delete it, the script goes back to the format it starts from. The texts do not change.",
+    "manage": "Your formats…",
+    "keys": "Tab goes to the next element",
+    "from": "Start from",
+    "bases": {
+      "film": "Film and series",
+      "stage": "Stage",
+      "monologue": "Monologue",
+      "radio": "Radio and podcast",
+      "comic": "Comic"
+    },
+    "pdfHint": "As in your own script format, with the title page"
+  },
+  "templates": {
+    "menuNew": "New from a template…",
+    "menuSave": "Save as a template…",
+    "newTitle": "New project from a template",
+    "saveTitle": "Save this project as a template",
+    "newIntro": "A template prepares parts, cards and materials. The cards ask questions: the text is yours to write.",
+    "saveIntro": "The template keeps the structure, synopses, statuses, labels, styles and layout. It stays on this computer; you can also save it to a file.",
+    "name": "Template name",
+    "parts": {
+      "scenes": "The scenes' text, notes and storyboards too",
+      "sheets": "What characters, places, notes, maps, drawings and pictures hold too"
+    },
+    "save": "Save the template",
+    "yours": "Your templates",
+    "holds_one": "{{kind}}, one item",
+    "holds_other": "{{kind}}, {{count}} items",
+    "load": "Load a template from a file",
+    "export": "Save to a file",
+    "remove": "Delete the template",
+    "wrongFile": "This file is not a Nonpaper template.",
+    "failed": "That did not work. Try again.",
+    "close": "Close",
+    "builtin": {
+      "threeActs": {
+        "name": "Novel in three acts",
+        "hint": "Three parts, with the main turns as questions",
+        "kind": "novel",
+        "manuscript": [
+          {
+            "title": "Act one",
+            "synopsis": "Who is the main character, and what upsets their balance?",
+            "items": [
+              {
+                "title": "Opening",
+                "synopsis": "What world does the reader see on the first page?"
+              },
+              {
+                "title": "The incident",
+                "synopsis": "What happens that cannot be ignored?"
+              },
+              {
+                "title": "The choice",
+                "synopsis": "Why can the main character no longer go back?"
+              }
+            ]
+          },
+          {
+            "title": "Act two",
+            "synopsis": "What do they want, and who or what stands in the way?",
+            "items": [
+              {
+                "title": "First trials",
+                "synopsis": "What do they learn, and get wrong?"
+              },
+              {
+                "title": "Midpoint",
+                "synopsis": "What do they discover that changes the meaning of the search?"
+              },
+              {
+                "title": "The darkest moment",
+                "synopsis": "What do they lose when all seems lost?"
+              }
+            ]
+          },
+          {
+            "title": "Act three",
+            "synopsis": "How does it end, and what does it cost?",
+            "items": [
+              {
+                "title": "The confrontation",
+                "synopsis": "What must they risk to get to the end?"
+              },
+              {
+                "title": "The ending",
+                "synopsis": "What has changed since the first page?"
+              }
+            ]
+          }
+        ],
+        "characters": [
+          {
+            "title": "Protagonist",
+            "synopsis": "What do they want? What do they need without knowing it?"
+          },
+          {
+            "title": "Antagonist",
+            "synopsis": "Why do they think they are right?"
+          }
+        ],
+        "research": [
+          {
+            "title": "Open questions"
+          }
+        ]
+      },
+      "journey": {
+        "name": "The hero's journey",
+        "hint": "Twelve stages, from departure to return",
+        "kind": "novel",
+        "manuscript": [
+          {
+            "title": "Departure",
+            "items": [
+              {
+                "title": "The ordinary world",
+                "synopsis": "What is life like before it all begins?"
+              },
+              {
+                "title": "The call",
+                "synopsis": "What asks them to leave?"
+              },
+              {
+                "title": "The refusal",
+                "synopsis": "What are they afraid of?"
+              },
+              {
+                "title": "The mentor",
+                "synopsis": "Who gives them something they will need later?"
+              },
+              {
+                "title": "The threshold",
+                "synopsis": "What is the first step with no return?"
+              }
+            ]
+          },
+          {
+            "title": "Initiation",
+            "items": [
+              {
+                "title": "Tests, allies, enemies",
+                "synopsis": "Who can be trusted?"
+              },
+              {
+                "title": "The approach",
+                "synopsis": "How do they prepare for the greatest trial?"
+              },
+              {
+                "title": "The ordeal",
+                "synopsis": "What dies, for real or inside them?"
+              },
+              {
+                "title": "The reward",
+                "synopsis": "What do they win?"
+              }
+            ]
+          },
+          {
+            "title": "Return",
+            "items": [
+              {
+                "title": "The road back",
+                "synopsis": "Who or what is chasing them?"
+              },
+              {
+                "title": "The resurrection",
+                "synopsis": "How do they show that they have changed?"
+              },
+              {
+                "title": "Return with the elixir",
+                "synopsis": "What do they bring to the others?"
+              }
+            ]
+          }
+        ],
+        "characters": [
+          {
+            "title": "Hero"
+          },
+          {
+            "title": "Mentor"
+          },
+          {
+            "title": "Shadow"
+          }
+        ]
+      },
+      "mystery": {
+        "name": "Mystery",
+        "hint": "Crime, investigation, solution, with sheets for clues and suspects",
+        "kind": "novel",
+        "manuscript": [
+          {
+            "title": "The crime",
+            "items": [
+              {
+                "title": "The discovery",
+                "synopsis": "Who finds the body, and what do they notice without understanding?"
+              },
+              {
+                "title": "The investigation begins",
+                "synopsis": "Why this detective?"
+              }
+            ]
+          },
+          {
+            "title": "The investigation",
+            "items": [
+              {
+                "title": "The suspects",
+                "synopsis": "Who is lying, and about what?"
+              },
+              {
+                "title": "The false trail",
+                "synopsis": "Why does it convince the reader too?"
+              },
+              {
+                "title": "The second blow",
+                "synopsis": "What overturns the theory?"
+              }
+            ]
+          },
+          {
+            "title": "The solution",
+            "items": [
+              {
+                "title": "The clue already seen",
+                "synopsis": "In which scene was it in plain sight?"
+              },
+              {
+                "title": "The truth",
+                "synopsis": "Who, how, why?"
+              }
+            ]
+          }
+        ],
+        "characters": [
+          {
+            "title": "Detective"
+          },
+          {
+            "title": "Victim",
+            "synopsis": "Who had something to gain from their death?"
+          },
+          {
+            "title": "Culprit",
+            "synopsis": "What is their alibi, and where does it break?"
+          }
+        ],
+        "research": [
+          {
+            "title": "Clues and where they appear"
+          },
+          {
+            "title": "Timeline of the crime"
+          }
+        ]
+      },
+      "story": {
+        "name": "Short story",
+        "hint": "One situation, four moments",
+        "kind": "novel",
+        "manuscript": [
+          {
+            "title": "Beginning",
+            "synopsis": "How late can you enter the story?"
+          },
+          {
+            "title": "Tension",
+            "synopsis": "What does the character want, right now?"
+          },
+          {
+            "title": "Turn",
+            "synopsis": "What do they not expect?"
+          },
+          {
+            "title": "End",
+            "synopsis": "What stays with the reader?"
+          }
+        ]
+      },
+      "essay": {
+        "name": "Essay",
+        "hint": "Introduction, thesis, objections, conclusions",
+        "kind": "essay",
+        "manuscript": [
+          {
+            "title": "Introduction",
+            "synopsis": "What is the question, and why does it matter?"
+          },
+          {
+            "title": "What has been said",
+            "synopsis": "Who has written about it, and what is missing?"
+          },
+          {
+            "title": "The thesis",
+            "items": [
+              {
+                "title": "First argument",
+                "synopsis": "With what evidence?"
+              },
+              {
+                "title": "Second argument",
+                "synopsis": "With what evidence?"
+              }
+            ]
+          },
+          {
+            "title": "Objections",
+            "synopsis": "What is the strongest criticism, and how do you answer?"
+          },
+          {
+            "title": "Conclusions",
+            "synopsis": "What changes if you are right?"
+          }
+        ],
+        "research": [
+          {
+            "title": "Sources to find"
+          },
+          {
+            "title": "Quotations"
+          }
+        ]
+      },
+      "article": {
+        "name": "Article",
+        "hint": "Lead, facts, voices, close, with the checks to make",
+        "kind": "essay",
+        "manuscript": [
+          {
+            "title": "Lead",
+            "synopsis": "What is the news, in one sentence?"
+          },
+          {
+            "title": "The facts",
+            "synopsis": "Who, what, when, where, why?"
+          },
+          {
+            "title": "The voices",
+            "synopsis": "Whom did you hear, and who is missing?"
+          },
+          {
+            "title": "The context",
+            "synopsis": "What does the reader need to know to understand?"
+          },
+          {
+            "title": "Close",
+            "synopsis": "What happens now?"
+          }
+        ],
+        "research": [
+          {
+            "title": "Sources and contacts"
+          },
+          {
+            "title": "To check"
+          }
+        ]
+      },
+      "sequences": {
+        "name": "Film in eight sequences",
+        "hint": "Eight blocks of ten or fifteen minutes",
+        "kind": "screenplay",
+        "manuscript": [
+          {
+            "title": "Act one",
+            "items": [
+              {
+                "title": "Sequence 1",
+                "synopsis": "What is the main character's world like, and what shakes it?"
+              },
+              {
+                "title": "Sequence 2",
+                "synopsis": "How do they get locked into the story?"
+              }
+            ]
+          },
+          {
+            "title": "Act two",
+            "items": [
+              {
+                "title": "Sequence 3",
+                "synopsis": "What is the first obstacle?"
+              },
+              {
+                "title": "Sequence 4",
+                "synopsis": "What seems to solve everything, or lose everything?"
+              },
+              {
+                "title": "Sequence 5",
+                "synopsis": "What complicates the subplot?"
+              },
+              {
+                "title": "Sequence 6",
+                "synopsis": "What is the highest moment, or the lowest?"
+              }
+            ]
+          },
+          {
+            "title": "Act three",
+            "items": [
+              {
+                "title": "Sequence 7",
+                "synopsis": "What new tension comes from the solution?"
+              },
+              {
+                "title": "Sequence 8",
+                "synopsis": "How does it close, and on what image?"
+              }
+            ]
+          }
+        ],
+        "characters": [
+          {
+            "title": "Protagonist"
+          },
+          {
+            "title": "Antagonist"
+          }
+        ]
+      }
+    }
   }
 }

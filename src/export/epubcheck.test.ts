@@ -61,7 +61,23 @@ const jpeg = Uint8Array.from(
   (c) => c.charCodeAt(0),
 );
 
+/** A scene with everything the editor can hold: lists, a quotation, a table, a picture, marks, links, alignment. */
+function rich(): ExportSource {
+  const docs = { ...initialDocs };
+  const first = chaptersOf(manuscript, docs).flatMap((c) => c.scenes)[0].id;
+  const pic = `data:image/jpeg;base64,${btoa(String.fromCharCode(...jpeg))}`;
+  docs[first] =
+    '<p style="text-align: center"><em>Trieste</em>, 1923</p><h2>Il porto</h2>' +
+    '<p>Testo <u>sottolineato</u>, <s>barrato</s>, <mark>evidenziato</mark> e un <a href="https://it.wikipedia.org/wiki/Trieste">link</a>.</p>' +
+    "<ul><li><p>primo</p><ul><li><p>dentro</p></li></ul></li><li><p>secondo</p></li></ul><ol start=\"3\"><li><p>tre</p></li></ol>" +
+    "<blockquote><p>Una citazione.</p></blockquote><hr>" +
+    `<img src="${pic}" alt="Il molo">` +
+    "<table><tbody><tr><th><p>Nome</p></th><th><p>Età</p></th></tr><tr><td><p>Caterina</p></td><td><p>27</p></td></tr></tbody></table>";
+  return { ...novel(), chapters: chaptersOf(manuscript, docs) };
+}
+
 const books: [string, () => ExportSource, EpubLayout, Uint8Array?][] = [
+  ["rich-text", rich, epubDefault],
   ["novel-reader-font", novel, epubDefault],
   ["novel-cover-literata", novel, { ...epubDefault, font: "literata", dropCap: true, paragraphs: "spaced" }, jpeg],
   ["essay-notes-bibliography", essay, { ...epubDefault, font: "garamond" }],

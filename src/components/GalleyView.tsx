@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { safeHtml } from "../text/safeHtml";
 import { Archive, ArrowLeft } from "lucide-react";
 
 export interface GalleyItem {
@@ -10,7 +11,7 @@ export interface GalleyItem {
 }
 
 /** Proofreading marks are not part of a galley: only the writer's text stays. */
-const clean = (html: string) => html.replace(/<span[^>]*data-proof-id[^>]*>([\s\S]*?)<\/span>/g, "$1");
+const clean = (html: string) => safeHtml(html.replace(/<span[^>]*data-proof-id[^>]*>([\s\S]*?)<\/span>/g, "$1"));
 
 /**
  * The book as a galley proof: set in a face you never write in, justified, read-only.

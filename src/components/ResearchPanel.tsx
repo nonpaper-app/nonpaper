@@ -6,7 +6,7 @@ import { errorKind, type ResearchAnswer, type ResearchErrorKind } from "../ai/re
 import { parseSceneLink } from "../ai/ask";
 import { Menu } from "./Menu";
 
-type Answer = { agentId: string; answer: ResearchAnswer | null; error?: ResearchErrorKind; saved: boolean };
+type Answer = { agentId: string; answer: ResearchAnswer | null; error?: ResearchErrorKind; /** What the service said, shown when the error has no plainer name. */ detail?: string; saved: boolean };
 type Exchange = { id: number; question: string; answers: Answer[] };
 
 interface Props {
@@ -76,7 +76,8 @@ export function ResearchPanel({ getSelection, onSave, enabledAgents, ask: askAge
         (e: unknown) => {
           // The provider's own message is for developers: the console keeps it, the writer gets plain words.
           console.warn(`[research] ${a.id}:`, e);
-          settle(a.id, { error: errorKind(e) });
+          const kind = errorKind(e);
+          settle(a.id, { error: kind, detail: kind === "other" && e instanceof Error ? e.message.slice(0, 200) : undefined });
         },
       );
     }
@@ -105,7 +106,7 @@ export function ResearchPanel({ getSelection, onSave, enabledAgents, ask: askAge
           {t("reference.open")}
         </button>
         {thread.length === 0 ? (
-          <p className="max-w-[34ch] pt-2 font-book text-[15.5px] leading-snug text-graphite italic">{t("research.intro")}</p>
+          <p className="max-w-[34ch] pt-2 text-[15.5px] leading-snug text-graphite italic">{t("research.intro")}</p>
         ) : (
           <div className="mb-3" />
         )}
@@ -119,7 +120,7 @@ export function ResearchPanel({ getSelection, onSave, enabledAgents, ask: askAge
                 type="button"
                 aria-expanded={false}
                 onClick={() => setOpenOld((o) => [...o, ex.id])}
-                className="block w-full border-b border-rule py-2 text-left font-book text-[15px] leading-snug text-graphite italic hover:text-ink"
+                className="block w-full border-b border-rule py-2 text-left text-[15px] leading-snug text-graphite italic hover:text-ink"
               >
                 {ex.question}
               </button>
@@ -127,7 +128,7 @@ export function ResearchPanel({ getSelection, onSave, enabledAgents, ask: askAge
           const done = ex.answers.filter((r) => r.answer || r.error).length;
           return (
             <section key={ex.id} aria-label={ex.question} className="pt-2">
-              <h3 className="font-book text-[19px] leading-tight font-normal italic">{ex.question}</h3>
+              <h3 className="text-[19px] leading-tight font-normal italic">{ex.question}</h3>
               <p className="mt-1.5 mb-3 flex items-center gap-1.5 text-[12px] text-graphite" aria-live="polite">
                 {done < ex.answers.length && <LoaderCircle size={12} className="animate-spin" aria-hidden />}
                 {done < ex.answers.length
@@ -176,12 +177,13 @@ export function ResearchPanel({ getSelection, onSave, enabledAgents, ask: askAge
                         ) : (
                           t(`research.errors.${r.error}`)
                         )}
+                        {r.detail && <span className="mt-1 block break-words font-mono text-[11.5px] opacity-70">{r.detail}</span>}
                       </p>
                     )}
                     {r.answer && (
                       <div className="arrive">
                         {r.answer.text ? (
-                          <p className="font-book text-[15.5px] leading-[1.45]">{r.answer.text}</p>
+                          <p className="text-[15.5px] leading-[1.45]">{r.answer.text}</p>
                         ) : (
                           <p className="text-[13px] text-graphite">
                             {r.answer.sources.length ? t("research.passagesOnly") : t("research.notFound")}
@@ -199,7 +201,7 @@ export function ResearchPanel({ getSelection, onSave, enabledAgents, ask: askAge
                                     key={s.url}
                                     type="button"
                                     onClick={() => onOpenPassage(passage.docId, passage.paragraph)}
-                                    className="mt-1 block text-left font-book text-[14px] leading-snug text-ink/85 hover:text-ink"
+                                    className="mt-1 block text-left text-[14px] leading-snug text-ink/85 hover:text-ink"
                                   >
                                     {s.title}
                                   </button>
@@ -248,7 +250,7 @@ export function ResearchPanel({ getSelection, onSave, enabledAgents, ask: askAge
           onChange={(e) => setDraft(e.target.value)}
           placeholder={t("research.placeholder")}
           rows={2}
-          className="block w-full resize-none bg-transparent font-book text-[15.5px] leading-snug placeholder:text-graphite focus:outline-none"
+          className="block w-full resize-none bg-transparent text-[15.5px] leading-snug placeholder:text-graphite focus:outline-none"
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault();

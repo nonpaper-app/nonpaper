@@ -19,10 +19,10 @@
     "words_one": "{{count}} parola",
     "words_other": "{{count}} parole",
     "drawings": "Tavole",
-    "addMedia": "Aggiungi foto o PDF",
+    "addMedia": "Aggiungi foto, PDF o video",
     "addDrawing": "Nuova tavola",
     "newDrawing": "Tavola senza titolo",
-    "dropHint": "Trascina qui foto e PDF",
+    "dropHint": "Trascina qui foto, PDF, video, testi e collegamenti",
     "expand": "Apri {{title}}",
     "collapse": "Chiudi {{title}}",
     "maps": "Mappe",
@@ -57,7 +57,58 @@
       "confirmWith_one": "Elimina «{{title}}» e {{count}} voce dentro",
       "confirmWith_other": "Elimina «{{title}}» e le {{count}} voci dentro",
       "deleted": "«{{title}}» eliminato.",
-      "undo": "Annulla"
+      "undo": "Annulla",
+      "duplicate": "Duplica",
+      "split": "Dividi al cursore",
+      "mergeNext": "Unisci alla scena dopo",
+      "include": "Rimetti nel libro",
+      "exclude": "Lascia fuori dal libro",
+      "status": "Stato",
+      "label": "Etichetta",
+      "noLabel": "Nessuna",
+      "newLabel": "Nuova etichetta…",
+      "toTrash": "Sposta nel cestino",
+      "outOfBook": "Fuori dal libro",
+      "copyTitle": "{{title}} (copia)",
+      "splitTitle": "{{title}} (seguito)",
+      "group": "Metti in una nuova cartella",
+      "reference": "Tieni a vista",
+      "bookmark": "Aggiungi ai segnalibri",
+      "unbookmark": "Togli dai segnalibri",
+      "noStatus": "Nessuno stato",
+      "folderText": "Testo della cartella",
+      "hasText": "Ha un testo proprio",
+      "ungroup": "Sciogli la cartella",
+      "beside": "Apri a fianco",
+      "tab": "Tieni come scheda",
+      "ungrouped": "Cartella \"{{title}}\" sciolta."
+    },
+    "addVideoLink": "Video da un link (YouTube, Vimeo, Drive)",
+    "trash": "Cestino",
+    "trashEmpty": "Svuota",
+    "trashRestore": "Rimetti al suo posto",
+    "trashDeleteForever": "Elimina per sempre",
+    "addTextFile": "Importa testi e scalette",
+    "addWebPage": "Aggiungi una pagina web",
+    "filter": "Filtra per titolo",
+    "filterClear": "Togli il filtro",
+    "bookmarks": "Segnalibri",
+    "picked_one": "{{count}} voce scelta",
+    "picked_other": "{{count}} voci scelte",
+    "pickedClear": "Lascia",
+    "newGroup": "Nuova cartella",
+    "back": "Indietro",
+    "forward": "Avanti",
+    "filterBy": "Filtra per stato, etichetta o parola chiave",
+    "filterNone": "Nessuna voce corrisponde al filtro.",
+    "sort": {
+      "section": "Ordina {{name}}",
+      "inside": "Ordina il contenuto",
+      "title": "Per titolo",
+      "when": "Per data nella storia",
+      "status": "Per stato",
+      "label": "Per etichetta",
+      "undo": "Voci messe in ordine."
     }
   },
   "status": {
@@ -76,7 +127,9 @@
     "advisor": "Consulente",
     "proof": "Bozze",
     "notes": "Taccuino",
-    "versions": "Versioni"
+    "versions": "Versioni",
+    "comments": "Commenti",
+    "info": "Scheda"
   },
   "research": {
     "intro": "Fai una domanda a più agent insieme e confronta le risposte. Salva nei Materiali solo ciò che ti serve.",
@@ -109,6 +162,7 @@
       "checkKey": "Controllala",
       "model": "Il modello indicato nelle Impostazioni non esiste più: lascia vuoto il campo per usare quello consigliato.",
       "network": "Non riesco a raggiungere il servizio. Controlla la connessione; nell'app desktop alcuni servizi possono essere bloccati.",
+      "desktop": "Questo servizio non accetta domande da una pagina web: funziona nell'app desktop di Nonpaper.",
       "server": "Il servizio ha un problema in questo momento. Riprova tra poco.",
       "other": "Non ha risposto. Riprova tra poco."
     },
@@ -160,7 +214,8 @@
       "echo": "Ripetizione",
       "adverb": "Avverbio in -mente",
       "tic": "Parola tic",
-      "spelling": "Ortografia"
+      "spelling": "Ortografia",
+      "house": "Norma editoriale"
     },
     "checks": "Controlli sulla scena",
     "run": {
@@ -177,14 +232,19 @@
         "proof": "Nessun errore trovato in questa scena.",
         "anachronism": "Nessun anacronismo trovato.",
         "repetition": "Nessuna ripetizione da segnalare.",
-        "spelling": "Nessuna parola sconosciuta in questa scena."
+        "spelling": "Nessuna parola sconosciuta in questa scena.",
+        "house": "Il testo rispetta le norme."
       },
       "noModel": "Per questo serve l'AI locale: un modello scaricato in Ollama, gratis, che lavora senza far uscire il testo dal computer. Ortografia funziona anche senza.",
       "setup": "Prepara l'AI locale",
       "error": "Non è andata: {{error}}",
       "spelling": "Ortografia",
       "spellingHint": "Parole che il dizionario non conosce, con Hunspell e i dizionari di LibreOffice. Gira sul tuo computer, senza AI. «Lascia com'è» aggiunge la parola al tuo dizionario.",
-      "noDictionary": "Il controllo ortografico c'è per italiano e inglese: per questa lingua manca ancora il dizionario."
+      "noDictionary": "Il controllo ortografico c'è per italiano e inglese: per questa lingua manca ancora il dizionario.",
+      "house": "Norme",
+      "houseHint": "Confronta il testo con le norme editoriali della testata. Gira sul tuo computer, senza AI.",
+      "noHouse": "Per questo progetto non ci sono ancora norme editoriali.",
+      "setupHouse": "Scrivi o carica le norme"
     },
     "states": {
       "open": "Da vedere",
@@ -201,7 +261,9 @@
     "echoNote_other": "La stessa parola compare {{count}} parole prima.",
     "spellingOthers": "Non è nel dizionario. Altre proposte: {{words}}. Se è voluta, «Lascia com'è» la aggiunge al tuo dizionario.",
     "spellingNote": "Non è nel dizionario. Se è voluta, «Lascia com'è» la aggiunge al tuo dizionario.",
-    "spellingNone": "Non è nel dizionario e non ho proposte: controllala tu. Se è voluta, aggiungila al dizionario personale."
+    "spellingNone": "Non è nel dizionario e non ho proposte: controllala tu. Se è voluta, aggiungila al dizionario personale.",
+    "acceptHouse_one": "Accetta la correzione delle norme",
+    "acceptHouse_other": "Accetta le {{count}} correzioni delle norme"
   },
   "footer": {
     "scene_one": "{{count}} parola nella scena",
@@ -218,7 +280,25 @@
     "removePostit": "Togli il post-it",
     "open": "Apri {{title}}",
     "empty": "Questa cartella è vuota.",
-    "postits": "Post-it"
+    "postits": "Post-it",
+    "voiceRecord": "Registra o importa una nota vocale",
+    "voiceStop": "Ferma e tieni",
+    "voicePlay": "Ascolta",
+    "voicePause": "Pausa",
+    "voicePosition": "Punto della registrazione",
+    "voiceCaption": "Di cosa parla…",
+    "voiceTranscribe": "Trascrivi",
+    "voiceWriting": "Trascrivo…",
+    "voiceFailed": "Non riesco a trascrivere: controlla la dettatura nelle impostazioni",
+    "voiceImport": "Importa un file audio",
+    "videoAdd": "Aggiungi un video",
+    "videoLink": "Incolla il link (YouTube, Vimeo, Drive)",
+    "videoFile": "oppure scegli un file",
+    "folderText": "Apri il testo della cartella",
+    "folderTextAdd": "Scrivi un testo per la cartella",
+    "freeHint": "Metti le schede dove vuoi. L'ordine del libro non cambia.",
+    "freeReset": "Rimetti in griglia",
+    "labelsNone": "Non ci sono ancora etichette. Creane una in Impostazioni, Stati ed etichette, o dal menu di una voce."
   },
   "drawing": {
     "loading": "Apro la tavola…",
@@ -226,14 +306,23 @@
   },
   "media": {
     "caption": "Didascalia",
-    "pdf": "Documento PDF"
+    "pdf": "Documento PDF",
+    "videoUntitled": "Video senza titolo",
+    "videoFrom": "Video da {{site}}",
+    "videoLink": "Link del video",
+    "videoSave": "Mostra",
+    "videoHint": "YouTube, Vimeo e Google Drive si guardano qui dentro; gli altri link si aprono nel browser. Per Drive il file deve essere condiviso con chi ha il link.",
+    "videoNoPlayer": "Questo sito non permette di guardare il video dentro Nonpaper.",
+    "videoOpen": "Apri su {{site}}",
+    "videoChange": "Cambia link"
   },
   "notes": {
     "title": "Note",
     "placeholder": "Testo della nota",
-    "add": "Nota a piè di pagina ({{keys}})",
     "citing": "Cita: {{title}}",
-    "citation": "Citazione"
+    "citation": "Citazione",
+    "hint": "Appunti per te sulla voce aperta: non entrano nel testo né nell'esportazione.",
+    "addShort": "Nota a piè di pagina"
   },
   "atlas": {
     "title": "Mappa dei luoghi",
@@ -294,7 +383,8 @@
       "character": "Personaggi",
       "place": "Luoghi",
       "scene": "Scene"
-    }
+    },
+    "none": "In questo progetto non ci sono ancora mappe. Servono a vedere chi conosce chi, o come si legano le idee."
   },
   "views": {
     "label": "Vista",
@@ -318,7 +408,7 @@
     "title": "Impostazioni",
     "open": "Impostazioni",
     "close": "Chiudi le impostazioni",
-    "shortcut": "Scorciatoia: ⌘ ,",
+    "shortcut": "Scorciatoia: {{keys}}",
     "sections": {
       "appearance": "Aspetto",
       "language": "Lingua",
@@ -328,7 +418,12 @@
       "local": "AI locale",
       "dictation": "Dettatura",
       "images": "Immagini",
-      "links": "Collegamenti"
+      "links": "Collegamenti",
+      "backups": "Copie di sicurezza",
+      "lists": "Stati ed etichette",
+      "house": "Norme editoriali",
+      "editor": "Editor e barra",
+      "shortcuts": "Scorciatoie"
     },
     "theme": "Stile",
     "textSize": "Dimensione del testo",
@@ -368,6 +463,12 @@
     "manuscriptAgent": "Risponde citando solo i passi del tuo libro. Usa l'AI locale; senza, ti mostra i passi.",
     "tics": "Le mie parole tic",
     "ticsHint": "Una per riga: le parole o i modi di dire che ti scappano troppo spesso («improvvisamente», «sembrò»). Il controllo delle ripetizioni li segna.",
+    "github": {
+      "title": "GitHub Models, con il tuo account GitHub o Copilot",
+      "token": "Token GitHub",
+      "desktopOnly": "Funziona solo nell'app desktop: GitHub non accetta domande da una pagina web.",
+      "hint": "Gratis con un account GitHub, con limiti giornalieri (più alti con un piano Copilot). Su github.com: Settings › Developer settings › Fine-grained tokens, dagli il permesso «Models: read» e incollalo qui. Non può cercare sul web: le sue risposte non hanno fonti e sono segnate come da verificare. Il modello si cambia nel campo accanto al token, con il nome del catalogo di GitHub (github.com/marketplace/models)."
+    },
     "gemini": {
       "title": "Gemini, piano gratuito",
       "privacy": "Con il piano gratuito Google può usare ciò che invii per migliorare i suoi prodotti, e delle persone possono leggerlo. Va bene per le ricerche; per il manoscritto usa l'AI locale o un piano a pagamento. Il piano gratuito ha anche pochi accessi: circa 20 domande al giorno su Flash.",
@@ -487,7 +588,11 @@
       "formatting": "Corsivi, grassetti e a capo mantenuti.",
       "footnotes_one": "{{count}} nota a piè di pagina importata nel testo.",
       "footnotes_other": "{{count}} note a piè di pagina importate nel testo."
-    }
+    },
+    "google": "Importa da Google Docs…",
+    "googleBusy": "Apro Google Drive…",
+    "googleFailed": "Non sono riuscito a prendere il documento da Google Drive.",
+    "googleDismiss": "Chiudi"
   },
   "localAi": {
     "intro": "Un'AI che gira sul tuo computer: gratis, senza chiavi, e il testo non lascia mai il computer. Basta scaricare i modelli qui sotto.",
@@ -545,7 +650,7 @@
     "server": "Indirizzo del motore (compatibile OpenAI)",
     "desktopNote": "Qwen3-ASR non è incluso nell'app: nella versione desktop si scarica solo se lo scegli qui (0,6B, circa 1,9 GB, o 1,7B, più preciso) e si può togliere quando vuoi.",
     "systemText": "La dettatura del sistema, già pronta e senza scaricare niente: sul Mac premi due volte il tasto Fn (o 🌐), su Windows Win+H, su ChromeOS Ricerca+D. È meno precisa con la punteggiatura. Su Linux non c'è: lì serve Qwen3-ASR.",
-    "shortcut": "Scorciatoia: ⌘⇧D per iniziare e finire la dettatura, oppure il microfono accanto alla pagina.",
+    "shortcut": "Scorciatoia: {{keys}} per iniziare e finire la dettatura, oppure il microfono accanto alla pagina.",
     "start": "Detta",
     "stop": "Smetti di dettare",
     "noServer": "Il motore di dettatura non risponde.",
@@ -593,10 +698,12 @@
     "kind": "Tipo di progetto",
     "kinds": {
       "novel": "Romanzo",
-      "screenplay": "Sceneggiatura",
+      "screenplay": "Copione",
       "essay": "Saggio"
     },
-    "samples": "Esempi"
+    "samples": "Esempi",
+    "fromScrivener": "Importa un progetto Scrivener",
+    "fromScrivenerHint": "La cartella .scriv o il suo zip: diventa un nuovo progetto"
   },
   "screenplay": {
     "element": "Elemento",
@@ -635,7 +742,84 @@
       "salmon": "salmone",
       "cherry": "ciliegia"
     },
-    "revisionLabel": "Revisione {{colour}} {{date}}"
+    "revisionLabel": "Revisione {{colour}} {{date}}",
+    "format": "Tipo di copione",
+    "spoken": "≈ {{time}} in questo testo",
+    "spokenTotal": "Durata: ≈ {{time}} a voce",
+    "panels_one": "{{count}} vignetta",
+    "panels_other": "{{count}} vignette",
+    "comicTotal_one": "Fumetto: {{count}} pagina, {{panels}}",
+    "comicTotal_other": "Fumetto: {{count}} pagine, {{panels}}",
+    "panel": "Vignetta",
+    "addCaption": "Didascalia",
+    "addEffect": "Effetto sonoro",
+    "captionCue": "DIDASCALIA",
+    "effectCue": "SFX",
+    "kindsOf": {
+      "film": {
+        "name": "Film e serie",
+        "hint": "Formato standard, una pagina al minuto"
+      },
+      "stage": {
+        "name": "Teatro",
+        "hint": "Scene, didascalie e battute"
+      },
+      "monologueDramatic": {
+        "name": "Monologo drammatico",
+        "hint": "Una voce sola, con la durata"
+      },
+      "monologueComic": {
+        "name": "Monologo comico",
+        "hint": "Una voce sola, con la durata"
+      },
+      "radio": {
+        "name": "Radio e podcast",
+        "hint": "Voci, suoni e musica"
+      },
+      "comic": {
+        "name": "Fumetto",
+        "hint": "Pagine, vignette e battute"
+      }
+    },
+    "formatElements": {
+      "stage": {
+        "heading": "Scena",
+        "action": "Didascalia",
+        "character": "Personaggio",
+        "parenthetical": "Indicazione",
+        "dialogue": "Battuta",
+        "transition": "Luci e sipario"
+      },
+      "monologue": {
+        "heading": "Titolo",
+        "action": "Didascalia",
+        "character": "Personaggio",
+        "parenthetical": "Pausa o gesto",
+        "dialogue": "Testo"
+      },
+      "radio": {
+        "heading": "Scena",
+        "action": "Suono",
+        "character": "Voce",
+        "parenthetical": "Intenzione",
+        "dialogue": "Battuta",
+        "transition": "Musica"
+      },
+      "comic": {
+        "heading": "Pagina",
+        "action": "Nota",
+        "character": "Chi parla",
+        "parenthetical": "Tono",
+        "dialogue": "Testo",
+        "panel": "Vignetta"
+      }
+    },
+    "formatKeys": {
+      "stage": "Invio passa dalla battuta al personaggio dopo; Invio su una riga vuota scrive una didascalia",
+      "monologue": "Scrivi il testo; Tab per una pausa o un gesto",
+      "radio": "Invio passa dalla battuta alla voce dopo; Invio su una riga vuota scrive un suono",
+      "comic": "Invio passa dalla vignetta a chi parla; Invio su una riga vuota apre la vignetta dopo"
+    }
   },
   "storyboard": {
     "mode": "Vista dello storyboard",
@@ -737,13 +921,25 @@
           "name": "Word (DOCX)",
           "hint": "Per editor, agenzie e chi corregge in Word"
         },
+        "odt": {
+          "name": "OpenDocument (ODT)",
+          "hint": "Per LibreOffice, con stili veri e note a piè di pagina"
+        },
         "epub": {
           "name": "Ebook (EPUB 3)",
           "hint": "Per lettori di ebook e store; accessibile"
         },
+        "html": {
+          "name": "Pagina web (HTML)",
+          "hint": "Un solo file da aprire in qualsiasi browser, con indice e immagini"
+        },
+        "txt": {
+          "name": "Testo semplice",
+          "hint": "Solo parole, leggibile da qualunque programma"
+        },
         "md": {
           "name": "Markdown",
-          "hint": "Testo semplice, leggibile ovunque"
+          "hint": "Il testo con la formattazione scritta a segni, per Pandoc e gli editor di testo"
         }
       },
       "screenplay": {
@@ -777,13 +973,47 @@
           "name": "Word (DOCX)",
           "hint": "Note a piè di pagina vere, per redazioni e riviste"
         },
+        "odt": {
+          "name": "OpenDocument (ODT)",
+          "hint": "Per LibreOffice, con stili veri e note a piè di pagina"
+        },
         "epub": {
           "name": "Ebook (EPUB 3)",
           "hint": "Note collegate al testo; accessibile"
         },
+        "html": {
+          "name": "Pagina web (HTML)",
+          "hint": "Un solo file da aprire in qualsiasi browser, con indice e immagini"
+        },
+        "txt": {
+          "name": "Testo semplice",
+          "hint": "Solo parole, leggibile da qualunque programma"
+        },
         "md": {
           "name": "Markdown",
           "hint": "Note come ^[testo], leggibili da Pandoc"
+        }
+      },
+      "other": {
+        "mmd": {
+          "name": "MultiMarkdown",
+          "hint": "Markdown con metadati e note numerate, per MultiMarkdown e gli editor che lo leggono"
+        },
+        "latex": {
+          "name": "LaTeX",
+          "hint": "Per chi compone il libro in LaTeX: titoli, note e immagini già al loro posto"
+        },
+        "items": {
+          "name": "Un file per ogni testo",
+          "hint": "Uno zip con cartelle numerate, nell'ordine del binder"
+        },
+        "opml": {
+          "name": "Scaletta (OPML)",
+          "hint": "Titoli e sinossi per OmniOutliner, Scrivener e le mappe mentali"
+        },
+        "csv": {
+          "name": "Tabella (CSV)",
+          "hint": "Stati, etichette, parole e sinossi in un foglio di calcolo"
         }
       }
     },
@@ -799,7 +1029,10 @@
     "epubNote": "EPUB 3.3 con indice, punti di riferimento e metadati di accessibilità (European Accessibility Act).",
     "ready": {
       "docx": "Il documento Word è pronto ({{size}} KB). Segue lo stesso standard del PDF: righe a altezza esatta, così Word non sposta la griglia.",
-      "epub": "L'ebook è pronto ({{size}} KB): un capitolo per file, indice e metadati di accessibilità."
+      "epub": "L'ebook è pronto ({{size}} KB): un capitolo per file, indice e metadati di accessibilità.",
+      "odt": "Il documento OpenDocument è pronto ({{size}} KB): stili veri, note a piè di pagina, si apre in LibreOffice e in Word.",
+      "items": "Lo zip è pronto ({{size}} KB): un file per ogni testo, in cartelle numerate.",
+      "latex": "Lo zip è pronto ({{size}} KB): il file LaTeX e la cartella delle immagini."
     },
     "labels": {
       "writtenBy": "scritto da",
@@ -817,12 +1050,60 @@
       "cover": "Copertina",
       "omitted": "OMESSA",
       "notes": "Note",
-      "bibliography": "Bibliografia"
+      "bibliography": "Bibliografia",
+      "picture": "Immagine",
+      "script": {
+        "cast": "Personaggi",
+        "sound": "SUONO",
+        "music": "MUSICA",
+        "panel": "Vignetta",
+        "page": "PAGINA",
+        "panels_one": "{{count}} vignetta",
+        "panels_other": "{{count}} vignette",
+        "duration": "Durata: circa {{time}}"
+      }
     },
     "menu": "Esporta…",
     "coverPage": "Copertina in prima pagina",
     "onlyRevised": "Solo le pagine revisionate",
-    "paperLocked": "{{paper}}: le pagine sono bloccate su questo formato."
+    "paperLocked": "{{paper}}: le pagine sono bloccate su questo formato.",
+    "google": "Apri in Google Docs",
+    "googleHint": "Crea un documento Google Docs con questo testo, da condividere e commentare. Nonpaper vede solo i documenti che crea o che scegli tu.",
+    "googleOpened": "Aperto in Google Docs.",
+    "googleFailed": "Non sono riuscito a creare il documento su Google Drive.",
+    "scriptHints": {
+      "pdf": {
+        "stage": "Nomi e battute di seguito, con i personaggi in apertura",
+        "monologue": "Interlinea comoda per provare, con la durata",
+        "radio": "Voci in colonna, suoni e musica sottolineati",
+        "comic": "Una pagina per tavola, vignette e testi numerati"
+      },
+      "docx": "Lo stesso impaginato, da correggere in Word",
+      "fountain": "Testo semplice, aperto e leggibile"
+    },
+    "print": "Stampa…",
+    "printHint": "Apre il PDF nel programma del computer, da cui lo stampi",
+    "byItem": "Voce per voce",
+    "itemFormat": "Formato dei file",
+    "itemFormats": {
+      "md": "Markdown",
+      "txt": "Testo",
+      "docx": "Word"
+    },
+    "table": {
+      "position": "Posizione",
+      "title": "Titolo",
+      "type": "Tipo",
+      "status": "Stato",
+      "label": "Etichetta",
+      "keywords": "Parole chiave",
+      "synopsis": "Sinossi",
+      "words": "Parole",
+      "characters": "Battute",
+      "target": "Obiettivo",
+      "when": "Quando",
+      "book": "Nel libro"
+    }
   },
   "layout": {
     "model": "Modello di partenza",
@@ -938,7 +1219,23 @@
     "paragraphs": "Paragrafi",
     "paraIndent": "Con rientro",
     "paraSpaced": "Spaziati",
-    "dropCap": "Capolettera a inizio capitolo"
+    "dropCap": "Capolettera a inizio capitolo",
+    "look": "Aspetto del testo",
+    "lookText": "Dagli stili del testo",
+    "lookLayout": "Dal modello",
+    "lookTextHint": "Caratteri, corpi, colori e spazi scelti nell'editor passano nel file; dove non hai scelto, vale il modello.",
+    "lookLayoutHint": "Un solo carattere e un solo corpo, quelli del modello. Corsivi, grassetti e allineamenti restano.",
+    "missingFonts_one": "Il PDF non può contenere {{fonts}}, che è un carattere di questo computer: al suo posto usa {{font}}.",
+    "missingFonts_other": "Il PDF non può contenere {{fonts}}, che sono caratteri di questo computer: al loro posto usa {{font}}.",
+    "partPage": "Le parti su una pagina tutta loro",
+    "sceneTitles": "Titoli delle scene",
+    "toc": "Indice con i numeri di pagina",
+    "replacements": "Sostituzioni",
+    "replacementsHint": "Valgono solo per il file esportato, in ogni formato: il testo del progetto non cambia.",
+    "find": "Trova",
+    "replaceWith": "Sostituisci con",
+    "addReplacement": "Aggiungi",
+    "removeReplacement": "Togli la sostituzione"
   },
   "timeline": {
     "title": "Linea del tempo",
@@ -1014,9 +1311,45 @@
     "done_one": "Sostituito {{count}} punto.",
     "done_other": "Sostituiti {{count}} punti.",
     "include": "Includi nella sostituzione",
-    "hint": "Togli la spunta ai punti da lasciare com'è. Clic su un risultato per aprirlo.",
+    "hint": "Si sostituisce solo nel testo. Togli la spunta ai punti da lasciare com'è.",
     "replace_one": "Sostituisci {{count}}",
-    "replace_other": "Sostituisci {{count}}"
+    "replace_other": "Sostituisci {{count}}",
+    "regex": "Espressione regolare",
+    "badRegex": "L'espressione non è valida: {{message}}",
+    "where": "Dove cercare",
+    "scopes": {
+      "text": "Testo",
+      "titles": "Titoli",
+      "synopsis": "Sinossi",
+      "notes": "Taccuino",
+      "comments": "Commenti"
+    },
+    "filters": {
+      "any": "Tutti",
+      "status": "Stato",
+      "label": "Etichetta",
+      "keyword": "Parola chiave"
+    },
+    "more": "Sono mostrati i primi {{shown}} risultati: restringi la ricerca per vedere gli altri.",
+    "format": "Formato",
+    "anyFormat": "Qualsiasi",
+    "styleNamed": "Stile: {{name}}",
+    "formats": {
+      "bold": "Grassetto",
+      "italic": "Corsivo",
+      "underline": "Sottolineato",
+      "strike": "Barrato",
+      "highlight": "Evidenziato",
+      "superscript": "Apice",
+      "subscript": "Pedice",
+      "link": "Link",
+      "font": "Carattere cambiato",
+      "size": "Dimensione cambiata",
+      "color": "Colore cambiato",
+      "comment": "Con un commento",
+      "annotation": "Annotazione",
+      "revision": "Scritto in revisione"
+    }
   },
   "readAloud": {
     "start": "Leggi ad alta voce (la selezione o tutta la scena)",
@@ -1431,15 +1764,10 @@
     "citeHint": "Inserisce la citazione dove è il cursore: come nota negli stili a note, tra parentesi negli stili autore-data. L'opera entra nella bibliografia."
   },
   "reference": {
-    "open": "Immagine di riferimento",
-    "title": "Immagine di riferimento",
-    "intro": "Un'immagine per atmosfera, luce e luogo, fatta dal modello scelto in Impostazioni › Immagini (ora: {{provider}}). È una proposta: se la tieni va nei Materiali, segnata come generata dall'AI.",
-    "describe": "Descrivi il riferimento",
-    "placeholder": "Il molo di Trieste all'alba, febbraio 1923, bora, ghiaccio sulle bitte…",
-    "generate": "Genera",
-    "keep": "Tienila nei Materiali",
-    "madeBy": "Generata da {{model}}. Riferimento, non opera tua.",
-    "caption": "Generata da {{model}} come riferimento: non è opera dell'autore."
+    "label": "A vista: {{title}}",
+    "open": "Apri",
+    "close": "Chiudi",
+    "empty": "Non c’è ancora testo."
   },
   "share": {
     "title": "Condividi un estratto o un annuncio",
@@ -1472,5 +1800,1314 @@
     "available": "È disponibile Nonpaper {{version}}.",
     "download": "Scarica",
     "skip": "Salta questa versione"
+  },
+  "connect": {
+    "google": {
+      "title": {
+        "pick": "Importa da Google Docs",
+        "token": "Apri in Google Docs"
+      },
+      "intro": {
+        "pick": "Nonpaper ti chiede di accedere a Google per scegliere il documento da importare. Poi torni all'app da solo.",
+        "token": "Nonpaper ti chiede di accedere a Google per creare il documento nel tuo Drive. Poi torni all'app da solo."
+      },
+      "scope": "Nonpaper vede solo i documenti che scegli tu e quelli che crea, mai il resto del tuo Drive. Non ha un server: l'accesso resta sul tuo computer e scade entro un'ora.",
+      "continue": "Continua con Google",
+      "cancel": "Annulla",
+      "done": "Fatto: torna a Nonpaper. Puoi chiudere questa pagina.",
+      "failed": "Google non ha risposto come doveva. Riprova; se continua, controlla di non bloccare i popup per questo sito.",
+      "invalid": "Questa pagina si apre dall'app di Nonpaper, non da sola."
+    }
+  },
+  "format": {
+    "bar": "Formattazione",
+    "style": "Stile del paragrafo",
+    "styles": {
+      "paragraph": "Testo",
+      "h2": "Titolo",
+      "h3": "Sottotitolo",
+      "quote": "Citazione",
+      "bullet": "Elenco puntato",
+      "ordered": "Elenco numerato"
+    },
+    "bold": "Grassetto",
+    "italic": "Corsivo",
+    "underline": "Sottolineato",
+    "strike": "Barrato",
+    "undo": "Annulla",
+    "redo": "Ripeti",
+    "highlight": "Evidenzia",
+    "align": "Allineamento",
+    "aligns": {
+      "left": "A sinistra",
+      "center": "Centrato",
+      "right": "A destra",
+      "justify": "Giustificato"
+    },
+    "link": "Link",
+    "linkAddress": "Indirizzo",
+    "unlink": "Togli il link",
+    "apply": "Applica",
+    "image": "Immagine",
+    "imageHint": "Inserisci un'immagine (puoi anche incollarla o trascinarla nel testo)",
+    "table": "Tabella",
+    "tableHint": "Inserisci una tabella",
+    "tableActions": {
+      "rowBefore": "Riga sopra",
+      "rowAfter": "Riga sotto",
+      "colBefore": "Colonna a sinistra",
+      "colAfter": "Colonna a destra",
+      "deleteRow": "Elimina la riga",
+      "deleteCol": "Elimina la colonna",
+      "headerRow": "Riga d'intestazione sì/no",
+      "deleteTable": "Elimina la tabella"
+    },
+    "break": "Cambio di scena",
+    "breakHint": "Cambio di scena (⁂)",
+    "font": "Carattere",
+    "fontSearch": "Cerca un carattere",
+    "fontsBundled": "Inclusi in Nonpaper",
+    "fontsComputer": "Su questo computer",
+    "fontsLoading": "Cerco i caratteri…",
+    "fontsMore": "e altri {{n}}: cerca per nome",
+    "fontsAsk": "Mostra tutti i caratteri del computer",
+    "fontFromStyle": "Dallo stile",
+    "size": "Dimensione",
+    "sizeFromStyle": "Dallo stile",
+    "color": "Colore del testo",
+    "colorAuto": "Automatico",
+    "highlightNone": "Nessuno",
+    "leading": "Interlinea",
+    "spacing": "Interlinea e spazi",
+    "spaceAfter": "Spazio dopo",
+    "spaces": {
+      "none": "Nessuno",
+      "half": "Mezza riga",
+      "line": "Una riga"
+    },
+    "decimal": ",",
+    "superscript": "Apice",
+    "subscript": "Pedice",
+    "clear": "Togli la formattazione",
+    "more": "Altri strumenti",
+    "list": "Elenco",
+    "markers": {
+      "none": "Nessun elenco",
+      "disc": "Pallino",
+      "circle": "Cerchio",
+      "diamond": "Rombo",
+      "square": "Quadrato",
+      "dash": "Trattino",
+      "check": "Spunta",
+      "decimal": "Numeri con punto",
+      "decimalParen": "Numeri con parentesi",
+      "upperAlpha": "Lettere maiuscole",
+      "lowerAlpha": "Lettere minuscole con punto",
+      "lowerAlphaParen": "Lettere minuscole con parentesi",
+      "upperRoman": "Numeri romani",
+      "lowerRoman": "Numeri romani minuscoli"
+    },
+    "case": "Maiuscole e minuscole",
+    "cases": {
+      "upper": "TUTTE MAIUSCOLE",
+      "lower": "tutte minuscole",
+      "title": "Iniziali Maiuscole"
+    }
+  },
+  "styles": {
+    "title": "Stili",
+    "intro": "Cambia uno stile e cambia ogni paragrafo che lo usa.",
+    "paragraph": "Stili di paragrafo",
+    "character": "Stili di carattere",
+    "newParagraph": "Nuovo stile di paragrafo",
+    "newCharacter": "Nuovo stile di carattere",
+    "newParagraphName": "Nuovo stile",
+    "newCharacterName": "Nuovo stile di carattere",
+    "newFromSelection": "Nuovo stile dalla selezione…",
+    "edit": "Modifica gli stili…",
+    "name": "Nome dello stile",
+    "reset": "Ripristina",
+    "delete": "Elimina",
+    "close": "Chiudi",
+    "sample": "La bora arrivò prima dell'alba, come un altro inquilino che non paga l'affitto. Caterina la sentì battere contro le persiane della stanza sopra la tabaccheria.",
+    "font": "Carattere",
+    "pageFont": "Quello del tema",
+    "inherit": "Come il testo",
+    "size": "Dimensione",
+    "look": "Aspetto",
+    "caps": "Maiuscole",
+    "capsOptions": {
+      "none": "Normale",
+      "upper": "MAIUSCOLO",
+      "small": "Maiuscoletto"
+    },
+    "color": "Colore",
+    "align": "Allineamento",
+    "leading": "Interlinea",
+    "lines": "righe",
+    "spaceBefore": "Spazio prima",
+    "spaceAfter": "Spazio dopo",
+    "indent": "Rientro prima riga",
+    "indentHint": "0 per nessun rientro. Il primo paragrafo di una scena non è mai rientrato, come nei libri.",
+    "inset": "Rientro dai margini",
+    "builtin": {
+      "body": "Testo",
+      "h1": "Titolo 1",
+      "h2": "Titolo 2",
+      "h3": "Titolo 3",
+      "quote": "Citazione"
+    },
+    "defaults": {
+      "epigraph": "Epigrafe",
+      "letter": "Lettera",
+      "centered": "Centrato",
+      "caption": "Didascalia",
+      "thought": "Pensiero",
+      "smallcaps": "Maiuscoletto"
+    }
+  },
+  "comments": {
+    "add": "Commenta",
+    "hint": "Seleziona delle parole nel testo per commentarle. I commenti restano qui accanto e non entrano nel libro.",
+    "hintSelected": "Il commento si attacca alle parole selezionate.",
+    "empty": "Nessun commento in \"{{title}}\".",
+    "text": "Testo del commento",
+    "placeholder": "Scrivi il commento…",
+    "color": "Colore del commento",
+    "remove": "Togli",
+    "annotation": "Annotazione nel testo (non entra nel libro né nel conteggio)"
+  },
+  "scrivener": {
+    "pick": "Scegli il progetto Scrivener (.scriv o .zip)",
+    "notAProject": "Questo non è un progetto Scrivener",
+    "notAProjectHint": "Nella cartella scelta non c'è il file .scrivx. Scegli la cartella che finisce in .scriv (o uno zip che la contiene).",
+    "done": "\"{{title}}\" è arrivato da Scrivener",
+    "close": "Chiudi",
+    "carried": "Sono passati testi, cartelle, sinossi, note, commenti, annotazioni, note a piè di pagina, immagini, materiali, personaggi e luoghi, etichette, stati, parole chiave, istantanee e cosa entra nel libro.",
+    "notCarried": "Cosa non è passato, o è cambiato:",
+    "untouched": "Il progetto Scrivener resta com'era: Nonpaper l'ha solo letto.",
+    "report": {
+      "trash": "{{count}} voci del cestino di Scrivener non sono state portate.",
+      "unknownStatus": "Stati che Nonpaper non conosce: le voci restano senza stato.",
+      "collections": "Le raccolte non sono state portate.",
+      "bookmarks": "I segnalibri non sono stati portati.",
+      "projectTargets": "L'obiettivo di parole o la scadenza del progetto non sono stati portati.",
+      "sectionTypes": "I tipi di sezione non sono stati portati.",
+      "compileSettings": "Le impostazioni di compilazione non sono state portate: l'impaginazione la scegli in Esporta.",
+      "customMetadata": "I metadati personalizzati non sono stati portati.",
+      "customIcons": "Le icone personalizzate non sono state portate.",
+      "keywordHierarchy": "Le parole chiave annidate sono diventate un elenco unico.",
+      "webArchives": "Le pagine web salvate non sono state portate.",
+      "audioVideo": "File audio e video non sono stati portati.",
+      "otherItems": "Alcune voci di un tipo che Nonpaper non apre non sono state portate.",
+      "missingFiles": "Alcune voci non avevano il loro file nel progetto e sono state saltate.",
+      "unsupportedPictures": "Alcune immagini nel testo, in formati diversi da PNG e JPEG, sono state lasciate fuori.",
+      "internalLinks": "I collegamenti tra documenti sono diventati testo normale.",
+      "folderText": "Le cartelle che avevano un testo proprio ora lo tengono in una prima scena con lo stesso titolo.",
+      "mediaMoved": "Immagini e PDF che stavano nel manoscritto sono stati spostati nei Materiali.",
+      "movedToResearch": "Le voci fuori da Bozza e Ricerca sono state messe nei Materiali."
+    }
+  },
+  "scriptGuide": {
+    "intro": "Domande per chi scrive: rispondi qui, il testo lo scrivi tu.",
+    "dramatic": {
+      "title": "Guida al monologo drammatico",
+      "parts": [
+        {
+          "title": "Chi parla, e a chi",
+          "ask": [
+            "Chi è, e cosa gli è appena successo?",
+            "A chi parla: una persona presente, una assente, il pubblico, se stesso?",
+            "Perché deve dirlo proprio adesso?"
+          ]
+        },
+        {
+          "title": "Cosa vuole",
+          "ask": [
+            "Cosa vuole ottenere da chi ascolta?",
+            "Cosa perde se non ci riesce?",
+            "Cosa sta nascondendo, o non sa ancora di sé?"
+          ]
+        },
+        {
+          "title": "Il percorso",
+          "ask": [
+            "Con quale frase entra, già a metà della cosa?",
+            "Dove cambia idea, tattica o tono?",
+            "Qual è il momento in cui non può più tornare indietro?",
+            "Com'è diverso, alla fine, da chi ha cominciato?"
+          ]
+        },
+        {
+          "title": "In scena",
+          "ask": [
+            "Dove si trova, e cosa ha in mano?",
+            "Dove sta zitto, e perché?",
+            "Quanto deve durare? Per un provino di solito da uno a tre minuti: controlla il bando."
+          ]
+        }
+      ]
+    },
+    "comic": {
+      "title": "Guida al monologo comico",
+      "parts": [
+        {
+          "title": "Il punto di vista",
+          "ask": [
+            "Cosa trova assurdo chi parla, che gli altri trovano normale?",
+            "È sicuro di sé o in difficoltà? Di cosa non si accorge?",
+            "Con chi se la prende: con un potente, con se stesso, con un'abitudine?"
+          ]
+        },
+        {
+          "title": "Il materiale",
+          "ask": [
+            "Qual è la premessa, in una frase?",
+            "Cosa si aspetta il pubblico a questo punto, e cosa arriva invece?",
+            "Quali dettagli precisi rendono vera la situazione?"
+          ]
+        },
+        {
+          "title": "La costruzione",
+          "ask": [
+            "Come peggiora la situazione, passo dopo passo?",
+            "Cosa può tornare più avanti, quando nessuno ci pensa più?",
+            "Qual è la cosa più divertente? Può stare alla fine?",
+            "La parola che fa ridere è l'ultima della frase?"
+          ]
+        },
+        {
+          "title": "Dal vivo",
+          "ask": [
+            "Dove lasci il tempo di ridere?",
+            "Cosa si può togliere senza perdere la risata?",
+            "Provato ad alta voce, quanto dura?"
+          ]
+        }
+      ]
+    }
+  },
+  "backups": {
+    "keep": "Copie di sicurezza da tenere",
+    "keepHint": "Nonpaper fa una copia completa del progetto poco dopo l'apertura e poi ogni quattro ore, se è cambiato. Le copie restano su questo computer, fuori dal progetto; le più vecchie si cancellano da sole.",
+    "off": "Nessuna",
+    "list": "Copie di \"{{title}}\"",
+    "listHint": "Puoi salvare una copia dove vuoi (è uno zip) o aprirla come nuovo progetto: quello aperto ora non viene toccato.",
+    "none": "Ancora nessuna copia. La prima arriva poco dopo l'apertura del progetto.",
+    "sample": "Il progetto di esempio non ha copie: salvalo come progetto tuo e le avrà.",
+    "save": "Salva lo zip",
+    "open": "Apri come nuovo progetto",
+    "copyTitle": "{{title}} (copia del {{date}})",
+    "partial": "senza i file più grandi",
+    "working": "In corso",
+    "failed": "Non è riuscito. La copia è ancora al suo posto: riprova.",
+    "taken": "In quella cartella c'è già un progetto con questo nome: scegline un'altra.",
+    "unreadable": "Le copie non si possono leggere su questo browser."
+  },
+  "webPage": {
+    "title": "Aggiungi una pagina web",
+    "address": "Indirizzo",
+    "bad": "Non sembra l'indirizzo di una pagina web.",
+    "add": "Aggiungi",
+    "busy": "Leggo la pagina…",
+    "cancel": "Annulla",
+    "hintDesktop": "La pagina diventa una nota nei Materiali, con titolo, indirizzo, data e testo. Se il sito non si lascia leggere, resta il collegamento.",
+    "hintWeb": "Nei Materiali resta una nota con indirizzo e data. Il testo della pagina lo può leggere solo l'app per computer.",
+    "saved": "Salvata il {{date}}",
+    "unreadable_one": "Un file non si è potuto leggere: {{names}}",
+    "unreadable_other": "{{count}} file non si sono potuti leggere: {{names}}"
+  },
+  "matter": {
+    "story": "Scena della storia",
+    "copyright": "Copyright",
+    "dedication": "Dedica",
+    "epigraph": "Epigrafe",
+    "preface": "Prefazione",
+    "acknowledgements": "Ringraziamenti",
+    "about": "L'autore",
+    "where": {
+      "front": "Nel libro sta prima della storia, su una pagina sua.",
+      "back": "Nel libro sta dopo la storia, su una pagina sua."
+    },
+    "empty": {
+      "copyright": "Anno, nome, diritti, ISBN…",
+      "dedication": "A chi è dedicato…",
+      "epigraph": "La citazione, e di chi è…",
+      "preface": "Prima della storia…",
+      "acknowledgements": "Chi vuoi ringraziare…",
+      "about": "Chi ha scritto il libro…"
+    }
+  },
+  "inspector": {
+    "none": "Nessuno",
+    "nothing": "Apri una scena, una cartella o una voce per vederne la scheda.",
+    "synopsis": "Sinossi",
+    "synopsisHint": "Cosa succede, in due righe…",
+    "status": "Stato",
+    "label": "Etichetta",
+    "keywords": "Parole chiave",
+    "editLists": "Modifica stati, etichette e parole chiave",
+    "target": "Obiettivo di parole",
+    "targetDone": "{{done}} scritte, {{percent}}%",
+    "targetNone": "{{done}} scritte",
+    "inBook": "Entra nel libro",
+    "matter": "Che pagina è",
+    "bookmarked": "Tra i segnalibri",
+    "related": "Documenti collegati",
+    "relatedAdd": "Collega un documento",
+    "relatedRemove": "Scollega {{title}}",
+    "icon": "Icona nel binder",
+    "iconNone": "Senza icona",
+    "titleFromText": "Titolo dal testo",
+    "synopsisFromText": "Sinossi dal testo",
+    "synopsisKept": "C'è già una sinossi: cancellala per prenderla dal testo"
+  },
+  "boardModes": {
+    "cards": "Schede",
+    "outline": "Schema",
+    "text": "Testo di seguito",
+    "free": "Tavolo",
+    "labels": "Per etichetta"
+  },
+  "outline": {
+    "title": "Titolo",
+    "choose": "Scegli le colonne",
+    "columns": {
+      "synopsis": "Sinossi",
+      "status": "Stato",
+      "label": "Etichetta",
+      "keywords": "Parole chiave",
+      "words": "Parole",
+      "target": "Obiettivo",
+      "when": "Quando",
+      "book": "Nel libro"
+    },
+    "synopsisOf": "Sinossi di {{title}}",
+    "targetOf": "Obiettivo di parole di {{title}}",
+    "inBookOf": "{{title}} entra nel libro",
+    "titleOf": "Titolo di {{title}}"
+  },
+  "goals": {
+    "title": "Obiettivi e statistiche",
+    "close": "Chiudi",
+    "project": "Parole del manoscritto",
+    "projectDone": "{{done}} di {{goal}}, {{percent}}%",
+    "projectNone": "{{done}} finora",
+    "day": "Parole al giorno",
+    "dayDone_one": "{{n}} parola oggi",
+    "dayDone_other": "{{n}} parole oggi",
+    "deadline": "Da finire entro",
+    "late": "La data è passata",
+    "daysLeft_one": "{{count}} giorno di scrittura",
+    "daysLeft_other": "{{count}} giorni di scrittura",
+    "pace_one": "{{n}} parola al giorno",
+    "pace_other": "{{n}} parole al giorno",
+    "usePace": "Usa questo passo come obiettivo del giorno",
+    "days": "Giorni in cui scrivi",
+    "history": "Ultimi 30 giorni",
+    "historyAlt": "Giorni con parole scritte: {{count}}. Media: {{average}} parole.",
+    "historyDay_one": "{{date}}: {{n}} parola",
+    "historyDay_other": "{{date}}: {{n}} parole",
+    "today": "Oggi",
+    "minutes_one": "{{count}} minuto",
+    "minutes_other": "{{count}} minuti",
+    "stats": {
+      "average": "Media nei giorni scritti",
+      "streak": "Giorni di fila",
+      "scenes": "Scene iniziate",
+      "chars": "Caratteri, spazi inclusi",
+      "cartelle": "Cartelle da 1800",
+      "reading": "Tempo di lettura"
+    }
+  },
+  "composition": {
+    "label": "Schermo intero",
+    "enter": "Scrivi a schermo intero",
+    "typewriter": "Riga al centro",
+    "dim": "Solo il paragrafo che scrivi",
+    "exit": "Esci"
+  },
+  "lists": {
+    "intro": "Gli elenchi di questo progetto. Si assegnano dal menu di ogni voce, dalla Scheda e dallo Schema.",
+    "statuses": "Stati",
+    "statusesHint": "A che punto è una scena.",
+    "labels": "Etichette",
+    "labelsHint": "Un colore per ogni voce: un punto di vista, un filo della trama, un luogo.",
+    "keywords": "Parole chiave",
+    "keywordsHint": "Quante ne vuoi per ogni voce: temi, oggetti, persone.",
+    "color": "Colore di {{name}}",
+    "name": "Nome",
+    "up": "Sposta su {{name}}",
+    "down": "Sposta giù {{name}}",
+    "remove": "Togli {{name}}",
+    "new": "Nuovo nome",
+    "add": "Aggiungi"
+  },
+  "house": {
+    "intro": "Come scrive la testata per cui lavori: virgolette, trattini, accenti, grafie preferite, parole da evitare, lunghezza. Nel pannello Bozze, Norme segna ogni punto diverso e propone la correzione: la accetti tu, una alla volta o tutte insieme. Gira sul tuo computer, senza AI.",
+    "name": "Testata",
+    "namePlaceholder": "Il nome del giornale",
+    "any": "Come viene",
+    "word": "parola",
+    "quotes": "Virgolette",
+    "dash": "Trattino negli incisi",
+    "dashShort": "– medio",
+    "dashLong": "— lungo",
+    "ellipsis": "Puntini",
+    "ellipsisOne": "… un carattere",
+    "ellipsisThree": "... tre punti",
+    "maxChars": "Battute al massimo",
+    "maxCharsHint": "spazi inclusi, per ogni testo",
+    "accents": "Accenti e apostrofi: perché, né, È, un po', qual è",
+    "euphonicD": "La d eufonica solo davanti alla stessa vocale: ed era, e io",
+    "spaces": "Niente spazi doppi né spazi prima della punteggiatura",
+    "auto": "Controlla da solo quando apro un testo in Revisione",
+    "rules": "Grafie e parole della testata",
+    "rulesHint": "Scrivi la forma da cercare e come la scrive la testata. Se lasci vuota la seconda, la parola viene segnalata come da evitare.",
+    "find": "Invece di",
+    "replace": "Scrivi",
+    "note": "Perché (facoltativo)",
+    "matchCase": "Distingui maiuscole e minuscole",
+    "removeRule": "Togli la regola {{find}}",
+    "addRule": "Aggiungi una regola",
+    "load": "Carica norme da un file",
+    "save": "Salva le norme in un file",
+    "fileName": "Norme editoriali",
+    "default": "Usale anche nei nuovi progetti",
+    "wrongFile": "Questo file non contiene norme editoriali di Nonpaper.",
+    "length": "{{done}} di {{max}} battute",
+    "reasons": {
+      "quotes": "La testata usa altre virgolette.",
+      "dash": "La testata usa un altro trattino.",
+      "ellipsis": "La testata scrive i puntini in un altro modo.",
+      "accents": "Accento o apostrofo da correggere.",
+      "euphonicD": "La d eufonica va solo davanti alla stessa vocale.",
+      "spaces": "Spazio di troppo.",
+      "rule": "La testata lo scrive così.",
+      "avoid": "Parola che la testata evita."
+    }
+  },
+  "second": {
+    "label": "A fianco: {{title}}",
+    "choose": "Scegli il documento a fianco",
+    "swap": "Scambia le due pagine",
+    "close": "Chiudi la pagina a fianco"
+  },
+  "docTabs": {
+    "label": "Documenti aperti",
+    "close": "Chiudi la scheda {{title}}"
+  },
+  "layouts": {
+    "title": "Disposizioni della finestra",
+    "none": "Salva come hai disposto la finestra: colonne, pannello, vista della bacheca, seconda pagina.",
+    "name": "Nome della disposizione",
+    "save": "Salva",
+    "remove": "Elimina la disposizione {{name}}"
+  },
+  "fields": {
+    "title": "Campi tuoi",
+    "hint": "Quello che ti serve annotare per ogni voce: il punto di vista, la durata, \"ricontrollata\". Si compilano nella Scheda e nello Schema.",
+    "types": {
+      "text": "Testo",
+      "date": "Data",
+      "check": "Sì o no"
+    }
+  },
+  "icons": {
+    "star": "Stella",
+    "heart": "Cuore",
+    "flag": "Bandiera",
+    "alert": "Attenzione",
+    "idea": "Idea",
+    "puzzle": "Enigma",
+    "key": "Chiave",
+    "gem": "Gemma",
+    "house": "Casa",
+    "bed": "Letto",
+    "church": "Chiesa",
+    "trees": "Alberi",
+    "leaf": "Foglia",
+    "flame": "Fuoco",
+    "rain": "Pioggia",
+    "snow": "Neve",
+    "sun": "Sole",
+    "moon": "Luna",
+    "ship": "Nave",
+    "anchor": "Ancora",
+    "train": "Treno",
+    "car": "Auto",
+    "plane": "Aereo",
+    "rocket": "Razzo",
+    "mail": "Lettera",
+    "phone": "Telefono",
+    "music": "Musica",
+    "theatre": "Teatro",
+    "coffee": "Caffè",
+    "wine": "Vino",
+    "sword": "Spada",
+    "crown": "Corona",
+    "skull": "Teschio",
+    "ghost": "Fantasma",
+    "cat": "Gatto",
+    "dog": "Cane",
+    "bird": "Uccello",
+    "child": "Bambino"
+  },
+  "sections": {
+    "title": "Tipi di sezione",
+    "hint": "Parti, capitoli e scene seguono il modello. Qui decidi cosa cambia, per tutti i formati, e aggiungi tipi tuoi: un intermezzo, una lettera, un documento.",
+    "names": {
+      "part": "Parte",
+      "chapter": "Capitolo",
+      "scene": "Scena"
+    },
+    "auto": "Modello",
+    "yes": "Sì",
+    "no": "No",
+    "showTitle": "Mostra il titolo",
+    "newPage": "Nuova pagina",
+    "separator": "Segno prima",
+    "like": "Si compone come",
+    "name": "Nome del tipo",
+    "newName": "Nuovo tipo",
+    "unnamed": "Senza nome",
+    "add": "Aggiungi un tipo",
+    "remove": "Togli il tipo {{name}}",
+    "item": "Tipo di sezione",
+    "automatic": "Automatico: {{name}}"
+  },
+  "placeholders": {
+    "title": "Segnaposto",
+    "hint": "Scrivili nel testo, in un titolo o nella pagina del copyright: prendono il loro valore solo nel file esportato.",
+    "show": "Vedi i segnaposto",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "names": {
+      "title": "titolo del libro",
+      "author": "autore",
+      "wordcount": "parole",
+      "wordcount-1000": "parole, arrotondate a mille",
+      "charcount": "battute",
+      "date": "data di oggi",
+      "year": "anno",
+      "chapter": "numero del capitolo",
+      "chapter-roman": "numero romano del capitolo",
+      "chaptertitle": "titolo del capitolo",
+      "part": "numero della parte",
+      "part-roman": "numero romano della parte",
+      "parttitle": "titolo della parte"
+    }
+  },
+  "printBoard": {
+    "cards": "Stampa le schede",
+    "outline": "Stampa lo schema",
+    "failed": "Non sono riuscito a preparare la stampa. Riprova.",
+    "frame": "Stampa",
+    "yes": "Sì",
+    "no": "No",
+    "words_one": "{{count}} parola",
+    "words_other": "{{count}} parole"
+  },
+  "commands": {
+    "settings": "Impostazioni",
+    "search": "Cerca nel progetto",
+    "export": "Esporta",
+    "compose": "Solo la pagina",
+    "previous": "Documento precedente",
+    "next": "Documento successivo",
+    "back": "Indietro",
+    "forward": "Avanti",
+    "dictation": "Dettatura",
+    "pages": "Mostra come pagine",
+    "ruler": "Mostra il righello",
+    "bold": "Grassetto",
+    "italic": "Corsivo",
+    "underline": "Sottolineato",
+    "strike": "Barrato",
+    "highlight": "Evidenziato",
+    "superscript": "Apice",
+    "subscript": "Pedice",
+    "upper": "Tutte maiuscole",
+    "lower": "Tutte minuscole",
+    "title": "Iniziali maiuscole",
+    "body": "Testo",
+    "h1": "Titolo 1",
+    "h2": "Titolo 2",
+    "h3": "Titolo 3",
+    "quote": "Citazione",
+    "bullets": "Elenco puntato",
+    "numbers": "Elenco numerato",
+    "left": "Allinea a sinistra",
+    "center": "Al centro",
+    "right": "Allinea a destra",
+    "justify": "Giustificato",
+    "pageBreak": "Interruzione di pagina",
+    "comment": "Commenta",
+    "annotation": "Annotazione nel testo",
+    "footnote": "Nota a piè di pagina",
+    "copyFormat": "Copia la formattazione",
+    "pasteFormat": "Incolla la formattazione",
+    "pastePlain": "Incolla senza formattazione",
+    "tidySpaces": "Togli gli spazi di troppo",
+    "tidyQuotes": "Virgolette tipografiche"
+  },
+  "shortcuts": {
+    "intro": "Clicca una scorciatoia e premi i tasti nuovi. Esc per lasciare tutto com'è. Valgono su questo computer.",
+    "groups": {
+      "app": "Programma",
+      "text": "Parole",
+      "paragraph": "Paragrafo",
+      "tools": "Strumenti"
+    },
+    "press": "Premi i tasti…",
+    "none": "Nessuna",
+    "change": "Cambia la scorciatoia di {{name}}",
+    "clear": "Togli la scorciatoia di {{name}}",
+    "clearShort": "Togli",
+    "reset": "Ripristina la scorciatoia di {{name}}",
+    "resetShort": "Ripristina",
+    "resetAll": "Ripristina tutte",
+    "clash": "Stessa scorciatoia di: {{names}}",
+    "reserved": "{{keys}} serve al sistema o alla scrittura: scegline un'altra."
+  },
+  "editorPrefs": {
+    "intro": "La pagina come piace a te, sopra qualsiasi aspetto. Vale solo su questo computer e non cambia i file esportati.",
+    "font": "Carattere",
+    "size": "Dimensione",
+    "leading": "Interlinea",
+    "asAppearance": "Dell'aspetto",
+    "points": "{{n}} punti",
+    "smaller": "Più piccolo",
+    "bigger": "Più grande",
+    "reset": "Torna al carattere dell'aspetto",
+    "pages": "Testo in pagine",
+    "pagesHint": "Mostra più o meno dove finiscono le pagine, con le proporzioni del libro. Il PDF può andare a capo qualche riga prima o dopo.",
+    "ruler": "Righello",
+    "rulerHint": "Rientri e tabulazioni del paragrafo, in centimetri.",
+    "completion": "Suggerisci i nomi",
+    "completionHint": "Dopo tre lettere completa personaggi, luoghi e parole del dizionario del progetto. Tab accetta.",
+    "bar": "Strumenti sulla barra",
+    "barHint": "Togli quelli che non usi. Le loro scorciatoie continuano a funzionare.",
+    "barReset": "Mostra tutti",
+    "groups": {
+      "style": "Stile",
+      "font": "Carattere e dimensione",
+      "marks": "Grassetto, corsivo, sottolineato",
+      "color": "Colore ed evidenziatore",
+      "paragraph": "Allineamento e interlinea",
+      "lists": "Elenchi",
+      "insert": "Link, immagini, tabelle",
+      "symbols": "Data, pagina, caratteri speciali",
+      "remarks": "Commenti e annotazioni",
+      "extra": "Barrato, apici, maiuscole",
+      "tools": "Strumenti di scrittura",
+      "history": "Annulla e ripeti"
+    }
+  },
+  "ruler": {
+    "label": "Righello",
+    "hint": "Clicca per una tabulazione; trascinala via per toglierla, doppio clic per cambiarne il tipo",
+    "cm": "{{n}} centimetri",
+    "first": "Rientro della prima riga",
+    "left": "Rientro a sinistra",
+    "right": "Rientro a destra",
+    "tab": {
+      "left": "Tabulazione a sinistra",
+      "center": "Tabulazione al centro",
+      "right": "Tabulazione a destra"
+    }
+  },
+  "tools": {
+    "label": "Strumenti di scrittura",
+    "insert": "Data, pagina, caratteri speciali",
+    "pageBreak": "Interruzione di pagina",
+    "dateTime": "Data e ora",
+    "characters": "Caratteri",
+    "spaces": {
+      "nbsp": "Spazio che non va a capo",
+      "thin": "Spazio sottile",
+      "hyphen": "Trattino che non va a capo",
+      "soft": "Punto di sillabazione"
+    },
+    "formatting": "Formattazione",
+    "tidyAll": "Sistema tutto il testo",
+    "tidySelection": "Sistema la selezione",
+    "tidy": {
+      "spaces": "Togli gli spazi di troppo",
+      "empty": "Togli i paragrafi vuoti",
+      "curly": "Virgolette e apostrofi tipografici",
+      "straight": "Virgolette e apostrofi dritti"
+    },
+    "show": "Mostra",
+    "revision": "Colore di revisione per il testo nuovo",
+    "revisionOff": "Smetti di colorare",
+    "revisionClear": "Togli i colori di revisione"
+  },
+  "writingTools": {
+    "title": "Strumenti di scrittura",
+    "open": "Strumenti",
+    "close": "Chiudi",
+    "tabs": {
+      "synonyms": "Sinonimi",
+      "names": "Nomi",
+      "words": "Parole usate",
+      "timer": "Sessione"
+    },
+    "synonyms": {
+      "word": "Parola",
+      "mac": "Apri nel Dizionario",
+      "treccani": "Cerca su Treccani",
+      "wiktionary": "Cerca su Wiktionary",
+      "online": "Il dizionario si apre nel browser e riceve solo la parola cercata. I sinonimi restano sul tuo computer.",
+      "failed": "Non riesco a leggere il dizionario dei sinonimi.",
+      "loading": "Apro il dizionario dei sinonimi…",
+      "none": "Nessun sinonimo per questa parola. Prova con la forma del dizionario: il singolare, l'infinito.",
+      "replaceHint": "Clicca un sinonimo per metterlo al posto della parola nel testo.",
+      "followHint": "Clicca un sinonimo per vedere i suoi.",
+      "source": {
+        "it": "Dizionario dei sinonimi di LibreItalia, licenza GNU GPL 3.",
+        "en": "WordNet 2.1, Princeton University."
+      }
+    },
+    "names": {
+      "origin": "Origine",
+      "origins": {
+        "it": "Italiani",
+        "en": "Inglesi",
+        "fr": "Francesi",
+        "de": "Tedeschi",
+        "es": "Spagnoli",
+        "sl": "Sloveni",
+        "el": "Greci",
+        "ar": "Arabi"
+      },
+      "genders": {
+        "any": "Tutti",
+        "f": "Femminili",
+        "m": "Maschili"
+      },
+      "periods": {
+        "old": "Nati prima del 1930",
+        "mid": "1930-1979",
+        "new": "Dal 1980"
+      },
+      "starts": "Inizia per",
+      "more": "Altri nomi",
+      "none": "Nessun nome inizia così.",
+      "copy": "Copia",
+      "add": "Aggiungi ai personaggi",
+      "added": "{{name}} è tra i personaggi.",
+      "copied": "{{name}} è copiato."
+    },
+    "words": {
+      "all": "Tutto il manoscritto",
+      "open": "Il testo aperto",
+      "common": "Anche articoli, preposizioni e verbi comuni",
+      "total": "{{total}} parole, {{different}} diverse"
+    },
+    "timer": {
+      "intro": "Scrivi per un tempo stabilito. Il tempo che resta si vede in basso; alla fine trovi quante parole hai aggiunto al manoscritto.",
+      "length": "Durata in minuti",
+      "minutes_one": "{{count}} min",
+      "minutes_other": "{{count}} min",
+      "start": "Inizia",
+      "pause": "Pausa",
+      "resume": "Riprendi",
+      "stop": "Smetti",
+      "again": "Nuova sessione",
+      "written_one": "{{count}} parola in più finora",
+      "written_other": "{{count}} parole in più finora",
+      "done_one": "Fine della sessione: {{count}} parola in più in {{minutes}} minuti.",
+      "done_other": "Fine della sessione: {{count}} parole in più in {{minutes}} minuti.",
+      "footer": "Sessione: {{time}}",
+      "over": "Sessione finita"
+    }
+  },
+  "outside": {
+    "add": "Collega un file del computer…",
+    "explain": "Il file resta dov'è: il progetto ne tiene solo il collegamento. Se lo sposti, o apri il progetto su un altro computer, indica di nuovo dove si trova.",
+    "open": "Apri il file",
+    "reveal": "Mostra nella cartella",
+    "locate": "Indica il file",
+    "unsupported": "Questo browser non può tenere collegamenti ai file. Funziona nell'app per computer, in Chrome e in Edge.",
+    "said": {
+      "revealed": "Nonpaper non apre da solo questo tipo di file: te lo mostra nella sua cartella.",
+      "downloaded": "Il browser non può mostrare questo tipo di file: ne ho scaricato una copia.",
+      "ask": "Su questo computer il file non è ancora stato scelto: usa Indica il file.",
+      "missing": "Il file non è più lì. Usa Indica il file per ritrovarlo.",
+      "denied": "Il browser non ha il permesso di leggere il file.",
+      "failed": "Non riesco ad aprire il file."
+    }
+  },
+  "copyTo": {
+    "menu": "Copia in un altro progetto…",
+    "busy": "Copio nell'altro progetto…",
+    "done_one": "Una voce copiata in {{title}}.",
+    "done_other": "{{count}} voci copiate in {{title}}.",
+    "same": "È il progetto aperto: scegline un altro.",
+    "isOpen": "Quel progetto è aperto altrove, o lo era fino a un minuto fa. Chiudilo e riprova.",
+    "changed": "Quel progetto è cambiato mentre copiavo: non ho copiato niente. Riprova.",
+    "newer": "Quel progetto è stato salvato da una versione più recente di Nonpaper.",
+    "empty": "Non c'è niente da copiare.",
+    "notProject": "Quella cartella non è un progetto Nonpaper.",
+    "failed": "Non sono riuscito a copiare nell'altro progetto."
+  },
+  "ownScript": {
+    "title": "I tuoi formati di copione",
+    "intro": "Parti da un formato di Nonpaper e cambia nomi, rientri, carattere e dove portano Invio e Tab. Vale per la pagina, il PDF e Word.",
+    "close": "Chiudi",
+    "inUse": "in uso",
+    "new": "Nuovo formato",
+    "newName": "{{base}}, mio",
+    "load": "Carica da un file",
+    "save": "Salva in un file",
+    "wrongFile": "Questo file non contiene un formato di copione di Nonpaper.",
+    "none": "Non hai ancora formati tuoi. Creane uno con Nuovo formato.",
+    "name": "Nome",
+    "pages": "Ogni scena a pagina nuova",
+    "basedOn": "Parte da: {{base}}",
+    "elementName": "Nome di {{name}}",
+    "upper": "Maiuscole",
+    "bold": "Grassetto",
+    "italic": "Corsivo",
+    "underline": "Sottolineato",
+    "brackets": "Tra parentesi",
+    "left": "Rientro a sinistra, %",
+    "right": "a destra, %",
+    "before": "Righe vuote prima",
+    "prefix": "Scritto prima",
+    "prefixHint": "Si scrive da solo davanti al testo. Il segno # diventa il numero nella scena, per esempio Vignetta #.",
+    "next": "Invio porta a",
+    "first": "Una scena nuova inizia con",
+    "empty": "Invio su una riga vuota la rende",
+    "sample": "Come viene",
+    "use": "Usa in questo progetto",
+    "using": "In uso in questo progetto",
+    "remove": "Elimina il formato",
+    "removeHint": "Se lo elimini, il copione torna al formato da cui parte. I testi non cambiano.",
+    "manage": "Formati tuoi…",
+    "keys": "Tab passa all'elemento dopo",
+    "from": "Parti da",
+    "bases": {
+      "film": "Film e serie",
+      "stage": "Teatro",
+      "monologue": "Monologo",
+      "radio": "Radio e podcast",
+      "comic": "Fumetto"
+    },
+    "pdfHint": "Come nel tuo formato di copione, con il frontespizio"
+  },
+  "templates": {
+    "menuNew": "Nuovo da un modello…",
+    "menuSave": "Salva come modello…",
+    "newTitle": "Nuovo progetto da un modello",
+    "saveTitle": "Salva questo progetto come modello",
+    "newIntro": "Un modello prepara parti, schede e materiali. Le schede fanno domande: il testo lo scrivi tu.",
+    "saveIntro": "Il modello tiene la struttura, le sinossi, gli stati, le etichette, gli stili e l'impaginazione. Resta su questo computer; puoi anche salvarlo in un file.",
+    "name": "Nome del modello",
+    "parts": {
+      "scenes": "Anche il testo delle scene, le note e gli storyboard",
+      "sheets": "Anche il contenuto di personaggi, luoghi, appunti, mappe, tavole e immagini"
+    },
+    "save": "Salva il modello",
+    "yours": "I tuoi modelli",
+    "holds_one": "{{kind}}, una voce",
+    "holds_other": "{{kind}}, {{count}} voci",
+    "load": "Carica un modello da un file",
+    "export": "Salva in un file",
+    "remove": "Elimina il modello",
+    "wrongFile": "Questo file non è un modello di Nonpaper.",
+    "failed": "Non ci sono riuscito. Riprova.",
+    "close": "Chiudi",
+    "builtin": {
+      "threeActs": {
+        "name": "Romanzo in tre atti",
+        "hint": "Tre parti, con le svolte principali come domande",
+        "kind": "novel",
+        "manuscript": [
+          {
+            "title": "Primo atto",
+            "synopsis": "Chi è il protagonista e cosa rompe il suo equilibrio?",
+            "items": [
+              {
+                "title": "Apertura",
+                "synopsis": "Che mondo vede chi legge nella prima pagina?"
+              },
+              {
+                "title": "L'incidente",
+                "synopsis": "Cosa succede che non si può ignorare?"
+              },
+              {
+                "title": "La scelta",
+                "synopsis": "Perché il protagonista non può più tornare indietro?"
+              }
+            ]
+          },
+          {
+            "title": "Secondo atto",
+            "synopsis": "Cosa vuole, e chi o cosa glielo impedisce?",
+            "items": [
+              {
+                "title": "Le prime prove",
+                "synopsis": "Cosa impara, e cosa sbaglia?"
+              },
+              {
+                "title": "Il punto di mezzo",
+                "synopsis": "Cosa scopre che cambia il senso della ricerca?"
+              },
+              {
+                "title": "Il momento più buio",
+                "synopsis": "Cosa perde quando tutto sembra perduto?"
+              }
+            ]
+          },
+          {
+            "title": "Terzo atto",
+            "synopsis": "Come finisce, e quanto costa?",
+            "items": [
+              {
+                "title": "Lo scontro",
+                "synopsis": "Cosa deve rischiare per arrivare in fondo?"
+              },
+              {
+                "title": "La fine",
+                "synopsis": "Cosa è cambiato rispetto alla prima pagina?"
+              }
+            ]
+          }
+        ],
+        "characters": [
+          {
+            "title": "Protagonista",
+            "synopsis": "Cosa vuole? Di cosa ha bisogno e non lo sa?"
+          },
+          {
+            "title": "Antagonista",
+            "synopsis": "Perché pensa di avere ragione?"
+          }
+        ],
+        "research": [
+          {
+            "title": "Domande aperte"
+          }
+        ]
+      },
+      "journey": {
+        "name": "Il viaggio dell'eroe",
+        "hint": "Dodici tappe, dalla partenza al ritorno",
+        "kind": "novel",
+        "manuscript": [
+          {
+            "title": "Partenza",
+            "items": [
+              {
+                "title": "Il mondo ordinario",
+                "synopsis": "Com'è la vita prima che tutto cominci?"
+              },
+              {
+                "title": "La chiamata",
+                "synopsis": "Cosa chiede di partire?"
+              },
+              {
+                "title": "Il rifiuto",
+                "synopsis": "Di cosa ha paura?"
+              },
+              {
+                "title": "Il mentore",
+                "synopsis": "Chi gli dà qualcosa che servirà dopo?"
+              },
+              {
+                "title": "La soglia",
+                "synopsis": "Qual è il primo passo senza ritorno?"
+              }
+            ]
+          },
+          {
+            "title": "Iniziazione",
+            "items": [
+              {
+                "title": "Prove, alleati, nemici",
+                "synopsis": "Di chi può fidarsi?"
+              },
+              {
+                "title": "L'avvicinamento",
+                "synopsis": "Come si prepara alla prova più grande?"
+              },
+              {
+                "title": "La prova centrale",
+                "synopsis": "Cosa muore, davvero o dentro di lui?"
+              },
+              {
+                "title": "La ricompensa",
+                "synopsis": "Cosa conquista?"
+              }
+            ]
+          },
+          {
+            "title": "Ritorno",
+            "items": [
+              {
+                "title": "La via del ritorno",
+                "synopsis": "Chi o cosa lo insegue?"
+              },
+              {
+                "title": "La resurrezione",
+                "synopsis": "Come dimostra di essere cambiato?"
+              },
+              {
+                "title": "Il ritorno con l'elisir",
+                "synopsis": "Cosa porta agli altri?"
+              }
+            ]
+          }
+        ],
+        "characters": [
+          {
+            "title": "Eroe"
+          },
+          {
+            "title": "Mentore"
+          },
+          {
+            "title": "Ombra"
+          }
+        ]
+      },
+      "mystery": {
+        "name": "Giallo",
+        "hint": "Delitto, indagine, soluzione, con schede per indizi e sospetti",
+        "kind": "novel",
+        "manuscript": [
+          {
+            "title": "Il delitto",
+            "items": [
+              {
+                "title": "La scoperta",
+                "synopsis": "Chi trova il corpo, e cosa nota senza capirlo?"
+              },
+              {
+                "title": "L'indagine comincia",
+                "synopsis": "Perché proprio questo investigatore?"
+              }
+            ]
+          },
+          {
+            "title": "L'indagine",
+            "items": [
+              {
+                "title": "I sospetti",
+                "synopsis": "Chi mente, e su cosa?"
+              },
+              {
+                "title": "La pista falsa",
+                "synopsis": "Perché convince anche chi legge?"
+              },
+              {
+                "title": "Il secondo colpo",
+                "synopsis": "Cosa ribalta la teoria?"
+              }
+            ]
+          },
+          {
+            "title": "La soluzione",
+            "items": [
+              {
+                "title": "L'indizio già visto",
+                "synopsis": "In quale scena era sotto gli occhi di tutti?"
+              },
+              {
+                "title": "La verità",
+                "synopsis": "Chi, come, perché?"
+              }
+            ]
+          }
+        ],
+        "characters": [
+          {
+            "title": "Investigatore"
+          },
+          {
+            "title": "Vittima",
+            "synopsis": "Chi aveva qualcosa da guadagnare dalla sua morte?"
+          },
+          {
+            "title": "Colpevole",
+            "synopsis": "Qual è il suo alibi, e dove cede?"
+          }
+        ],
+        "research": [
+          {
+            "title": "Indizi e dove compaiono"
+          },
+          {
+            "title": "Cronologia del delitto"
+          }
+        ]
+      },
+      "story": {
+        "name": "Racconto",
+        "hint": "Una sola situazione, quattro momenti",
+        "kind": "novel",
+        "manuscript": [
+          {
+            "title": "Inizio",
+            "synopsis": "Quanto tardi si può entrare nella storia?"
+          },
+          {
+            "title": "Tensione",
+            "synopsis": "Cosa vuole il personaggio, adesso?"
+          },
+          {
+            "title": "Svolta",
+            "synopsis": "Cosa non si aspetta?"
+          },
+          {
+            "title": "Fine",
+            "synopsis": "Cosa resta a chi legge?"
+          }
+        ]
+      },
+      "essay": {
+        "name": "Saggio",
+        "hint": "Introduzione, tesi, obiezioni, conclusioni",
+        "kind": "essay",
+        "manuscript": [
+          {
+            "title": "Introduzione",
+            "synopsis": "Qual è la domanda, e perché conta?"
+          },
+          {
+            "title": "Stato della questione",
+            "synopsis": "Chi ne ha già scritto, e cosa manca?"
+          },
+          {
+            "title": "La tesi",
+            "items": [
+              {
+                "title": "Primo argomento",
+                "synopsis": "Con quali prove?"
+              },
+              {
+                "title": "Secondo argomento",
+                "synopsis": "Con quali prove?"
+              }
+            ]
+          },
+          {
+            "title": "Le obiezioni",
+            "synopsis": "Qual è la critica più forte, e come rispondi?"
+          },
+          {
+            "title": "Conclusioni",
+            "synopsis": "Cosa cambia se hai ragione?"
+          }
+        ],
+        "research": [
+          {
+            "title": "Fonti da cercare"
+          },
+          {
+            "title": "Citazioni"
+          }
+        ]
+      },
+      "article": {
+        "name": "Articolo",
+        "hint": "Attacco, fatti, voci, chiusura, con le verifiche da fare",
+        "kind": "essay",
+        "manuscript": [
+          {
+            "title": "Attacco",
+            "synopsis": "Qual è la notizia, in una frase?"
+          },
+          {
+            "title": "I fatti",
+            "synopsis": "Chi, cosa, quando, dove, perché?"
+          },
+          {
+            "title": "Le voci",
+            "synopsis": "Chi hai sentito, e chi manca?"
+          },
+          {
+            "title": "Il contesto",
+            "synopsis": "Cosa serve sapere per capire?"
+          },
+          {
+            "title": "Chiusura",
+            "synopsis": "Cosa succede adesso?"
+          }
+        ],
+        "research": [
+          {
+            "title": "Fonti e contatti"
+          },
+          {
+            "title": "Da verificare"
+          }
+        ]
+      },
+      "sequences": {
+        "name": "Film in otto sequenze",
+        "hint": "Otto blocchi da dieci o quindici minuti",
+        "kind": "screenplay",
+        "manuscript": [
+          {
+            "title": "Primo atto",
+            "items": [
+              {
+                "title": "Sequenza 1",
+                "synopsis": "Com'è il mondo del protagonista, e cosa lo scuote?"
+              },
+              {
+                "title": "Sequenza 2",
+                "synopsis": "Come resta intrappolato nella storia?"
+              }
+            ]
+          },
+          {
+            "title": "Secondo atto",
+            "items": [
+              {
+                "title": "Sequenza 3",
+                "synopsis": "Qual è il primo ostacolo?"
+              },
+              {
+                "title": "Sequenza 4",
+                "synopsis": "Cosa sembra risolvere tutto, o perdere tutto?"
+              },
+              {
+                "title": "Sequenza 5",
+                "synopsis": "Cosa complica la trama secondaria?"
+              },
+              {
+                "title": "Sequenza 6",
+                "synopsis": "Qual è il momento più alto, o il più basso?"
+              }
+            ]
+          },
+          {
+            "title": "Terzo atto",
+            "items": [
+              {
+                "title": "Sequenza 7",
+                "synopsis": "Quale nuova tensione nasce dalla soluzione?"
+              },
+              {
+                "title": "Sequenza 8",
+                "synopsis": "Come si chiude, e con quale immagine?"
+              }
+            ]
+          }
+        ],
+        "characters": [
+          {
+            "title": "Protagonista"
+          },
+          {
+            "title": "Antagonista"
+          }
+        ]
+      }
+    }
   }
 }

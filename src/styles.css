@@ -26,8 +26,9 @@
   --color-ink: #1f2622;
   --color-graphite: #5b655f;
   --color-rule: #d2d8d3;
-  --color-pencil-blue: #2e4c9e;
-  --color-blue-wash: #e5eaf6;
+  /* The accent is the ink itself: buttons, switches and focus are black (light on the night theme), never an invented blue. */
+  --color-pencil-blue: var(--color-ink);
+  --color-blue-wash: color-mix(in srgb, var(--color-ink) 8%, transparent);
   --color-pencil-red: #bc3a2f;
   --color-red-wash: #f7e5e2;
 
@@ -45,8 +46,8 @@ html[data-theme="editoriale"] {
   --color-ink: #1b1a17;
   --color-graphite: #6a6458;
   --color-rule: #ddd6c7;
-  --color-pencil-blue: #1f3a7a;
-  --color-blue-wash: #e3e7f0;
+  --color-pencil-blue: var(--color-ink);
+  --color-blue-wash: color-mix(in srgb, var(--color-ink) 8%, transparent);
   --color-pencil-red: #a3302a;
   --color-red-wash: #f3e2dc;
   --font-book: "EB Garamond Variable", Garamond, serif;
@@ -66,8 +67,8 @@ html[data-theme="scrivania"] {
   --color-ink: #2a2420;
   --color-graphite: #6c5f4f;
   --color-rule: #cbbd9c;
-  --color-pencil-blue: #2c4a8c;
-  --color-blue-wash: #e2e6ef;
+  --color-pencil-blue: var(--color-ink);
+  --color-blue-wash: color-mix(in srgb, var(--color-ink) 8%, transparent);
   --color-pencil-red: #ad372b;
   --color-red-wash: #f5e2db;
   --font-book: "Courier Prime", "Courier New", monospace;
@@ -95,8 +96,8 @@ html[data-theme="minimale"] {
   --color-ink: #1d1d1d;
   --color-graphite: #858585;
   --color-rule: #ececec;
-  --color-pencil-blue: #1677c8;
-  --color-blue-wash: #e8f2fb;
+  --color-pencil-blue: var(--color-ink);
+  --color-blue-wash: color-mix(in srgb, var(--color-ink) 8%, transparent);
   --color-pencil-red: #d9473b;
   --color-red-wash: #fbe9e7;
   --font-book: "iA Writer Quattro", ui-monospace, monospace;
@@ -116,8 +117,8 @@ html[data-theme="notturno"] {
   --color-ink: #e8e3d8;
   --color-graphite: #959ca6;
   --color-rule: #2b313b;
-  --color-pencil-blue: #93aaea;
-  --color-blue-wash: #222b45;
+  --color-pencil-blue: var(--color-ink);
+  --color-blue-wash: color-mix(in srgb, var(--color-ink) 8%, transparent);
   --color-pencil-red: #e8806f;
   --color-red-wash: #3b2420;
   --sheet-shadow: 0 0 0 1px var(--color-rule), 0 24px 50px -30px rgb(0 0 0 / 0.9);
@@ -177,6 +178,23 @@ html.theme-shift * {
   outline: none;
 }
 
+/* The formatting bar steps back while the writer types (see FormatBar). */
+.format-bar {
+  transition: opacity 400ms ease;
+}
+.format-bar[data-quiet] {
+  opacity: 0.18;
+}
+.format-bar[data-quiet]:hover,
+.format-bar[data-quiet]:focus-within {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .format-bar {
+    transition: none;
+  }
+}
+
 /* ---------- Editor: the page ---------- */
 
 .manuscript .ProseMirror {
@@ -217,8 +235,121 @@ html.theme-shift * {
   margin: 1.4em 0 0.4em;
 }
 
-.manuscript .ProseMirror ::selection {
+.manuscript .ProseMirror h3 {
+  font-size: 1em;
+  font-weight: 600;
+  font-style: italic;
+  margin: 1.2em 0 0.3em;
+}
+
+/* Lists, quotations, tables and pictures: no first-line indent inside them. */
+.manuscript .ProseMirror :is(li, blockquote, td, th) p {
+  text-indent: 0;
+}
+.manuscript .ProseMirror ul,
+.manuscript .ProseMirror ol {
+  margin: 0.6em 0;
+  padding-left: 1.6em;
+}
+.manuscript .ProseMirror ul {
+  list-style: disc;
+}
+.manuscript .ProseMirror ol {
+  list-style: decimal;
+}
+/* The marker chosen in the format bar (src/editor/lists.ts). */
+@counter-style np-decimal-paren {
+  system: extends decimal;
+  suffix: ") ";
+}
+@counter-style np-lower-alpha-paren {
+  system: extends lower-alpha;
+  suffix: ") ";
+}
+.manuscript .ProseMirror ul[data-marker="circle"] {
+  list-style-type: circle;
+}
+.manuscript .ProseMirror ul[data-marker="square"] {
+  list-style-type: square;
+}
+.manuscript .ProseMirror ul[data-marker="diamond"] {
+  list-style-type: "◊  ";
+}
+.manuscript .ProseMirror ul[data-marker="dash"] {
+  list-style-type: "–  ";
+}
+.manuscript .ProseMirror ul[data-marker="check"] {
+  list-style-type: "✓  ";
+}
+.manuscript .ProseMirror ol[type="a"] {
+  list-style-type: lower-alpha;
+}
+.manuscript .ProseMirror ol[type="A"] {
+  list-style-type: upper-alpha;
+}
+.manuscript .ProseMirror ol[type="i"] {
+  list-style-type: lower-roman;
+}
+.manuscript .ProseMirror ol[type="I"] {
+  list-style-type: upper-roman;
+}
+.manuscript .ProseMirror ol[data-suffix=")"] {
+  list-style-type: np-decimal-paren;
+}
+.manuscript .ProseMirror ol[type="a"][data-suffix=")"] {
+  list-style-type: np-lower-alpha-paren;
+}
+.manuscript .ProseMirror blockquote {
+  margin: 0.8em 0;
+  padding-left: 1.6em;
+  font-size: 0.94em;
+}
+.manuscript .ProseMirror p[style*="text-align"] {
+  text-indent: 0;
+}
+.manuscript .ProseMirror a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-pencil-blue);
+  text-underline-offset: 3px;
+}
+.manuscript .ProseMirror mark {
+  background: color-mix(in srgb, #f4d35e 55%, transparent);
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+.manuscript .ProseMirror img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1em auto;
+}
+.manuscript .ProseMirror img.ProseMirror-selectednode {
+  outline: 2px solid var(--color-pencil-blue);
+}
+.manuscript .ProseMirror table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1em 0;
+  font-size: 0.9em;
+  table-layout: fixed;
+}
+.manuscript .ProseMirror :is(td, th) {
+  border: 1px solid var(--color-rule);
+  padding: 0.3em 0.5em;
+  vertical-align: top;
+}
+.manuscript .ProseMirror th {
+  font-weight: 600;
+  text-align: left;
+}
+.manuscript .ProseMirror .selectedCell {
   background: var(--color-blue-wash);
+}
+
+.manuscript .ProseMirror ::selection {
+  background: color-mix(in srgb, var(--color-ink) 18%, transparent);
 }
 
 /* Red pencil mark: the proposed correction. */
@@ -346,7 +477,7 @@ html.theme-shift * {
 }
 
 .np-tooltip {
-  font-family: var(--font-book);
+  font-family: var(--font-ui);
   font-size: 14px;
   border-radius: 3px;
   border-color: var(--color-rule);
@@ -497,7 +628,7 @@ html[data-theme="notturno"] .np-pdf-page canvas {
   color: var(--color-graphite);
 }
 /* Text written during a revision: underlined in the revision's colour, as on coloured pages. */
-.manuscript.screenplay .sp-rev {
+.manuscript .sp-rev {
   text-decoration-line: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
@@ -516,6 +647,81 @@ html[data-theme="notturno"] .np-pdf-page canvas {
   color: var(--color-graphite);
   opacity: 0.55;
   pointer-events: none;
+}
+
+/* The other kinds of script: the same elements, each page with its own look (src/screenplay/formats.ts). */
+.manuscript.script-stage .ProseMirror,
+.manuscript.script-monologue .ProseMirror {
+  font-family: var(--font-book);
+  line-height: 1.5;
+}
+.manuscript.script-stage .sp-heading,
+.manuscript.script-monologue .sp-heading,
+.manuscript.script-stage .sp-transition {
+  text-align: center;
+}
+.manuscript.script-stage .sp-action {
+  font-style: italic;
+  margin-left: 12% !important;
+}
+.manuscript.script-stage .sp-character {
+  margin-left: 0 !important;
+  text-align: center;
+}
+.manuscript.script-stage .sp-parenthetical {
+  margin-left: 0 !important;
+  max-width: none;
+  text-align: center;
+  font-style: italic;
+}
+.manuscript.script-stage .sp-dialogue,
+.manuscript.script-monologue .sp-dialogue {
+  margin-left: 0 !important;
+  max-width: none;
+}
+.manuscript.script-monologue .sp-parenthetical {
+  margin: 0 0 1em !important;
+  max-width: none;
+  font-style: italic;
+  color: var(--color-graphite);
+}
+.manuscript.script-radio .sp-action,
+.manuscript.script-radio .sp-transition {
+  text-align: left;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.manuscript.script-radio .sp-character,
+.manuscript.script-comic .sp-character {
+  margin-left: 0 !important;
+  font-weight: 700;
+}
+.manuscript.script-radio :is(.sp-parenthetical, .sp-dialogue) {
+  margin-left: 24% !important;
+  max-width: none;
+}
+.manuscript.script-comic .ProseMirror {
+  counter-reset: np-panel;
+}
+.manuscript.script-comic .sp-panel {
+  counter-increment: np-panel;
+  margin: 1.5em 0 1em !important;
+  padding-top: 0.6em;
+  border-top: 1px solid var(--color-rule);
+}
+.manuscript.script-comic .ProseMirror .sp-panel::before {
+  content: var(--sp-panel, "") counter(np-panel) ". ";
+  color: inherit !important;
+  opacity: 1 !important;
+  font-weight: 700;
+}
+.manuscript.script-comic .sp-character {
+  margin-left: 8% !important;
+}
+.manuscript.script-comic :is(.sp-parenthetical, .sp-dialogue) {
+  margin-left: 16% !important;
+  max-width: none;
 }
 
 /* Notes: the number is the note's place in the text, counted on screen and on export. */
@@ -550,3 +756,156 @@ html[data-theme="notturno"] .np-pdf-page canvas {
 .row-menu[aria-expanded="true"],
 [aria-current="page"] ~ div .row-menu { opacity: 1; }
 @media (hover: none) { .row-menu { opacity: 1; } }
+
+/* The bar of a voice note on the board: a thin ink line on the coloured paper. */
+.voice-range {
+  appearance: none;
+  background: rgb(31 38 34 / 0.2);
+  border-radius: 999px;
+}
+.voice-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #1f2622;
+}
+.voice-range::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: #1f2622;
+}
+
+/* Comments: the stretch they hang on, tinted in the comment's colour (src/editor/comments.ts). */
+.ProseMirror .np-comment {
+  background: color-mix(in srgb, var(--comment, #f2c94c) 28%, transparent);
+  border-bottom: 2px solid var(--comment, #f2c94c);
+  cursor: pointer;
+}
+.ProseMirror .np-comment.is-active {
+  background: color-mix(in srgb, var(--comment, #f2c94c) 55%, transparent);
+}
+/* Annotations: the writer's words inside the text, in colour and framed, as in Scrivener. */
+.ProseMirror .np-annotation {
+  color: var(--annotation, #c0392b);
+  border: 1px solid color-mix(in srgb, var(--annotation, #c0392b) 55%, transparent);
+  border-radius: 0.35em;
+  padding: 0 0.2em;
+  font-style: normal;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* ---------- Composition mode ---------- */
+
+/* Room above and below, so the first and the last line can reach the middle of the screen. */
+.composing .manuscript.sheet {
+  padding-block: 42vh 55vh;
+  box-shadow: none;
+}
+.composing .sheet-title {
+  margin-top: -18vh;
+}
+body[data-dim] .composing .manuscript .ProseMirror > * {
+  opacity: 0.35;
+  transition: opacity 250ms ease;
+}
+body[data-dim] .composing .manuscript .ProseMirror > .np-current {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-dim] .composing .manuscript .ProseMirror > * {
+    transition: none;
+  }
+}
+/* Only the words: no correction marks while composing. */
+.composing .manuscript [data-proof-id] {
+  text-decoration: none !important;
+  background: none !important;
+}
+
+/* ---------- Writing tools: tabs, page breaks, suggestions, pages ---------- */
+
+.np-tab {
+  display: inline-block;
+  overflow: hidden;
+  width: 1.25cm;
+  height: 1em;
+  vertical-align: baseline;
+  white-space: pre;
+  text-indent: 0;
+}
+/* Outside the editor (a document kept in sight) a tab is as wide as it usually is. */
+.manuscript span[data-tab]:not(.np-tab) {
+  display: inline-block;
+  width: 1.25cm;
+}
+.np-ghost {
+  color: var(--color-graphite);
+  opacity: 0.6;
+  pointer-events: none;
+}
+/* A paragraph that starts a page, where the text is not shown as pages. */
+.manuscript .ProseMirror [style*="break-before"] {
+  position: relative;
+  padding-top: 2.2em;
+}
+.manuscript .ProseMirror [style*="break-before"]::before {
+  content: "";
+  position: absolute;
+  inset: 1em 0 auto;
+  border-top: 1px dashed var(--color-graphite);
+  opacity: 0.6;
+}
+.manuscript .ProseMirror .np-page-gap + [style*="break-before"] {
+  padding-top: 0;
+}
+.manuscript .ProseMirror .np-page-gap + [style*="break-before"]::before {
+  display: none;
+}
+.np-page-gap {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  vertical-align: top;
+  text-indent: 0;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--color-graphite);
+  user-select: none;
+}
+.ProseMirror > .np-page-gap {
+  display: block;
+}
+.np-page-gap > span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  background: var(--color-desk-deep);
+}
+.np-page-gap > .np-page-number {
+  background: none;
+  text-align: center;
+}
+.np-measuring .np-page-gap {
+  display: none !important;
+}
+.np-measuring [style*="break-before"] {
+  padding-top: 0 !important;
+}
+.composing .manuscript .np-page-gap {
+  opacity: 1 !important;
+}
+.np-rev-swatch[data-rev="blue"] { background: #9cc3e6; }
+.np-rev-swatch[data-rev="pink"] { background: #f3b6c8; }
+.np-rev-swatch[data-rev="yellow"] { background: #e6cf4a; }
+.np-rev-swatch[data-rev="green"] { background: #8cc485; }
+.np-rev-swatch[data-rev="goldenrod"] { background: #e0b54a; }
+.np-rev-swatch[data-rev="buff"] { background: #d9c08f; }
+.np-rev-swatch[data-rev="salmon"] { background: #f2a88e; }
+.np-rev-swatch[data-rev="cherry"] { background: #d9475f; }

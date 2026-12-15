@@ -4,7 +4,7 @@
  * (getDirectoryHandle, getFileHandle, getFile, createWritable, removeEntry, permissions),
  * backed by real paths on disk through @tauri-apps/plugin-fs.
  */
-import { exists, mkdir, readFile, remove, writeFile } from "@tauri-apps/plugin-fs";
+import { exists, mkdir, readDir, readFile, remove, writeFile } from "@tauri-apps/plugin-fs";
 import { open } from "@tauri-apps/plugin-dialog";
 
 export const isDesktop = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -78,6 +78,9 @@ export class DesktopDirectoryHandle {
   }
   async removeEntry(name: string, options?: { recursive?: boolean }) {
     await remove(join(this.path, name), { recursive: options?.recursive });
+  }
+  async *keys() {
+    for (const e of await readDir(this.path)) yield e.name;
   }
   // The writer chose the folder in a system dialog: nothing more to ask.
   async queryPermission(): Promise<PermissionState> {

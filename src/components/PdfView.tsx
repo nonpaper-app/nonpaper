@@ -140,7 +140,7 @@ export function PdfView({ node, highlights, onHighlight }: Props) {
   return (
     <div className="flex h-full flex-col">
       <div className="flex flex-wrap items-center gap-2 border-b border-rule bg-chrome px-4 py-2">
-        <h1 className="mr-auto truncate font-display text-[18px] font-medium">{node.title}</h1>
+        <h1 className="mr-auto truncate text-[18px] font-medium">{node.title}</h1>
 
         <form
           role="search"
@@ -200,7 +200,7 @@ export function PdfView({ node, highlights, onHighlight }: Props) {
                     }}
                     className="block w-full rounded-md px-2 py-1.5 text-left hover:bg-desk-deep focus-visible:bg-desk-deep"
                   >
-                    <span className="line-clamp-2 font-book text-[14px]">«{h.text}»</span>
+                    <span className="line-clamp-2 text-[14px]">«{h.text}»</span>
                     <span className="text-[12px] text-graphite">{t("pdf.page", { page: h.page })}</span>
                   </button>
                 ))}
@@ -430,7 +430,7 @@ function AskPdf({ texts, title, onGo }: { texts: string[]; title: string; onGo: 
           {answer === "none" && <p className="mt-2 text-[13px] text-graphite">{t("pdf.askNone")}</p>}
           {answer && answer !== "none" && (
             <div className="arrive mt-2.5 border-t border-rule pt-2">
-              <p className="font-book text-[14px] leading-snug">{/^[«“"]/.test(answer.excerpt) ? answer.excerpt : `«${answer.excerpt}»`}</p>
+              <p className="text-[14px] leading-snug">{/^[«“"]/.test(answer.excerpt) ? answer.excerpt : `«${answer.excerpt}»`}</p>
               <button type="button" onClick={() => onGo(answer.page)} className="mt-1 text-[12.5px] text-pencil-blue hover:underline">
                 {t("pdf.goToPage", { page: answer.page })}
               </button>

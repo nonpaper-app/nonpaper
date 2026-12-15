@@ -1,17 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Production } from "../screenplay/production";
 import { useTranslation } from "react-i18next";
-import { BookOpen, Clapperboard, FileCode2, FileText, FileType2, LoaderCircle, X, type LucideIcon } from "lucide-react";
-import { download, fileName, type ExportSource } from "../export/source";
+import { isDesktop } from "../desktop/tauriFs";
+import { printPdf } from "../publish/handoff";
+import { BookOpen, Globe, Clapperboard, Cloud, FileCode2, FileText, FileType2, FolderArchive, ListTree, Sigma, Table2, LoaderCircle, Printer, X, type LucideIcon } from "lucide-react";
+import { chaptersOf, download, fileName, type ExportSource } from "../export/source";
 import { epubDefault, presets, type EpubLayout, type PrintLayout } from "../export/layout";
-import { EpubLayoutEditor, PrintLayoutEditor } from "./LayoutEditor";
+import { foreignFonts } from "../export/compile";
+import { itemFormats, type ItemFormat } from "../export/items";
+import { EpubLayoutEditor, PlaceholdersList, PrintLayoutEditor, ReplacementsEditor, SectionsEditor } from "./LayoutEditor";
 import type { Paper } from "../export/pdf";
 import { Segmented } from "./SettingsDialog";
 
 /** pdf-lib and fflate return plain bytes: a Blob takes them as they are. */
 const part = (u: Uint8Array) => u as Uint8Array<ArrayBuffer>;
 
-type Format = "pdf" | "docx" | "epub" | "md" | "fdx" | "fountain" | "storyboard";
+type Format = "pdf" | "docx" | "odt" | "epub" | "html" | "txt" | "md" | "fdx" | "fountain" | "storyboard" | "latex" | "mmd" | "opml" | "csv" | "items";
 
 interface Props {
   open: boolean;
@@ -34,11 +38,24 @@ interface Props {
   production?: Production;
 }
 
+/** The manuscript as the binder has it, for other programs: not a book, but its items. */
+const ofItems: { id: Format; icon: LucideIcon; ext: string }[] = [
+  { id: "items", icon: FolderArchive, ext: "zip" },
+  { id: "opml", icon: ListTree, ext: "opml" },
+  { id: "csv", icon: Table2, ext: "csv" },
+];
+const aboutItems = (f: Format) => ofItems.some((o) => o.id === f);
 const prose: { id: Format; icon: LucideIcon; ext: string }[] = [
   { id: "pdf", icon: FileText, ext: "pdf" },
   { id: "docx", icon: FileType2, ext: "docx" },
+  { id: "odt", icon: FileType2, ext: "odt" },
   { id: "epub", icon: BookOpen, ext: "epub" },
+  { id: "html", icon: Globe, ext: "html" },
+  { id: "txt", icon: FileText, ext: "txt" },
   { id: "md", icon: FileCode2, ext: "md" },
+  { id: "mmd", icon: FileCode2, ext: "md" },
+  { id: "latex", icon: Sigma, ext: "tex" },
+  ...ofItems,
 ];
 const formats: Record<ExportSource["kind"], { id: Format; icon: LucideIcon; ext: string }[]> = {
   novel: prose,
@@ -49,6 +66,7 @@ const formats: Record<ExportSource["kind"], { id: Format; icon: LucideIcon; ext:
     { id: "fdx", icon: FileType2, ext: "fdx" },
     { id: "fountain", icon: FileCode2, ext: "fountain" },
     { id: "storyboard", icon: Clapperboard, ext: "pdf" },
+    ...ofItems,
   ],
 };
 
@@ -63,9 +81,12 @@ export function ExportDialog({ open, onClose, source, docs, author, onAuthor, pr
   const [coverPage, setCoverPage] = useState(true);
   const [onlyRevised, setOnlyRevised] = useState(false);
   const [sceneNumbers, setSceneNumbers] = useState(false);
+  const frame = useRef<HTMLIFrameElement>(null);
   const [preview, setPreview] = useState<{ url?: string; text?: string; blob: Blob } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  // Word files can also go to Google Docs, to share and comment there.
+  const [gdocs, setGdocs] = useState<"busy" | "failed" | "opened" | null>(null);
 
   useEffect(() => {
     const d = ref.current;
@@ -81,9 +102,25 @@ export function ExportDialog({ open, onClose, source, docs, author, onAuthor, pr
   const kind = src?.kind ?? "novel";
   const layout = printLayout ?? presets[(src?.language ?? i18n.language).startsWith("it") ? "cartella" : "shunn"];
   const ebook = epubLayout ?? epubDefault;
-  const list = formats[kind];
+  // Plays, monologues, radio and comics have their own layout; storyboards and Final Draft go only where they make sense.
+  const script = kind === "screenplay" ? (src?.scriptFormat ?? "film") : undefined;
+  // A format of the writer's own (screenplay/own.ts) is drawn by the same two exports, even when it starts from the film's.
+  const otherScript = script && script !== "film" ? script : script && src?.ownScript ? "stage" : undefined;
+  const list = formats[kind].filter((f) => !otherScript || (f.id !== "storyboard" && (f.id !== "fdx" || otherScript === "stage")));
   const current = list.find((f) => f.id === format) ?? list[0];
-  const full = useMemo(() => (src ? { ...src, author } : null), [src, author]);
+  // One list of replacements for every format: it is kept with the print layout.
+  const replacements = layout.replacements;
+  const sections = layout.sections;
+  // What a type is (a part, a chapter, a scene) decides where chapters start: only that rebuilds them.
+  const likes = JSON.stringify((sections ?? []).map((s) => [s.id, s.like]));
+  const chapters = useMemo(
+    () => (src?.nodes && src.kind !== "screenplay" ? chaptersOf(src.nodes, docs(), sections) : src?.chapters),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [src, likes],
+  );
+  const full = useMemo(() => (src && chapters ? { ...src, author, replacements, sections, chapters } : null), [src, chapters, author, replacements, sections]);
+  const [itemFormat, setItemFormat] = useState<ItemFormat>("md");
+  const missingFonts = useMemo(() => (full && full.kind !== "screenplay" ? foreignFonts(full) : []), [full]);
 
   // Words inside the document follow the manuscript's language, not the interface's.
   const labels = useMemo(() => {
@@ -100,6 +137,7 @@ export function ExportDialog({ open, onClose, source, docs, author, onAuthor, pr
           colour: t(`screenplay.colours.${colour}`, { lng }),
           date: date ? new Date(date).toLocaleDateString(lng, { day: "numeric", month: "numeric", year: "2-digit" }) : "",
         }).trim(),
+      contents: t("export.labels.contents", { lng }),
       by: t("export.labels.by", { lng }),
       aboutWords: (n: number) => t("export.labels.aboutWords", { n: nf.format(n), lng }),
       charsAndCartelle: (chars: number, c: number) => t("export.labels.charsAndCartelle", { chars: nf.format(chars), count: c, lng }),
@@ -117,7 +155,64 @@ export function ExportDialog({ open, onClose, source, docs, author, onAuthor, pr
       try {
         let blob: Blob;
         const lang = full.language;
-        if (current.id === "pdf" && kind === "screenplay") {
+        if (aboutItems(current.id)) {
+          const { itemRows, itemsZip, toCsv, toOpml } = await import("../export/items");
+          if (current.id === "opml") blob = new Blob([toOpml(full)], { type: "text/x-opml;charset=utf-8" });
+          else if (current.id === "csv") {
+            const column = (c: string) => t(`export.table.${c}`);
+            const rows = itemRows(full, docs(), {
+              columns: {
+                position: column("position"),
+                title: column("title"),
+                type: column("type"),
+                status: column("status"),
+                label: column("label"),
+                keywords: column("keywords"),
+                synopsis: column("synopsis"),
+                words: column("words"),
+                characters: column("characters"),
+                target: column("target"),
+                when: column("when"),
+                book: column("book"),
+              },
+              yes: t("printBoard.yes"),
+              no: t("printBoard.no"),
+              type: (id) => t(`sections.names.${id}`, { defaultValue: t(`matter.${id}`, { defaultValue: id }) }),
+            });
+            blob = new Blob([toCsv(rows, i18n.language)], { type: "text/csv;charset=utf-8" });
+          } else {
+            const zip = await itemsZip(full, docs(), { format: itemFormat, layout, labels: { ...labels, picture: t("export.labels.picture", { lng: lang }) } });
+            blob = new Blob([part(zip)], { type: "application/zip" });
+          }
+        } else if (current.id === "latex") {
+          const { toLatex } = await import("../export/latex");
+          const book = toLatex(full, layout, labels);
+          const name = fileName(full.title, "tex");
+          // With pictures, the file and its folder of images travel together.
+          if (Object.keys(book.files).length) {
+            const { strToU8, zipSync } = await import("fflate");
+            blob = new Blob([part(zipSync({ [name]: strToU8(book.tex), ...book.files }))], { type: "application/zip" });
+          } else blob = new Blob([book.tex], { type: "text/x-tex;charset=utf-8" });
+        } else if (otherScript && (current.id === "pdf" || current.id === "docx")) {
+          const own = {
+            writtenBy: labels.writtenBy,
+            contd: labels.contd,
+            cast: t("export.labels.script.cast", { lng: lang }),
+            sound: t("export.labels.script.sound", { lng: lang }),
+            music: t("export.labels.script.music", { lng: lang }),
+            panel: t("export.labels.script.panel", { lng: lang }),
+            page: t("export.labels.script.page", { lng: lang }),
+            panels: (n: number) => t("export.labels.script.panels", { count: n, lng: lang }),
+            duration: (time: string) => t("export.labels.script.duration", { time, lng: lang }),
+          };
+          if (current.id === "pdf") {
+            const { scriptPdf } = await import("../export/scriptPdf");
+            blob = new Blob([part(await scriptPdf(full, { paper, titlePage, labels: own }))], { type: "application/pdf" });
+          } else {
+            const { scriptDocx } = await import("../export/scriptDocx");
+            blob = await scriptDocx(full, { paper, titlePage, labels: own });
+          }
+        } else if (current.id === "pdf" && kind === "screenplay") {
           const { screenplayPdf } = await import("../export/screenplayPdf");
           blob = new Blob([part(await screenplayPdf(full, { paper: production?.lock?.paper ?? paper, titlePage, sceneNumbers, labels, production, onlyRevised: onlyRevised && !!production?.revisions?.length }))], { type: "application/pdf" });
         } else if (current.id === "pdf") {
@@ -144,6 +239,22 @@ export function ExportDialog({ open, onClose, source, docs, author, onAuthor, pr
         } else if (current.id === "docx") {
           const { manuscriptDocx } = await import("../export/docx");
           blob = await manuscriptDocx(full, layout, labels, coverPage ? await cover?.() : undefined);
+        } else if (current.id === "odt") {
+          const { toOdt } = await import("../export/odt");
+          blob = new Blob([part(await toOdt(full, layout, labels, coverPage ? await cover?.() : undefined))], { type: "application/vnd.oasis.opendocument.text" });
+        } else if (current.id === "html") {
+          const { toHtml } = await import("../export/html");
+          const lang = full.language;
+          const html = toHtml(
+            full,
+            ebook,
+            { contents: t("export.labels.contents", { lng: lang }), start: t("export.labels.start", { lng: lang }), cover: t("export.labels.cover", { lng: lang }) },
+            await cover?.(),
+          );
+          blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        } else if (current.id === "txt") {
+          const { toPlainText } = await import("../export/plainText");
+          blob = new Blob([toPlainText(full, { picture: t("export.labels.picture", { lng: full.language }) })], { type: "text/plain;charset=utf-8" });
         } else if (current.id === "epub") {
           const { toEpub } = await import("../export/epub");
           blob = new Blob(
@@ -162,12 +273,13 @@ export function ExportDialog({ open, onClose, source, docs, author, onAuthor, pr
         } else {
           const { toFdx, toFountain, toMarkdown } = await import("../export/text");
           const s =
-            current.id === "fdx" ? toFdx(full, labels) : current.id === "fountain" ? toFountain(full, docs(), labels) : toMarkdown(full, docs());
+            current.id === "fdx" ? toFdx(full, labels) : current.id === "fountain" ? toFountain(full, docs(), labels) : toMarkdown(full, docs(), current.id === "mmd" ? "multimarkdown" : "markdown");
           blob = new Blob([s], { type: current.id === "fdx" ? "application/xml" : "text/plain" });
         }
         if (!alive) return;
-        const isPdf = blob.type === "application/pdf";
-        const isText = blob.type.startsWith("text/") || blob.type === "application/xml";
+        // The HTML book shows as a page, like the PDF; other text formats as their text.
+        const isPdf = blob.type === "application/pdf" || blob.type.startsWith("text/html");
+        const isText = !isPdf && (blob.type.startsWith("text/") || blob.type === "application/xml");
         setPreview((old) => {
           if (old?.url) URL.revokeObjectURL(old.url);
           return { blob, url: isPdf ? URL.createObjectURL(blob) : undefined };
@@ -188,11 +300,11 @@ export function ExportDialog({ open, onClose, source, docs, author, onAuthor, pr
       window.clearTimeout(id);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, full, current.id, layout, ebook, paper, titlePage, sceneNumbers, labels, coverPage, production, onlyRevised]);
+  }, [open, full, current.id, layout, ebook, paper, titlePage, sceneNumbers, labels, coverPage, production, onlyRevised, itemFormat]);
 
-  const usesStandard = kind !== "screenplay" && (current.id === "pdf" || current.id === "docx");
+  const usesStandard = kind !== "screenplay" && (current.id === "pdf" || current.id === "docx" || current.id === "odt" || current.id === "latex");
   const usesPaper = kind === "screenplay" && (current.id === "pdf" || current.id === "docx" || current.id === "storyboard");
-  const name = full ? fileName(current.id === "storyboard" ? `${full.title} – storyboard` : full.title, current.ext) : "";
+  const name = full ? fileName(current.id === "storyboard" ? `${full.title} – storyboard` : full.title, current.id === "latex" && preview?.blob.type === "application/zip" ? "zip" : current.ext) : "";
 
   return (
     <dialog
@@ -204,7 +316,7 @@ export function ExportDialog({ open, onClose, source, docs, author, onAuthor, pr
       <div className="flex h-full flex-col">
         <header className="flex items-start gap-3 border-b border-rule px-6 pt-5 pb-4">
           <div className="mr-auto">
-            <h2 id="export-title" className="font-display text-[21px] font-medium">
+            <h2 id="export-title" className="text-[21px] font-medium">
               {t("export.title")}
             </h2>
             <p className="mt-0.5 text-[13px] text-graphite">{t(`export.intro.${kind}`)}</p>
@@ -218,8 +330,9 @@ export function ExportDialog({ open, onClose, source, docs, author, onAuthor, pr
           <div className="min-h-0 overflow-y-auto border-r border-rule bg-chrome px-4 py-4">
             <div role="radiogroup" aria-label={t("export.format")} className="space-y-1">
               {list.map((f) => (
+                <div key={f.id}>
+                {f.id === "items" && <p className="px-2.5 pt-3 pb-1 text-[12.5px] font-semibold text-graphite">{t("export.byItem")}</p>}
                 <button
-                  key={f.id}
                   type="button"
                   role="radio"
                   aria-checked={current.id === f.id}
@@ -230,10 +343,15 @@ export function ExportDialog({ open, onClose, source, docs, author, onAuthor, pr
                 >
                   <f.icon size={16} className="mt-0.5 shrink-0 text-graphite" aria-hidden />
                   <span>
-                    <span className="block text-[14px] font-medium">{t(`export.formats.${kind}.${f.id}.name`)}</span>
-                    <span className="block text-[12.5px] leading-snug text-graphite">{t(`export.formats.${kind}.${f.id}.hint`)}</span>
+                    <span className="block text-[14px] font-medium">{t(`export.formats.${["items", "opml", "csv", "mmd", "latex"].includes(f.id) ? "other" : kind}.${f.id}.name`)}</span>
+                    <span className="block text-[12.5px] leading-snug text-graphite">
+                      {otherScript && (f.id === "pdf" || f.id === "docx" || f.id === "fountain")
+                        ? t(f.id === "pdf" && src?.ownScript ? "ownScript.pdfHint" : f.id === "pdf" ? `export.scriptHints.pdf.${otherScript}` : f.id === "docx" ? "export.scriptHints.docx" : "export.scriptHints.fountain")
+                        : t(`export.formats.${["items", "opml", "csv", "mmd", "latex"].includes(f.id) ? "other" : kind}.${f.id}.hint`)}
+                    </span>
                   </span>
                 </button>
+                </div>
               ))}
             </div>
 
@@ -248,13 +366,26 @@ export function ExportDialog({ open, onClose, source, docs, author, onAuthor, pr
                 />
               </label>
 
-              {usesStandard && <PrintLayoutEditor layout={layout} onChange={onPrintLayout} />}
-              {current.id === "epub" && <EpubLayoutEditor layout={ebook} onChange={onEpubLayout} />}
+              {usesStandard && <PrintLayoutEditor layout={layout} onChange={onPrintLayout} missingFonts={current.id === "pdf" ? missingFonts : []} />}
+              {(current.id === "epub" || current.id === "html") && <EpubLayoutEditor layout={ebook} onChange={onEpubLayout} />}
+              {current.id === "items" && kind !== "screenplay" && (
+                <div>
+                  <p className="mb-1 text-[12.5px] font-semibold text-graphite">{t("export.itemFormat")}</p>
+                  <Segmented value={itemFormat} onChange={setItemFormat} options={itemFormats.map((f) => ({ value: f, label: t(`export.itemFormats.${f}`) }))} />
+                </div>
+              )}
+              {kind !== "screenplay" && !aboutItems(current.id) && (
+                <>
+                  <SectionsEditor value={sections ?? []} onChange={(s) => onPrintLayout({ ...layout, sections: s.length ? s : undefined })} />
+                  <ReplacementsEditor value={replacements ?? []} onChange={(r) => onPrintLayout({ ...layout, replacements: r })} />
+                  <PlaceholdersList />
+                </>
+              )}
 
               {usesPaper && (
                 <div>
                   <p className="mb-1 text-[12.5px] font-semibold text-graphite">{t("export.paper")}</p>
-                  {kind === "screenplay" && current.id === "pdf" && production?.lock ? (
+                  {script === "film" && current.id === "pdf" && production?.lock ? (
                     <p className="text-[13px] text-graphite">{t("export.paperLocked", { paper: t(`export.papers.${production.lock.paper}`) })}</p>
                   ) : (
                     <Segmented
@@ -272,11 +403,11 @@ export function ExportDialog({ open, onClose, source, docs, author, onAuthor, pr
                     <input type="checkbox" checked={titlePage} onChange={(e) => setTitlePage(e.target.checked)} className="accent-pencil-blue" />
                     {t("export.titlePage")}
                   </label>
-                  <label className="flex items-center gap-2">
+                  {!otherScript && <label className="flex items-center gap-2">
                     <input type="checkbox" checked={sceneNumbers} onChange={(e) => setSceneNumbers(e.target.checked)} className="accent-pencil-blue" />
                     {t("export.sceneNumbers")}
-                  </label>
-                  {current.id === "pdf" && !!production?.revisions?.length && (
+                  </label>}
+                  {!otherScript && current.id === "pdf" && !!production?.revisions?.length && (
                     <label className="flex items-center gap-2">
                       <input type="checkbox" checked={onlyRevised} onChange={(e) => setOnlyRevised(e.target.checked)} className="accent-pencil-blue" />
                       {t("export.onlyRevised")}
@@ -302,7 +433,7 @@ export function ExportDialog({ open, onClose, source, docs, author, onAuthor, pr
               </p>
             )}
             {error && <p className="p-6 text-pencil-red">{t("export.failed")}</p>}
-            {!error && preview?.url && <iframe title={t("export.preview")} src={`${preview.url}#view=FitH&toolbar=0`} className="h-full w-full border-0" />}
+            {!error && preview?.url && <iframe ref={frame} title={t("export.preview")} src={preview.blob.type === "application/pdf" ? `${preview.url}#view=FitH&toolbar=0` : preview.url} className="h-full w-full border-0" />}
             {!error && preview?.text !== undefined && (
               <pre className="h-full overflow-auto bg-paper px-6 py-5 font-['Courier_Prime',monospace] text-[13px] leading-snug whitespace-pre-wrap">{preview.text}</pre>
             )}
@@ -317,7 +448,50 @@ export function ExportDialog({ open, onClose, source, docs, author, onAuthor, pr
 
         <footer className="flex flex-wrap items-center gap-4 border-t border-rule px-6 py-3">
           <span className="truncate font-mono text-[12.5px] text-graphite">{name}</span>
+          {gdocs && gdocs !== "busy" && (
+            <span role="status" className={`text-[13px] ${gdocs === "failed" ? "text-pencil-red" : "text-graphite"}`}>
+              {t(gdocs === "failed" ? "export.googleFailed" : "export.googleOpened")}
+            </span>
+          )}
           <div className="ml-auto flex gap-2">
+            {current.id === "docx" && (
+              <button
+                type="button"
+                disabled={!preview || busy || error || gdocs === "busy"}
+                title={t("export.googleHint")}
+                onClick={async () => {
+                  if (!preview || !full) return;
+                  setGdocs("busy");
+                  try {
+                    const { sendToGoogleDocs } = await import("../connectors/google");
+                    const { openUrl } = await import("../publish/handoff");
+                    const url = await sendToGoogleDocs(full.title, preview.blob, i18n.language);
+                    if (!url) return setGdocs(null);
+                    await openUrl(url);
+                    setGdocs("opened");
+                  } catch (e) {
+                    console.error(e);
+                    setGdocs("failed");
+                  }
+                }}
+                className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13.5px] hover:bg-desk-deep disabled:opacity-40"
+              >
+                {gdocs === "busy" ? <LoaderCircle size={14} className="animate-spin" aria-hidden /> : <Cloud size={14} aria-hidden />}
+                {t("export.google")}
+              </button>
+            )}
+            {current.id === "pdf" && (
+              <button
+                type="button"
+                disabled={!preview || busy || error}
+                title={isDesktop() ? t("export.printHint") : undefined}
+                onClick={() => preview && void printPdf(preview.blob, name, frame.current).catch((e) => (console.error(e), setError(true)))}
+                className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13.5px] hover:bg-desk-deep disabled:opacity-40"
+              >
+                <Printer size={14} aria-hidden />
+                {t("export.print")}
+              </button>
+            )}
             <button type="button" onClick={onClose} className="rounded-md px-3 py-1.5 text-[13.5px] hover:bg-desk-deep">
               {t("export.cancel")}
             </button>

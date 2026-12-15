@@ -4,6 +4,9 @@
  * Presets are only starting points; changing anything makes the layout "custom".
  */
 
+import type { SectionType } from "../project/sections";
+import type { Replacement } from "./source";
+
 export type FontId = "literata" | "garamond" | "quattro" | "courier";
 export const fontIds: FontId[] = ["literata", "garamond", "quattro", "courier"];
 /** Names as Word and the browser know them. */
@@ -57,7 +60,31 @@ export interface PrintLayout {
   titlePage: boolean;
   /** Written after the last line ("END", "FINE"), or empty. */
   end: string;
+  /** Choices added later: layouts saved before them have none. */
+  /** A table of contents before the text. */
+  toc?: boolean;
+  /** Parts (folders that hold chapters) on a page of their own; unset, they start as chapters do. */
+  partPage?: boolean;
+  /** The title of every scene, above its text. */
+  sceneTitles?: boolean;
+  /** Fonts, sizes, colours and spacing from the writer's styles; unset, yes except in a typewriter manuscript. */
+  textStyles?: boolean;
+  /** Find and replace on the way out, for every prose format. Not part of a preset. */
+  replacements?: Replacement[];
+  /** The project's section types and how each is set, for every prose format. Not part of a preset. */
+  sections?: SectionType[];
 }
+
+/** A preset in place of this layout: what belongs to the book and not to the model stays. */
+export const withPreset = (l: PrintLayout, id: PresetId): PrintLayout => ({
+  ...structuredClone(presets[id]),
+  ...(l.replacements && { replacements: l.replacements }),
+  ...(l.sections && { sections: l.sections }),
+});
+
+/** Whether the text keeps the writer's fonts, sizes, colours and spacing. A manuscript in Courier has rules of its own. */
+export const keepsTextStyles = (l: PrintLayout) => l.textStyles ?? !monospace(l.font);
+export const partOwnPage = (l: PrintLayout) => l.partPage ?? l.chapter.start !== "continue";
 
 export type PresetId = "cartella" | "shunn" | "book-14x21" | "pocket" | "a5" | "reading";
 export const presetIds: PresetId[] = ["cartella", "shunn", "book-14x21", "pocket", "a5", "reading"];
@@ -164,7 +191,8 @@ export const pageSizes = [
 
 /** Which preset a layout still matches, or null when the writer has changed it. */
 export function presetOf(l: PrintLayout): PresetId | null {
-  return presetIds.find((id) => JSON.stringify(presets[id]) === JSON.stringify(l)) ?? null;
+  const { replacements: _, sections: _s, ...own } = l;
+  return presetIds.find((id) => JSON.stringify(presets[id]) === JSON.stringify(own)) ?? null;
 }
 
 /* ---------- Ebook ---------- */
@@ -181,6 +209,9 @@ export interface EpubLayout {
   /** A large first letter at the start of each chapter. */
   dropCap: boolean;
   sceneBreak: string;
+  sceneTitles?: boolean;
+  /** Fonts, colours and relative sizes from the writer's styles; unset, yes. */
+  textStyles?: boolean;
 }
 
 export const epubDefault: EpubLayout = {

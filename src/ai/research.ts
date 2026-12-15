@@ -1,6 +1,8 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { ollamaGenerate } from "./ollama";
 import { languageName } from "./local";
+import { netFetch } from "../desktop/http";
+import { isDesktop } from "../desktop/tauriFs";
 
 /**
  * The researcher: one question, several agents, answers side by side with their sources.
@@ -31,6 +33,7 @@ export const defaultAgentModels: Record<string, string> = {
   deepseek: "deepseek-chat",
   qwen: "qwen-plus",
   kimi: "kimi-latest",
+  github: "openai/gpt-4.1",
   custom: "",
 };
 
@@ -47,6 +50,16 @@ Answer in ${languageName(lang)}, in at most 120 words, plain prose.
 Say clearly what is certain and what is not; when you do not know, say so.
 Prefer reputable and primary sources and cite them.
 Never write fiction, scenes, dialogue or text for the novel.`;
+
+/** The service refuses calls from a web page (no CORS headers): it works only in the desktop app. */
+export class DesktopOnlyError extends Error {
+  constructor() {
+    super("desktop only");
+  }
+}
+
+/** Research agents that the browser cannot reach. */
+export const desktopOnlyAgents = new Set(["github"]);
 
 export class MissingKeyError extends Error {
   constructor() {
@@ -73,8 +86,10 @@ export class HttpError extends Error {
   }
 }
 
-async function postJson(url: string, body: unknown, headers: Record<string, string>, signal?: AbortSignal) {
-  const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body), signal });
+type Send = (url: string, init?: RequestInit) => Promise<Response>;
+
+async function postJson(url: string, body: unknown, headers: Record<string, string>, signal?: AbortSignal, send: Send = (u, i) => fetch(u, i)) {
+  const r = await send(url, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body), signal });
   if (!r.ok) throw new HttpError(r.status, await r.text());
   return r.json();
 }
@@ -164,10 +179,11 @@ async function askGeminiChain(question: string, key: string, model: string, o: A
 }
 
 /** What went wrong, in words the writer can act on. Never the provider's raw error. */
-export type ResearchErrorKind = "missing-key" | "quota" | "key" | "model" | "network" | "server" | "other";
+export type ResearchErrorKind = "missing-key" | "quota" | "key" | "model" | "network" | "server" | "desktop" | "other";
 
 export function errorKind(e: unknown): ResearchErrorKind {
   if (e instanceof MissingKeyError) return "missing-key";
+  if (e instanceof DesktopOnlyError) return "desktop";
   if (e instanceof DOMException && e.name === "AbortError") return "other";
   // fetch rejects with a TypeError when the network or CORS blocks the call.
   if (e instanceof TypeError) return "network";
@@ -176,6 +192,7 @@ export function errorKind(e: unknown): ResearchErrorKind {
   if (status === 401 || status === 403) return "key";
   if (status === 400 && /api[_ ]?key/i.test(String((e as Error).message))) return "key";
   if (status === 404) return "model";
+  if ((status === 400 || status === 422) && /unknown[_ ]model|model.{0,40}(not (found|supported|available)|does not exist)/i.test(String((e as Error).message))) return "model";
   if (status >= 500) return "server";
   return "other";
 }
@@ -216,14 +233,31 @@ async function askCompatible(agent: string, question: string, key: string, model
   return { text: text.replace(/\[\d+\]/g, "").trim(), sources: uniq(sources), by: data.model ?? model };
 }
 
+/**
+ * GitHub Models: free and rate-limited for any GitHub account (higher limits with a Copilot plan),
+ * OpenAI chat API, a fine-grained token with "Models: read". It sends no CORS headers, so a web page
+ * cannot call it: the desktop app sends the request from its own process.
+ */
+export const GITHUB_MODELS_URL = "https://models.github.ai/inference";
+const githubHeaders = { accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28" };
+
 /** Any server that speaks the OpenAI chat API: LM Studio, llama.cpp, vLLM, a provider not listed here. No web search. */
-async function askCustom(question: string, url: string, key: string, model: string, lang: string, signal?: AbortSignal): Promise<ResearchAnswer> {
+async function askCustom(
+  question: string,
+  url: string,
+  key: string,
+  model: string,
+  lang: string,
+  signal?: AbortSignal,
+  extra: { headers?: Record<string, string>; send?: Send } = {},
+): Promise<ResearchAnswer> {
   const base = url.trim().replace(/\/+$/, "").replace(/\/chat\/completions$/, "");
   const data = await postJson(
     `${base}/chat/completions`,
     { model, messages: [{ role: "system", content: `${researchSystem(lang)}\nYou cannot browse the web: say so when the answer needs checking.` }, { role: "user", content: question }] },
-    key ? { authorization: `Bearer ${key}` } : {},
+    { ...(key ? { authorization: `Bearer ${key}` } : {}), ...extra.headers },
     signal,
+    extra.send,
   );
   return { text: String(data.choices?.[0]?.message?.content ?? "").trim(), sources: [], by: data.model ?? model, unverified: true };
 }
@@ -253,12 +287,14 @@ export async function askAgent(agent: string, question: string, o: AskOptions): 
     if (!o.customUrl?.trim() || !model) throw new MissingKeyError();
     return askCustom(question, o.customUrl, o.keys.custom?.trim() ?? "", model, o.lang, o.signal);
   }
+  if (desktopOnlyAgents.has(agent) && !isDesktop()) throw new DesktopOnlyError();
   const key = o.keys[agent]?.trim();
   if (!key) throw new MissingKeyError();
   const model = o.models[agent]?.trim() || defaultAgentModels[agent];
   if (agent === "claude") return askClaude(question, key, model, o.lang, o.signal);
   if (agent === "gemini") return askGeminiChain(question, key, model, o);
   if (agent === "gpt") return askOpenAi(question, key, model, o.lang, o.signal);
+  if (agent === "github") return askCustom(question, GITHUB_MODELS_URL, key, model, o.lang, o.signal, { headers: githubHeaders, send: netFetch });
   if (agent in openAiCompatible) return askCompatible(agent, question, key, model, o.lang, o.signal);
   throw new Error(`unknown agent ${agent}`);
 }

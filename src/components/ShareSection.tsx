@@ -82,7 +82,7 @@ export function ShareSection({ settings, title, language, suggestion, onSetup }:
             rows={isBlog ? 8 : 4}
             aria-label={t("share.text")}
             placeholder={t("share.placeholder")}
-            className="w-full rounded-md border border-rule bg-paper px-2.5 py-1.5 font-book text-[14px] focus:border-pencil-blue focus:outline-none"
+            className="w-full rounded-md border border-rule bg-paper px-2.5 py-1.5 text-[14px] focus:border-pencil-blue focus:outline-none"
           />
           <div className="flex flex-wrap items-center gap-2">
             <button

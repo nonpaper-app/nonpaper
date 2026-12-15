@@ -1,20 +1,25 @@
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, Plus, X } from "lucide-react";
 import { Menu } from "./Menu";
 import {
   fontIds,
   fontNames,
+  keepsTextStyles,
   monospace,
+  partOwnPage,
   pageSizes,
   presetIds,
   presetOf,
-  presets,
+  withPreset,
   sceneBreaks,
   type EpubLayout,
   type FontId,
   type PrintLayout,
 } from "../export/layout";
+import type { Replacement } from "../export/source";
+import { placeholders, placeholderTag } from "../export/placeholders";
+import { isBuiltInSection, sectionLevels, sectionTypesOf, type SectionType } from "../project/sections";
 
 /* ---------- Small controls, compact enough for the side panel ---------- */
 
@@ -182,9 +187,161 @@ function BreakChoice({ value, onChange }: { value: string; onChange: (s: string)
   );
 }
 
+/** Who sets the type: the writer's styles in the text, or the layout alone. */
+function TypeSource({ styles, onChange, hint }: { styles: boolean; onChange: (v: boolean) => void; hint?: string }) {
+  const { t } = useTranslation();
+  return (
+    <div>
+      <p className="mb-1 text-[13px]">{t("layout.look")}</p>
+      <Seg
+        label={t("layout.look")}
+        value={styles ? "text" : "layout"}
+        onChange={(v) => onChange(v === "text")}
+        options={[
+          { value: "text", label: t("layout.lookText") },
+          { value: "layout", label: t("layout.lookLayout") },
+        ]}
+      />
+      <p className="mt-1 text-[12px] leading-snug text-graphite">{hint ?? t(styles ? "layout.lookTextHint" : "layout.lookLayoutHint")}</p>
+    </div>
+  );
+}
+
+const pairInput = "w-full min-w-0 rounded-md bg-paper px-1.5 py-0.5 text-[13px] shadow-[0_0_0_1px_var(--color-rule)] focus:outline-none focus:shadow-[0_0_0_1.5px_var(--color-pencil-blue)]";
+
+/** Find and replace on the way out; the project's text is never touched. */
+export function ReplacementsEditor({ value, onChange }: { value: Replacement[]; onChange: (r: Replacement[]) => void }) {
+  const { t } = useTranslation();
+  const set = (i: number, patch: Partial<Replacement>) => onChange(value.map((r, k) => (k === i ? { ...r, ...patch } : r)));
+  return (
+    <Group title={t("layout.replacements")}>
+      <p className="text-[12px] leading-snug text-graphite">{t("layout.replacementsHint")}</p>
+      {value.map((r, i) => (
+        <div key={i} className="flex items-center gap-1.5">
+          <input value={r.find} onChange={(e) => set(i, { find: e.target.value })} aria-label={t("layout.find")} placeholder={t("layout.find")} className={pairInput} />
+          <input value={r.replace} onChange={(e) => set(i, { replace: e.target.value })} aria-label={t("layout.replaceWith")} placeholder={t("layout.replaceWith")} className={pairInput} />
+          <button type="button" onClick={() => onChange(value.filter((_, k) => k !== i))} title={t("layout.removeReplacement")} aria-label={t("layout.removeReplacement")} className="shrink-0 rounded p-0.5 text-graphite hover:bg-desk-deep hover:text-ink">
+            <X size={13} aria-hidden />
+          </button>
+        </div>
+      ))}
+      <button type="button" onClick={() => onChange([...value, { find: "", replace: "" }])} className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[13px] hover:bg-desk-deep">
+        <Plus size={13} aria-hidden />
+        {t("layout.addReplacement")}
+      </button>
+    </Group>
+  );
+}
+
+type Auto = "auto" | "yes" | "no";
+const toAuto = (v: boolean | undefined): Auto => (v === undefined ? "auto" : v ? "yes" : "no");
+const fromAuto = (v: Auto) => (v === "auto" ? undefined : v === "yes");
+
+/** The project's section types: what each is, and how the book sets it where the writer wants something else than the layout. */
+export function SectionsEditor({ value, onChange }: { value: SectionType[]; onChange: (s: SectionType[]) => void }) {
+  const { t } = useTranslation();
+  const types = sectionTypesOf(value);
+  const set = (id: string, patch: Partial<SectionType>) => {
+    const next = types.map((s) => (s.id === id ? { ...s, ...patch } : s));
+    // The three every project has are kept only when the writer chose something for them.
+    onChange(next.filter((s) => !isBuiltInSection(s.id) || s.title !== undefined || s.page !== undefined || s.separator !== undefined));
+  };
+  const choice = (label: string, now: boolean | undefined, change: (v: boolean | undefined) => void) => (
+    <Row label={label}>
+      <Seg label={label} value={toAuto(now)} onChange={(v) => change(fromAuto(v))} options={(["auto", "yes", "no"] as const).map((v) => ({ value: v, label: t(`sections.${v}`) }))} />
+    </Row>
+  );
+  return (
+    <Group title={t("sections.title")}>
+      <p className="text-[12px] leading-snug text-graphite">{t("sections.hint")}</p>
+      {types.map((s) => {
+        const own = !isBuiltInSection(s.id);
+        const name = s.name || t(`sections.names.${s.id}`, { defaultValue: t("sections.unnamed") });
+        return (
+          <details key={s.id} className="rounded-md bg-paper px-2 py-1 shadow-[0_0_0_1px_var(--color-rule)]">
+            <summary className="cursor-pointer text-[13px] font-medium">{name}</summary>
+            <div className="space-y-2 pt-2 pb-1">
+              {own && (
+                <>
+                  <div className="flex items-center gap-1.5">
+                    <input value={s.name ?? ""} onChange={(e) => set(s.id, { name: e.target.value })} aria-label={t("sections.name")} placeholder={t("sections.name")} className={pairInput} />
+                    <button type="button" onClick={() => onChange(value.filter((x) => x.id !== s.id))} title={t("sections.remove", { name })} aria-label={t("sections.remove", { name })} className="shrink-0 rounded p-0.5 text-graphite hover:bg-desk-deep hover:text-ink">
+                      <X size={13} aria-hidden />
+                    </button>
+                  </div>
+                  <Row label={t("sections.like")}>
+                    <Seg label={t("sections.like")} value={s.like} onChange={(like) => set(s.id, { like })} options={sectionLevels.map((l) => ({ value: l, label: t(`sections.names.${l}`) }))} />
+                  </Row>
+                </>
+              )}
+              {choice(t("sections.showTitle"), s.title, (title) => set(s.id, { title }))}
+              {choice(t("sections.newPage"), s.page, (page) => set(s.id, { page }))}
+              <div>
+                <p className="mb-1 text-[13px]">{t("sections.separator")}</p>
+                <div role="radiogroup" aria-label={t("sections.separator")} className="flex flex-wrap gap-1">
+                  {[undefined, ...sceneBreaks].map((b) => (
+                    <button
+                      key={b ?? "auto"}
+                      type="button"
+                      role="radio"
+                      aria-checked={s.separator === b}
+                      onClick={() => set(s.id, { separator: b })}
+                      className={`min-w-9 rounded px-2 py-0.5 text-[13px] ${s.separator === b ? "bg-ink text-paper" : "bg-paper shadow-[0_0_0_1px_var(--color-rule)] hover:bg-desk-deep"}`}
+                    >
+                      {b === undefined ? t("sections.auto") : b || t("layout.blankLine")}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </details>
+        );
+      })}
+      <button
+        type="button"
+        onClick={() => onChange([...value, { id: `section-${Date.now().toString(36)}`, name: t("sections.newName"), like: "scene" }])}
+        className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[13px] hover:bg-desk-deep"
+      >
+        <Plus size={13} aria-hidden />
+        {t("sections.add")}
+      </button>
+    </Group>
+  );
+}
+
+/** The words that become something else in the book, to copy into the text. */
+export function PlaceholdersList() {
+  const { t } = useTranslation();
+  const [copied, setCopied] = useState<string | null>(null);
+  return (
+    <Group title={t("placeholders.title")}>
+      <p className="text-[12px] leading-snug text-graphite">{t("placeholders.hint")}</p>
+      <details>
+        <summary className="cursor-pointer text-[13px]">{t("placeholders.show")}</summary>
+        <ul className="mt-1">
+          {placeholders.map((p) => (
+            <li key={p}>
+              <button
+                type="button"
+                title={t("placeholders.copy")}
+                onClick={() => void navigator.clipboard?.writeText(placeholderTag(p)).then(() => setCopied(p), () => setCopied(null))}
+                className="flex w-full items-baseline gap-2 rounded-md px-1 py-0.5 text-left hover:bg-desk-deep"
+              >
+                <code className="shrink-0 font-mono text-[12px]">{placeholderTag(p)}</code>
+                <span className="ml-auto text-right text-[12px] text-graphite">{copied === p ? t("placeholders.copied") : t(`placeholders.names.${p.replace(":", "-")}`)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </Group>
+  );
+}
+
 /* ---------- Print: PDF and Word ---------- */
 
-export function PrintLayoutEditor({ layout, onChange }: { layout: PrintLayout; onChange: (l: PrintLayout) => void }) {
+/** `missingFonts`: fonts of the computer used in the text, which a PDF cannot carry. */
+export function PrintLayoutEditor({ layout, onChange, missingFonts = [] }: { layout: PrintLayout; onChange: (l: PrintLayout) => void; missingFonts?: string[] }) {
   const { t } = useTranslation();
   const preset = presetOf(layout);
   const set = <K extends keyof PrintLayout>(k: K, v: PrintLayout[K]) => onChange({ ...layout, [k]: v });
@@ -215,7 +372,8 @@ export function PrintLayoutEditor({ layout, onChange }: { layout: PrintLayout; o
                   role="menuitemradio"
                   aria-checked={preset === id}
                   onClick={() => {
-                    onChange(structuredClone(presets[id]));
+                    // The replacements and the section types are the book's, not the model's: they stay.
+                    onChange(withPreset(layout, id));
                     close();
                   }}
                   className={`${menuItem} items-start`}
@@ -311,6 +469,12 @@ export function PrintLayoutEditor({ layout, onChange }: { layout: PrintLayout; o
             )}
           </>
         )}
+        <TypeSource styles={keepsTextStyles(layout)} onChange={(v) => set("textStyles", v)} />
+        {keepsTextStyles(layout) && missingFonts.length > 0 && (
+          <p role="note" className="text-[12px] leading-snug text-pencil-red">
+            {t("layout.missingFonts", { fonts: missingFonts.join(", "), font: fontNames[layout.font], count: missingFonts.length })}
+          </p>
+        )}
       </Group>
 
       <Group title={t("layout.text")}>
@@ -354,10 +518,12 @@ export function PrintLayoutEditor({ layout, onChange }: { layout: PrintLayout; o
           ]}
         />
         <Toggle on={layout.chapter.uppercase} onChange={(v) => set("chapter", { ...layout.chapter, uppercase: v })} label={t("layout.uppercase")} />
+        <Toggle on={partOwnPage(layout)} onChange={(v) => set("partPage", v)} label={t("layout.partPage")} />
       </Group>
 
       <Group title={t("layout.sceneBreak")}>
         <BreakChoice value={layout.sceneBreak} onChange={(v) => set("sceneBreak", v)} />
+        <Toggle on={!!layout.sceneTitles} onChange={(v) => set("sceneTitles", v)} label={t("layout.sceneTitles")} />
       </Group>
 
       <Group title={t("layout.pages")}>
@@ -424,6 +590,7 @@ export function PrintLayoutEditor({ layout, onChange }: { layout: PrintLayout; o
           </Menu>
         </Row>
         <Toggle on={layout.titlePage} onChange={(v) => set("titlePage", v)} label={t("layout.titlePage")} />
+        <Toggle on={!!layout.toc} onChange={(v) => set("toc", v)} label={t("layout.toc")} />
         <Row label={t("layout.end")}>
           <input
             value={layout.end}
@@ -453,6 +620,7 @@ export function EpubLayoutEditor({ layout, onChange }: { layout: EpubLayout; onC
         <Row label={t("layout.lineHeight")}>
           <Num label={t("layout.lineHeight")} value={layout.lineHeight} step={0.05} min={1} max={2.4} unit="×" onChange={(v) => set("lineHeight", v)} />
         </Row>
+        <TypeSource styles={layout.textStyles ?? true} onChange={(v) => set("textStyles", v)} />
       </Group>
       <Group title={t("layout.text")}>
         <Seg
@@ -494,6 +662,7 @@ export function EpubLayoutEditor({ layout, onChange }: { layout: EpubLayout; onC
       </Group>
       <Group title={t("layout.sceneBreak")}>
         <BreakChoice value={layout.sceneBreak} onChange={(v) => set("sceneBreak", v)} />
+        <Toggle on={!!layout.sceneTitles} onChange={(v) => set("sceneTitles", v)} label={t("layout.sceneTitles")} />
       </Group>
     </div>
   );

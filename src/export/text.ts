@@ -1,6 +1,9 @@
+import { forBook } from "../editor/comments";
 import { htmlToFountain } from "../screenplay/fountain";
 import { htmlToMarkdown } from "../project/format";
-import { allScenes, bibliography, plain, type ExportSource, type Run } from "./source";
+import { placed, replaceInHtml } from "./compile";
+import { placeholderValues, resolvePlaceholders, standings } from "./placeholders";
+import { allScenes, bibliography, bibliographyAt, plain, type ExportSource, type Run } from "./source";
 
 /** Plain-text exports: Final Draft (FDX), Fountain and Markdown. */
 
@@ -13,6 +16,7 @@ const fdxType = {
   parenthetical: "Parenthetical",
   dialogue: "Dialogue",
   transition: "Transition",
+  panel: "Action",
 } as const;
 
 const fdxText = (runs: Run[]) =>
@@ -28,7 +32,8 @@ export function toFdx(src: ExportSource, labels: { writtenBy: string }): string 
   const paras: string[] = [];
   for (const scene of allScenes(src)) {
     const ps = scene.paragraphs.filter((p) => plain(p));
-    if (ps[0]?.el !== "heading") paras.push(`<Paragraph Type="Scene Heading">${fdxText([{ text: scene.title.toUpperCase() }])}</Paragraph>`);
+    // The text of a folder has no heading of its own.
+    if (ps[0]?.el !== "heading" && scene.title) paras.push(`<Paragraph Type="Scene Heading">${fdxText([{ text: scene.title.toUpperCase() }])}</Paragraph>`);
     // Dual dialogue: the speech before and the «dual» one go inside <DualDialogue>, as Final Draft writes it.
     let speechStart = -1;
     let dualOpen = false;
@@ -73,24 +78,64 @@ export function toFdx(src: ExportSource, labels: { writtenBy: string }): string 
 export function toFountain(src: ExportSource, docs: Record<string, string>, labels: { writtenBy: string }): string {
   const head = [`Title: ${src.title}`, ...(src.author ? [`Credit: ${labels.writtenBy}`, `Author: ${src.author}`] : [])].join("\n");
   const body = allScenes(src)
-    .map((s) => htmlToFountain(docs[s.id] ?? ""))
+    .map((s) => htmlToFountain(docs[s.id] ?? "", src.scriptFormat))
     .join("\n");
   return `${head}\n\n${body}`;
 }
 
-/** The novel as one Markdown file: chapters as headings, scenes split by a centred break. */
-export function toMarkdown(src: ExportSource, docs: Record<string, string>): string {
-  const out: string[] = [`# ${src.title}`];
-  if (src.author) out.push(`*${src.author}*`);
-  for (const ch of src.chapters) {
-    if (ch.title) out.push(`${"#".repeat(Math.min(6, ch.depth + 2))} ${ch.title}`);
-    ch.scenes.forEach((s, i) => {
-      if (i > 0) out.push("* * *");
-      out.push(htmlToMarkdown(docs[s.id] ?? "").trim());
-    });
+/** A mark as plain words: nothing in it is read as Markdown. */
+const literal = (s: string) => s.replace(/[\\`*_{}[\]#+\-.!>~]/g, "\\$&");
+
+/**
+ * The novel as one Markdown file: chapters as headings, scenes split by a centred break. MultiMarkdown has
+ * the title and author in its metadata (so chapters start at the first heading) and numbered notes.
+ */
+export function toMarkdown(source: ExportSource, docs: Record<string, string>, flavour: "markdown" | "multimarkdown" = "markdown", sceneTitles = false): string {
+  const mmd = flavour === "multimarkdown";
+  const at = standings(source.chapters);
+  const valuesOf = new Map(source.chapters.flatMap((c, i) => c.scenes.map((s) => [s.id, source.asTyped ? undefined : placeholderValues(source, at[i])] as const)));
+  const src = placed(source.asTyped ? source : resolvePlaceholders(source), sceneTitles);
+  const out: string[] = [];
+  const notes: string[] = [];
+  if (mmd) {
+    const line = (k: string, v: string) => (v ? `${k}: ${v.replace(/\s+/g, " ").trim()}\n` : "");
+    out.push(`${line("Title", src.title)}${line("Author", src.author)}${line("Language", src.language)}`.trim());
+  } else {
+    out.push(`# ${src.title}`);
+    if (src.author) out.push(`*${src.author}*`);
   }
-  // Notes are already ^[text] in the Markdown; the works cited close it.
+  /** A scene as Markdown; in MultiMarkdown its notes become [^1], with their text at the end. */
+  const body = (id: string) => {
+    let html = replaceInHtml(forBook(docs[id] ?? ""), src.replacements, valuesOf.get(id));
+    if (!mmd || !html.includes("data-note")) return htmlToMarkdown(html).trim();
+    const doc = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
+    for (const s of doc.body.querySelectorAll("sup[data-note]")) {
+      notes.push(`[^${notes.length + 1}]: ${(s.getAttribute("data-note") ?? "").replace(/\s+/g, " ")}`);
+      s.replaceWith(`\uE000${notes.length}\uE001`);
+    }
+    html = doc.body.innerHTML;
+    return htmlToMarkdown(html).trim().replace(/\uE000(\d+)\uE001/g, "[^$1]");
+  };
+  const top = mmd ? 1 : 2;
   const bib = bibliography(src, src.cited ?? []);
-  if (bib.length) out.push(`## ${src.noteLabels?.bibliography ?? "Bibliography"}`, ...bib);
-  return out.filter(Boolean).join("\n\n") + "\n";
+  const bibAt = bibliographyAt(src.chapters);
+  // Notes are already ^[text] in the Markdown; the works cited close the book, before the acknowledgements.
+  const writeBibliography = () => {
+    if (bib.length) out.push(`${"#".repeat(top)} ${src.noteLabels?.bibliography ?? "Bibliography"}`, ...bib);
+  };
+  const mark = (s?: string) => (s === undefined ? "* * *" : s ? literal(s) : "&nbsp;");
+  src.chapters.forEach((ch, ci) => {
+    if (ci === bibAt) writeBibliography();
+    // A page with no title (a dedication) is set off by a rule.
+    if (!ch.title && ci > 0 && (ch.matter || src.chapters[ci - 1].matter)) out.push("---");
+    else if (ci > 0 && (ch.separator !== undefined || ch.hidden)) out.push(mark(ch.separator));
+    if (ch.title) out.push(`${"#".repeat(Math.min(6, ch.depth + top))} ${ch.title}`);
+    ch.scenes.forEach((s, i) => {
+      if (i > 0 && (!s.titled || s.separator !== undefined)) out.push(mark(s.separator));
+      if (s.titled) out.push(`${"#".repeat(Math.min(6, ch.depth + top + 1))} ${s.title}`);
+      out.push(body(s.id));
+    });
+  });
+  if (bibAt === src.chapters.length) writeBibliography();
+  return [...out, notes.join("\n\n")].filter(Boolean).join("\n\n") + "\n";
 }

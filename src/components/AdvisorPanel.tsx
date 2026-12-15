@@ -121,7 +121,7 @@ export function AdvisorPanel({ sceneId, context, ollamaUrl, model, readsProject,
           ) : (
             <li key={i} className={`arrive border-l-2 pl-3 ${m.error ? "border-pencil-red" : "border-pencil-blue"}`}>
               <span className="text-[12.5px] font-semibold text-pencil-blue">{t(`advisor.personas.${m.from}`)}</span>
-              <p className="mt-0.5 font-book text-[14.5px] leading-relaxed whitespace-pre-wrap">
+              <p className="mt-0.5 text-[14.5px] leading-relaxed whitespace-pre-wrap">
                 {m.text || (m.pending && <span className="text-graphite italic">{t("advisor.thinking")}</span>)}
               </p>
               {m.by && <p className="mt-1 text-[11.5px] text-graphite/80">{t("proof.by", { model: m.by })}</p>}

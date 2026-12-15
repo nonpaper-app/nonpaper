@@ -1,6 +1,9 @@
+mod bridge;
 mod dictation;
+mod fonts;
 mod handoff;
 mod opened;
+mod outside;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -12,6 +15,7 @@ pub fn run() {
     .manage(dictation::Dictation::default())
     .manage(opened::Opened::default())
     .invoke_handler(tauri::generate_handler![
+      fonts::system_fonts,
       dictation::dictation_available,
       dictation::dictation_models,
       dictation::dictation_download,
@@ -20,7 +24,11 @@ pub fn run() {
       dictation::dictation_transcribe,
       handoff::calibre_add,
       handoff::reveal_file,
+      handoff::open_pdf,
+      outside::outside_pick,
+      outside::outside_open,
       opened::opened_projects,
+      bridge::bridge_listen,
     ])
     .setup(|app| {
       if cfg!(debug_assertions) {

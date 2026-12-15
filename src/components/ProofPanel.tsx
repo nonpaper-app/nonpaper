@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
-import { Check, Eye, Hourglass, LoaderCircle, Repeat2, SpellCheck, SpellCheck2, Undo2, X } from "lucide-react";
+import { Check, Eye, CheckCheck, Hourglass, LoaderCircle, Newspaper, Repeat2, SpellCheck, SpellCheck2, Undo2, X } from "lucide-react";
 import type { ProofSuggestion } from "../data/sample";
 
 export type ProofState = "open" | "accepted" | "kept" | "seen" | "gone";
-export type CheckKind = "spelling" | "proof" | "anachronism" | "repetition";
+export type CheckKind = "spelling" | "proof" | "anachronism" | "repetition" | "house";
 
 export interface ChecksState {
   busy: CheckKind | null;
@@ -25,11 +25,14 @@ interface Props {
   onRun: (kind: CheckKind) => void;
   onCancel: () => void;
   onSetupAi: () => void;
+  /** Accepts every open correction of the house style. */
+  onAcceptHouse: () => void;
+  onSetupHouse: () => void;
   /** Checks only make sense on a scene with text. */
   canRun: boolean;
 }
 
-const checkIcons = { spelling: SpellCheck2, proof: SpellCheck, anachronism: Hourglass, repetition: Repeat2 } as const;
+const checkIcons = { spelling: SpellCheck2, proof: SpellCheck, anachronism: Hourglass, repetition: Repeat2, house: Newspaper } as const;
 
 const kindColor = (p: ProofSuggestion) =>
   p.kind === "anachronism" ? "text-pencil-blue" : p.replacement !== undefined ? "text-pencil-red" : "text-graphite";
@@ -39,6 +42,7 @@ export function ProofPanel(props: Props) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language.startsWith("it") ? "it" : "en";
   const open = proofs.filter((p) => states[p.id] === "open").length;
+  const house = proofs.filter((p) => p.kind === "house" && p.replacement !== undefined && (states[p.id] ?? "open") === "open").length;
   const note = (p: ProofSuggestion) => (typeof p.note === "string" ? p.note : p.note[lang]);
 
   return (
@@ -46,7 +50,7 @@ export function ProofPanel(props: Props) {
       <div className="border-b border-rule p-4">
         <p className="text-[13px] text-graphite">{t("proof.intro")}</p>
         <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label={t("proof.checks")}>
-          {(["spelling", "proof", "anachronism", "repetition"] as const).map((k) => {
+          {(["spelling", "house", "proof", "anachronism", "repetition"] as const).map((k) => {
             const Icon = checkIcons[k];
             const busy = checks.busy === k;
             return (
@@ -82,6 +86,13 @@ export function ProofPanel(props: Props) {
                     {t("proof.run.setup")}
                   </button>
                 </>
+              ) : checks.error.message === "no-house" ? (
+                <>
+                  <p>{t("proof.run.noHouse")}</p>
+                  <button type="button" onClick={props.onSetupHouse} className="mt-1 underline underline-offset-2">
+                    {t("proof.run.setupHouse")}
+                  </button>
+                </>
               ) : checks.error.message === "no-dictionary" ? (
                 <p>{t("proof.run.noDictionary")}</p>
               ) : (
@@ -91,6 +102,12 @@ export function ProofPanel(props: Props) {
           )}
         </div>
         <p className="mt-3 text-[13.5px] font-semibold">{open > 0 ? t("proof.open", { count: open }) : t("proof.none")}</p>
+        {house > 0 && (
+          <button type="button" onClick={props.onAcceptHouse} className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-ink px-2.5 py-1 text-[12.5px] font-medium text-paper hover:bg-ink/85">
+            <CheckCheck size={14} aria-hidden />
+            {t("proof.acceptHouse", { count: house })}
+          </button>
+        )}
       </div>
       <ul className="flex-1 overflow-y-auto">
         {proofs.map((p) => {
@@ -106,13 +123,13 @@ export function ProofPanel(props: Props) {
                   {p.since ? <span className="font-normal"> ({t("proof.since", { year: p.since })})</span> : null}
                 </span>
                 {correction ? (
-                  <span className="mt-1 flex flex-wrap items-baseline gap-x-2 font-book text-[16px]">
+                  <span className="mt-1 flex flex-wrap items-baseline gap-x-2 text-[16px]">
                     <s className="text-graphite decoration-pencil-red decoration-[1.5px]">{p.original}</s>
                     <span aria-hidden className="text-graphite">⟶</span>
                     <span>{p.replacement || t("proof.remove")}</span>
                   </span>
                 ) : (
-                  <span className="mt-1 block font-book text-[16px]">«{p.original}»</span>
+                  <span className="mt-1 block text-[16px]">«{p.original}»</span>
                 )}
                 {note(p) && <span className="mt-1 block text-[13px] text-graphite">{note(p)}</span>}
                 {p.by && p.by !== "nonpaper" && (

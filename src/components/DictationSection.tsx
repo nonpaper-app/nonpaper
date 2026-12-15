@@ -1,3 +1,4 @@
+import { keysOf, showCombo } from "../commands";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { listen } from "@tauri-apps/api/event";
@@ -61,7 +62,7 @@ export function DictationSection({ settings, onChange }: { settings: Settings; o
         <p className="max-w-[60ch] text-[13.5px]">{t("dictation.systemText")}</p>
       )}
 
-      <p className="mt-7 text-[12.5px] text-graphite">{t("dictation.shortcut")}</p>
+      <p className="mt-7 text-[12.5px] text-graphite">{t("dictation.shortcut", { keys: showCombo(keysOf("dictation")) })}</p>
     </>
   );
 }

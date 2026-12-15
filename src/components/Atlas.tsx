@@ -48,7 +48,7 @@ export function Atlas({ places, onOpen, area, onArea, onCreateAt }: Props) {
   return (
     <div className="flex h-full flex-col px-6 pt-5 pb-6">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="font-display text-[24px] font-medium">{t("atlas.title")}</h1>
+        <h1 className="text-[24px] font-medium">{t("atlas.title")}</h1>
         <p className="text-[12.5px] text-graphite">{t("atlas.intro")}</p>
       </div>
       <MapView places={places} onOpen={onOpen} area={area} onCreateAt={onCreateAt} className="min-h-0 flex-1" />
