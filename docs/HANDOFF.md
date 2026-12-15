@@ -15,6 +15,11 @@ Last updated: 15 December 2026.
 
 `site/play.ts`, after the four looks on the home page: a scene as novel, film, play, radio and comic; the sky of a date and place; the house style at work on typed text; a book whose spine grows with its pages; names. It imports the app's own code (`astro.ts`, `houseStyle.ts`, `cover/spec.ts`, `names.ts`), bundled by `site/build.mjs` into `play.js`. Strings under `play` in `site/strings`. `pnpm typecheck` does not cover it.
 
+## After v0.2.0
+
+- Import from Google Docs: the owner tried it with a real account on 15 December 2026 and it works; the picker key is in the repository's secrets.
+- PDF as a manuscript rewritten (`src/pdf/manuscript.ts`): on the website at the next push, on the desktop in the next release. Tried on PDFs made for the purpose, not yet on the owner's.
+
 ## Not checked for v0.2.0
 
 - In the desktop app: printing, linking and opening outside files, `dict://`, copying to another project, opening a backup as a new project, a real web page in Materials, ⇧⌘V.

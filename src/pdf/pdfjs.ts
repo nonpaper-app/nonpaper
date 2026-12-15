@@ -4,8 +4,9 @@ import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 // pdf.js (Apache-2.0) reads PDFs in the browser, in a worker: no file leaves the computer.
 GlobalWorkerOptions.workerSrc = workerUrl;
 
-export function loadPdf(src: string): Promise<PDFDocumentProxy> {
-  return getDocument({ url: src }).promise;
+/** `fonts`: also the names of the fonts, the only place a PDF says what is in italics. */
+export function loadPdf(src: string, fonts = false): Promise<PDFDocumentProxy> {
+  return getDocument({ url: src, fontExtraProperties: fonts }).promise;
 }
 
 /** The text of each page, for search and for the AI. */

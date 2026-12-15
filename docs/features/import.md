@@ -14,7 +14,7 @@ Principle: import loses nothing. Whatever we cannot convert ends up in a «Da si
 Everything runs locally with pdf.js (Apache-2.0); no file leaves the computer.
 
 - **PDF as research** (done): reading with selectable text, zoom, text search (ignores case and accents), **yellow highlighter** — every highlight becomes a Research note with the quotation and page, placed right below the PDF.
-- **PDF as manuscript** (done, button next to «Manoscritto» / "Manuscript"): rebuilds lines and paragraphs, removes repeated running heads and page numbers, rejoins hyphenated words, recognizes chapters (keywords, Roman numerals, font size) and scene breaks (`* * *`, `⁂`). Headings recognized only by font size are flagged for checking. Imported words do not count toward the daily target.
+- **PDF as manuscript** (done, button next to «Manoscritto» / "Manuscript"): (rewritten 15 December 2026, `src/pdf/manuscript.ts`, tests in `manuscript.test.ts`) rebuilds lines, columns and paragraphs, with margins measured page by page (bound books mirror them); removes running heads, also those that change with the chapter, and page numbers; rejoins hyphenated words; keeps italics and bold; puts footnotes and chapter endnotes back at their numbers; gives drop caps back to their word. Known limit: where paragraphs have no indent and no space between them, one whose last line is full joins the next. Recognizes chapters (keywords, Roman numerals, font size) and scene breaks (`* * *`, `⁂`). Headings recognized only by font size are flagged for checking. Imported words do not count toward the daily target.
 
 ## Scrivener (15 December 2026)
 

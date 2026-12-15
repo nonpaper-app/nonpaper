@@ -81,7 +81,7 @@ export function ImportDialog({ file, onClose, onImport }: Props) {
       };
     }
     const url = URL.createObjectURL(file);
-    loadPdf(url)
+    loadPdf(url, true)
       .then((pdf) => {
         setProgress({ page: 0, total: pdf.numPages });
         return importManuscript(
