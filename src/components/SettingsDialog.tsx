@@ -78,9 +78,9 @@ export function SettingsDialog({ open, startSection, onClose, theme, onTheme, ni
       aria-labelledby="settings-title"
       className="settings m-auto h-[min(36rem,90vh)] w-[min(52rem,94vw)] overflow-hidden rounded-xl bg-paper p-0 text-ink shadow-[0_0_0_1px_var(--color-rule),0_30px_80px_-30px_rgb(0_0_0/0.6)]"
     >
-      <div className="grid h-full grid-cols-[13rem_1fr]">
-        <nav className="flex flex-col gap-0.5 border-r border-rule bg-chrome p-3">
-          <h2 id="settings-title" className="px-2 pt-1 pb-3 text-[20px] font-medium">
+      <div className="grid h-full grid-cols-[13rem_1fr] max-sm:grid-cols-[minmax(0,1fr)] max-sm:grid-rows-[auto_minmax(0,1fr)]">
+        <nav className="flex flex-col gap-0.5 border-r border-rule bg-chrome p-3 max-sm:flex-row max-sm:overflow-x-auto max-sm:border-r-0 max-sm:border-b">
+          <h2 id="settings-title" className="px-2 pt-1 pb-3 text-[20px] font-medium max-sm:sr-only">
             {t("settings.title")}
           </h2>
           {sections.map(({ id, icon: Icon }) => (
@@ -89,7 +89,7 @@ export function SettingsDialog({ open, startSection, onClose, theme, onTheme, ni
               type="button"
               onClick={() => setSection(id)}
               aria-current={section === id ? "page" : undefined}
-              className={`flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-[13.5px] ${
+              className={`flex shrink-0 items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-[13.5px] ${
                 section === id ? "bg-paper font-medium shadow-[0_0_0_1px_var(--color-rule)]" : "hover:bg-desk-deep"
               }`}
             >
@@ -97,10 +97,10 @@ export function SettingsDialog({ open, startSection, onClose, theme, onTheme, ni
               {t(`settings.sections.${id}`)}
             </button>
           ))}
-          <p className="mt-auto px-2 text-[11.5px] text-graphite">{t("settings.shortcut", { keys: showCombo(keysOf("settings")) })}</p>
+          <p className="mt-auto px-2 text-[11.5px] text-graphite max-sm:hidden">{t("settings.shortcut", { keys: showCombo(keysOf("settings")) })}</p>
         </nav>
 
-        <div className="relative min-h-0 overflow-y-auto p-7">
+        <div className="relative min-h-0 overflow-y-auto p-7 max-sm:px-5">
           <button
             type="button"
             onClick={onClose}

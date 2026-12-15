@@ -8,6 +8,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { marked } from "marked";
+import { build } from "vite";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -265,6 +266,7 @@ ${seo(t, t.lang === "en" ? "" : "it/", t.lang === "en" ? "it/" : "", t.title, t.
 <link rel="preload" href="${r}fonts/quattro.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${r}site.css">
 <script src="${r}site.js" defer></script>
+<script src="${r}play.js" defer></script>
 </head>
 <body>
 <header class="bar">
@@ -319,6 +321,16 @@ ${seo(t, t.lang === "en" ? "" : "it/", t.lang === "en" ? "it/" : "", t.title, t.
     </div>
   </div>
 </section>
+
+${formsSection(t.play)}
+
+${skySection(t.play)}
+
+${houseSection(t.play)}
+
+${tomeSection(t.play)}
+
+${namingSection(t.play)}
 
 <section class="night" aria-labelledby="night">
   <div class="night-in">
@@ -417,6 +429,95 @@ ${seo(t, t.lang === "en" ? "" : "it/", t.lang === "en" ? "it/" : "", t.title, t.
 
 /** A page from Markdown (the guide, privacy, terms), with a table of contents made from its sections.
  *  Every such page sits one folder down: /guide/, /it/guida/, /privacy/, /it/privacy/… */
+/** A row of choices, as the app's segmented controls. `items`: [value, label, data attributes]. */
+const choices = (label, items) =>
+  `<div class="pick" role="radiogroup" aria-label="${esc(label)}">${items.map(([v, n, data = ""], i) => `<button type="button" role="radio" aria-checked="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-value="${esc(v)}" ${data}>${esc(n)}</button>`).join("")}</div>`;
+const json = (o) => esc(JSON.stringify(o)).replaceAll('"', "&quot;");
+
+/** The sky of a date: the widest of the things to try (site/play.ts makes them work). */
+const skySection = ({ sky }) => `<section class="sky" aria-labelledby="sky" data-words="${json(sky.words)}">
+  <svg class="sky-stars" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMin slice" fill="#fff" aria-hidden="true"></svg>
+  <div class="sky-sun" aria-hidden="true"><i></i></div>
+  <svg class="sky-moon" viewBox="-110 -110 220 220" aria-hidden="true"><circle r="100" class="sky-dark"/><path class="sky-lit" d=""/></svg>
+  <svg class="sky-land" viewBox="0 0 1440 152" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><path d="M0 152V150L120 138 260 146 420 122 560 134 700 128 820 142 960 146H1080L1086 60H1080V50H1088V34L1099 24 1110 34V50H1118V60H1112L1118 146H1200L1440 152H0Z"/></svg>
+  <div class="sky-in">
+    <div class="sky-head">
+      <h2 id="sky">${esc(sky.title)}</h2>
+      <p>${esc(sky.text)}</p>
+    </div>
+    <div class="sky-now">
+      <p class="sky-time">06:24</p>
+      <p aria-live="polite"><span class="sky-sun-text"></span> <span class="sky-moon-text"></span></p>
+    </div>
+    <div class="sky-controls">
+      ${choices(sky.place, sky.places.map(([n, date, hour, lat, lng, zone]) => [n, n, `data-date="${date}" data-hour="${hour}" data-lat="${lat}" data-lng="${lng}" data-zone="${zone}"`]))}
+      <label class="sky-date"><span>${esc(sky.date)}</span><input type="date" value="${sky.places[0][1]}" min="1800-01-01" max="2100-12-31"></label>
+      <label class="sky-hour"><span>${esc(sky.hour)}</span><input type="range" min="0" max="23.98" step="0.05" value="${sky.places[0][2]}"></label>
+    </div>
+  </div>
+</section>`;
+
+const formsSection = ({ forms }) => `<section class="forms" aria-labelledby="forms">
+  <div class="forms-head">
+    <h2 id="forms">${esc(forms.title)}</h2>
+    <p>${esc(forms.text)}</p>
+    ${choices(forms.label, forms.names.map((n, i) => [String(i), n]))}
+  </div>
+  <div class="forms-desk">
+    ${forms.pages.map((lines, i) => `<div class="form-page" data-form="${i}"${i ? " hidden" : ""}>${lines.map(([cls, k, html]) => `<p class="${cls.split(" ").map((c) => `f-${c}`).join(" ")}" data-k="${k}">${html}</p>`).join("")}</div>`).join("\n    ")}
+  </div>
+</section>`;
+
+const houseSection = ({ house }) => `<section class="house-band"><div class="house" aria-labelledby="house" role="group" data-words="${json(house.words)}" data-style="${json(house.style)}">
+  <div class="house-head">
+    <h2 id="house">${esc(house.title)}</h2>
+    <p>${esc(house.text)}</p>
+  </div>
+  <div class="house-sheet">
+    <div class="house-text"><div class="house-back" aria-hidden="true"></div><textarea aria-label="${esc(house.area)}" spellcheck="false" rows="1">${esc(house.sample)}</textarea></div>
+    <div class="house-bar">
+      ${choices(house.quotes, [...new Set([house.style.quotes, "«»", "“”", '""'])].map((q) => [q.replaceAll('"', "&quot;"), `${q[0]} ${q[1]}`]).map(([v, n]) => [v.replaceAll("&quot;", '"'), n]))}
+      <p class="house-count" aria-live="polite"></p>
+      <button type="button" class="btn small house-all">${esc(house.words.all)}</button>
+    </div>
+  </div>
+  <ul class="house-list"></ul>
+</div></section>`;
+
+const tomeSection = ({ tome }) => `<section class="tome" aria-labelledby="tome" data-paper="cream">
+  <div class="tome-stage" aria-hidden="true">
+    <div class="tome-book">
+      <div class="tome-front"><b data-title>${esc(tome.sample)}</b>${LOGO}</div>
+      <div class="tome-spine"><span data-title>${esc(tome.sample)}</span></div>
+      <div class="tome-top"></div>
+    </div>
+  </div>
+  <div class="tome-text">
+    <h2 id="tome">${esc(tome.title)}</h2>
+    <p>${esc(tome.text)}</p>
+    <label class="tome-name"><span>${esc(tome.name)}</span><input type="text" maxlength="40" placeholder="${esc(tome.sample)}" autocomplete="off"></label>
+    <label class="tome-range"><span>${esc(tome.pages)} <output class="tome-pages">320</output></span><input type="range" min="40" max="820" step="2" value="320"></label>
+    <div class="tome-foot">
+      ${choices(tome.paper, [["cream", tome.papers[0]], ["white", tome.papers[1]]])}
+      <p><span>${esc(tome.spine)}</span> <b class="tome-mm"></b></p>
+    </div>
+    <p class="tome-note">${esc(tome.note)}</p>
+  </div>
+</section>`;
+
+const namingSection = ({ naming }) => `<section class="naming" aria-labelledby="naming">
+  <div class="naming-head">
+    <h2 id="naming">${esc(naming.title)}</h2>
+    <p>${esc(naming.text)}</p>
+  </div>
+  <p class="naming-name" aria-live="polite">${esc(naming.start)}</p>
+  <div class="naming-bar">
+    ${choices(naming.from, naming.origins)}
+    ${choices(naming.when, naming.periods)}
+    <button type="button" class="btn naming-next">${esc(naming.next)}</button>
+  </div>
+</section>`;
+
 function guidePage(t, md, path, otherPath, other = t.guideOther, description = t.guideDescription) {
   const slug = (x) => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/<[^>]+>/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const toc = [];
@@ -492,6 +593,8 @@ for (const l of ["en", "it"]) cpSync(join(here, "img", `${l}-proof.jpg`), join(o
 cpSync(join(here, "site.css"), join(out, "site.css"));
 cpSync(join(here, "site.js"), join(out, "site.js"));
 cpSync(join(here, "guide.js"), join(out, "guide.js"));
+// The things to try on the home page run the app's own code: one small file, no framework.
+await build({ root: here, configFile: false, publicDir: false, logLevel: "warn", build: { outDir: out, emptyOutDir: false, lib: { entry: join(here, "play.ts"), name: "play", formats: ["iife"], fileName: () => "play.js" } } });
 cpSync(join(root, "public/favicon.svg"), join(out, "favicon.svg"));
 mkdirSync(join(out, "fonts"));
 const fs = join(root, "node_modules/@fontsource-variable");

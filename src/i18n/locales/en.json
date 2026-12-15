@@ -2,7 +2,8 @@
   "app": {
     "toggleBinder": "Show or hide the binder",
     "language": "Interface language",
-    "togglePanel": "Show or hide the side panel"
+    "togglePanel": "Show or hide the side panel",
+    "closeSide": "Close the panel"
   },
   "mode": {
     "label": "Mode",

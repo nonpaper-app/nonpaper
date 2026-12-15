@@ -520,5 +520,317 @@
         ]
       ]
     ]
+  },
+  "play": {
+    "sky": {
+      "title": "What moon was out that night?",
+      "text": "Give a scene its day and place: Nonpaper knows when the sun rose and how much moon there was. So nobody walks by the light of a moon that wasn’t there.",
+      "place": "Place and night",
+      "date": "Day",
+      "hour": "Time",
+      "places": [
+        [
+          "Trieste, 1923",
+          "1923-02-10",
+          "6.4",
+          "45.65",
+          "13.77",
+          "Europe/Rome"
+        ],
+        [
+          "London, 1888",
+          "1888-08-31",
+          "3.7",
+          "51.51",
+          "-0.06",
+          "Europe/London"
+        ],
+        [
+          "New York, 1929",
+          "1929-10-24",
+          "17.2",
+          "40.71",
+          "-74.01",
+          "America/New_York"
+        ],
+        [
+          "Rome, 1969",
+          "1969-07-20",
+          "22.3",
+          "41.9",
+          "12.5",
+          "Europe/Rome"
+        ]
+      ],
+      "words": {
+        "before": "The sun rises at {up}.",
+        "day": "The sun sets at {down}.",
+        "after": "The sun set at {down}.",
+        "moon": "{name}, {lit}% lit.",
+        "new": "New moon",
+        "waxing-crescent": "Waxing crescent",
+        "first-quarter": "First quarter",
+        "waxing-gibbous": "Waxing gibbous",
+        "full": "Full moon",
+        "waning-gibbous": "Waning gibbous",
+        "last-quarter": "Last quarter",
+        "waning-crescent": "Waning crescent"
+      }
+    },
+    "forms": {
+      "title": "Every story has its own page.",
+      "text": "The same scene, written as a novel, film, play, radio drama or comic. You think about the lines; indents, capitals and numbers fall into place as you type.",
+      "label": "Kind of text",
+      "names": [
+        "Novel",
+        "Film",
+        "Stage",
+        "Radio",
+        "Comic"
+      ],
+      "pages": [
+        [
+          [
+            "p",
+            "a",
+            "On the Molo Audace she found Bruno, the keeper. The wind tore off her hat."
+          ],
+          [
+            "p",
+            "l",
+            "“Katerina,” he said, not looking at her. “The Lanterna went out last night.”"
+          ],
+          [
+            "p",
+            "m",
+            "“By itself?”"
+          ]
+        ],
+        [
+          [
+            "head",
+            "h",
+            "EXT. MOLO AUDACE - DAWN"
+          ],
+          [
+            "p",
+            "a",
+            "Caterina reaches BRUNO, the keeper. The wind tears off her hat."
+          ],
+          [
+            "cue",
+            "c",
+            "BRUNO"
+          ],
+          [
+            "paren",
+            "d",
+            "(not looking at her)"
+          ],
+          [
+            "say",
+            "l",
+            "Katerina. The Lanterna went out last night."
+          ],
+          [
+            "cue",
+            "e",
+            "CATERINA"
+          ],
+          [
+            "say",
+            "m",
+            "By itself?"
+          ]
+        ],
+        [
+          [
+            "head",
+            "h",
+            "SCENE ONE"
+          ],
+          [
+            "dir in",
+            "a",
+            "(The pier at dawn. Caterina reaches Bruno. The wind tears off her hat.)"
+          ],
+          [
+            "cue mid",
+            "c",
+            "BRUNO"
+          ],
+          [
+            "line",
+            "l",
+            "<i>(not looking at her)</i> Katerina. The Lanterna went out last night."
+          ],
+          [
+            "cue mid",
+            "e",
+            "CATERINA"
+          ],
+          [
+            "line",
+            "m",
+            "By itself?"
+          ]
+        ],
+        [
+          [
+            "head",
+            "h",
+            "SCENE 1. THE PIER"
+          ],
+          [
+            "num",
+            "a",
+            "<b>1</b><u>SOUND: STRONG WIND, WAVES ON THE PIER</u>"
+          ],
+          [
+            "num",
+            "l",
+            "<b>2</b><span>BRUNO</span><em>Katerina. The Lanterna went out last night.</em>"
+          ],
+          [
+            "num",
+            "m",
+            "<b>3</b><span>CATERINA</span><em>By itself?</em>"
+          ]
+        ],
+        [
+          [
+            "head",
+            "h",
+            "PAGE 1 (3 panels)"
+          ],
+          [
+            "p",
+            "a",
+            "<b>Panel 1.</b> Long shot. The pier at dawn, Caterina’s hat flying off."
+          ],
+          [
+            "p",
+            "d",
+            "<b>Panel 2.</b> Bruno from behind, the dark lighthouse beyond."
+          ],
+          [
+            "num two",
+            "l",
+            "<b>1</b><span>BRUNO</span><em>Katerina. The Lanterna went out last night.</em>"
+          ],
+          [
+            "p",
+            "n",
+            "<b>Panel 3.</b> Close on Caterina."
+          ],
+          [
+            "num two",
+            "m",
+            "<b>2</b><span>CATERINA</span><em>By itself?</em>"
+          ]
+        ]
+      ]
+    },
+    "house": {
+      "title": "The paper has its rules. Try breaking them.",
+      "text": "Every publication has its own way with quotation marks, dashes and words. Tell Nonpaper once and it finds what is out of place. They are rules, not an AI: type in here and watch.",
+      "area": "Text to try",
+      "quotes": "Quotation marks",
+      "sample": "An e-mail came last night. \"Why don't you come home ?\" it said -- and I had no answer... I switched off my cell phone  and waited for dawn.",
+      "style": {
+        "name": "",
+        "quotes": "“”",
+        "dash": "—",
+        "ellipsis": "…",
+        "spaces": true,
+        "rules": [
+          {
+            "id": "1",
+            "find": "e-mail",
+            "replace": "email",
+            "note": "the paper prefers"
+          },
+          {
+            "id": "2",
+            "find": "cell phone",
+            "replace": "phone",
+            "note": "the paper prefers"
+          }
+        ]
+      },
+      "words": {
+        "quotes": "quotation marks",
+        "dash": "dash",
+        "ellipsis": "ellipsis",
+        "accents": "accent",
+        "euphonicD": "",
+        "spaces": "spaces",
+        "rule": "rule",
+        "avoid": "avoid",
+        "none": "All in order.",
+        "one": "One thing to look at",
+        "many": "{n} things to look at",
+        "all": "Accept all",
+        "again": "Start again"
+      }
+    },
+    "tome": {
+      "title": "How thick will your book be?",
+      "text": "Type the title and add pages. Nonpaper works out the spine for the paper you choose and prepares the cover for print, with its ISBN barcode.",
+      "name": "Title",
+      "sample": "The Dark Lanterna",
+      "pages": "Pages",
+      "paper": "Paper",
+      "papers": [
+        "Cream",
+        "White"
+      ],
+      "spine": "Spine",
+      "note": "Paper thickness from Amazon KDP."
+    },
+    "naming": {
+      "title": "All that’s missing is a name.",
+      "text": "Believable names for the year and country a character was born in.",
+      "from": "Origin",
+      "when": "Born",
+      "origins": [
+        [
+          "en",
+          "England"
+        ],
+        [
+          "it",
+          "Italy"
+        ],
+        [
+          "fr",
+          "France"
+        ],
+        [
+          "de",
+          "Germany"
+        ],
+        [
+          "es",
+          "Spain"
+        ]
+      ],
+      "periods": [
+        [
+          "old",
+          "before 1930"
+        ],
+        [
+          "mid",
+          "1930-1979"
+        ],
+        [
+          "new",
+          "from 1980"
+        ]
+      ],
+      "start": "Edith Fletcher",
+      "next": "Another name"
+    }
   }
 }

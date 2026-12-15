@@ -8,8 +8,12 @@ Last updated: 15 December 2026.
 
 - Released: **v0.1.2** (Mac, Windows, Linux), website with the guide and its animated contents.
 - On `main`, after v0.1.2 and pushed: import from Word (`.docx`) and OpenDocument (`.odt`) — `src/import/{structure,docx,odt}.ts`, 5 tests in `src/import/documents.test.ts`. Out with v0.2.0.
-- **v0.2.0 is ready in the repository, not yet tagged**: everything in `docs/decisions/scrivener-parity.md` is done except the rows left out on purpose. Pushing the tag `v0.2.0` builds and publishes the release; the owner does it.
+- **v0.2.0 is tagged** (check that the release came out on GitHub): everything in `docs/decisions/scrivener-parity.md` is done except the rows left out on purpose. The small-screen layout of the app came after the tag: it is on the website, and in the next desktop release.
 - The Google Drive connector and GitHub Models go out with it, **not yet tried with a real account** (below).
+
+## The site's things to try
+
+`site/play.ts`, after the four looks on the home page: a scene as novel, film, play, radio and comic; the sky of a date and place; the house style at work on typed text; a book whose spine grows with its pages; names. It imports the app's own code (`astro.ts`, `houseStyle.ts`, `cover/spec.ts`, `names.ts`), bundled by `site/build.mjs` into `play.js`. Strings under `play` in `site/strings`. `pnpm typecheck` does not cover it.
 
 ## Not checked for v0.2.0
 

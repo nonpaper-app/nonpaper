@@ -1,3 +1,4 @@
+import { isNarrow, isTight, useNarrow, useTight } from "./narrow";
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { asHandle, isDesktop, pathOf } from "./desktop/tauriFs";
 import { canMove, copyNode, findNode, insertNode, lastFolder, moveNode, nextSibling, pathTo, relocate, removeNode, sortChildren, ungroup, type Place } from "./data/tree";
@@ -235,8 +236,17 @@ export default function App() {
   const [selectedId, setSelectedId] = useState("sc-molo");
   const [mode, setMode] = useState<Mode>("revision");
   const [tab, setTab] = useState<Tab>("proof");
-  const [binderOpen, setBinderOpen] = useState(true);
-  const [panelOpen, setPanelOpen] = useState(true);
+  const tight = useTight();
+  const narrow = useNarrow();
+  const [binderOpen, setBinderOpen] = useState(() => !isNarrow());
+  const [panelOpen, setPanelOpen] = useState(() => !isTight());
+  // A window made smaller keeps the page: what would now cover it closes.
+  useEffect(() => {
+    if (tight) setPanelOpen(false);
+  }, [tight]);
+  useEffect(() => {
+    if (narrow) setBinderOpen(false);
+  }, [narrow]);
   // `theme` is the writer's choice; `shown` is what is on screen (Notturno while the night timer runs).
   const [theme, setTheme] = useState<Theme>(loadTheme);
   const [night, setNight] = useState<NightSchedule>(loadNight);
@@ -572,6 +582,10 @@ export default function App() {
     },
     [show, allNodes],
   );
+  // Picking something on a small screen shows it: the binder was in front.
+  useEffect(() => {
+    if (isNarrow()) setBinderOpen(false);
+  }, [selectedId]);
   const openFolderText = (id: string) => {
     setFolderPage(id);
     show(id);
@@ -2241,20 +2255,29 @@ export default function App() {
   const showBinder = binderOpen && !composeNow;
   const besideNode = besideId ? sections.filter((s) => s.id !== "trash").flatMap((s) => flatten(s.nodes)).find((n) => n.id === besideId) : undefined;
   const beside = besideNode && view === "text" && !composeNow && !galley && !storyboardOn ? besideNode : undefined;
-  const columns = [showBinder ? "264px" : null, "minmax(0,1fr)", beside ? "minmax(0,1fr)" : null, showPanel ? (mode === "revision" ? "420px" : "300px") : null]
+  // Over the page, one at a time: on a small screen, opening one closes the other.
+  const toggleBinder = () => {
+    if (narrow && !binderOpen) setPanelOpen(false);
+    setBinderOpen(!binderOpen);
+  };
+  const togglePanel = () => {
+    if (narrow && !panelOpen) setBinderOpen(false);
+    setPanelOpen(!panelOpen);
+  };
+  const columns = [showBinder && !narrow ? "264px" : null, "minmax(0,1fr)", beside && !narrow ? "minmax(0,1fr)" : null, showPanel && !tight ? (mode === "revision" ? "420px" : "300px") : null]
     .filter(Boolean)
     .join(" ");
 
   return (
     <ListsProvider value={lists}>
-    <div className={`grid h-dvh ${composeNow ? "composing grid-rows-[0_minmax(0,1fr)_0]" : "grid-rows-[48px_minmax(0,1fr)_32px]"} overflow-hidden mode-${mode}`}>
+    <div className={`grid h-dvh ${composeNow ? "composing grid-rows-[0_minmax(0,1fr)_0]" : narrow ? "grid-rows-[88px_minmax(0,1fr)_32px]" : "grid-rows-[48px_minmax(0,1fr)_32px]"} overflow-hidden mode-${mode}`}>
       <style>{`.mode-revision .proof[data-proof-id="${activeProof ?? ""}"]{background:var(--color-red-wash)}`}</style>
 
       {/* Top bar */}
-      <header inert={composeNow} className={`${composeNow ? "invisible overflow-hidden " : ""}@container flex min-w-0 items-center gap-3 border-b border-rule px-3 whitespace-nowrap`}>
+      <header inert={composeNow} className={`${composeNow ? "invisible overflow-hidden " : ""}@container flex min-w-0 items-center border-b border-rule px-3 whitespace-nowrap ${narrow ? "flex-wrap content-center gap-x-1 gap-y-1.5" : "gap-3"}`}>
         <button
           type="button"
-          onClick={() => setBinderOpen(!binderOpen)}
+          onClick={toggleBinder}
           aria-pressed={binderOpen}
           title={t("app.toggleBinder")}
           aria-label={t("app.toggleBinder")}
@@ -2262,8 +2285,9 @@ export default function App() {
         >
           <PanelLeft size={17} />
         </button>
-        <Logo className="text-[21px]" />
-        <span className="h-4 w-px bg-rule" aria-hidden />
+        {!narrow && <Logo className="text-[21px]" />}
+        {!narrow && <span className="h-4 w-px bg-rule" aria-hidden />}
+        <div className={narrow ? "min-w-0 flex-1" : "contents"}>
         <ProjectMenu
           title={projectTitle}
           isSample={isSample}
@@ -2276,10 +2300,11 @@ export default function App() {
           actions={projectActions}
           notAProject={(e) => e instanceof NotAProjectError}
         />
+        </div>
 
         {/* Labels never wrap: when the header is short of room the views keep only their icons (the one
             in use keeps its name), so the bar stays one line high and every button stays clickable. */}
-        <nav aria-label={t("views.label")} className="ml-auto flex shrink-0 rounded-lg bg-desk-deep p-0.5">
+        <nav aria-label={t("views.label")} className={`flex shrink-0 rounded-lg bg-desk-deep p-0.5 ${narrow ? "order-3" : "ml-auto"}`}>
           {views.map(({ id, icon: Icon, active, go }) => (
             <button
               key={id}
@@ -2293,17 +2318,19 @@ export default function App() {
               }`}
             >
               <Icon size={14} aria-hidden />
-              <span className={active ? "" : "hidden @[83rem]:inline"}>{t(`views.${id}`)}</span>
+              <span className={narrow ? "sr-only" : active ? "" : "hidden @[83rem]:inline"}>{t(`views.${id}`)}</span>
             </button>
           ))}
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-3">
+        {/* On a small screen: the project and its panels on the first line, the views and the mode on the second. */}
+        {narrow && <span className="order-2 w-full" aria-hidden />}
+        <div className={narrow ? "contents" : "ml-auto flex shrink-0 items-center gap-3"}>
           <div
             role="radiogroup"
             aria-label={t("mode.label")}
             title={t("mode.hint")}
-            className="flex rounded-lg bg-desk-deep p-0.5"
+            className={`flex rounded-lg bg-desk-deep p-0.5 ${narrow ? "order-3 ml-auto" : ""}`}
           >
             {(["writing", "revision"] as const).map((m) => {
               const Icon = m === "writing" ? DoorClosed : DoorOpen;
@@ -2322,7 +2349,7 @@ export default function App() {
                   }`}
                 >
                   <Icon size={14} aria-hidden />
-                  <span className={on ? "" : "hidden @[64rem]:inline"}>{t(`mode.${m}`)}</span>
+                  <span className={narrow ? "sr-only" : on ? "" : "hidden @[64rem]:inline"}>{t(`mode.${m}`)}</span>
                   {m === "revision" && openProofs > 0 && !on && (
                     <span className="size-1.5 rounded-full bg-pencil-red" aria-hidden />
                   )}
@@ -2330,6 +2357,8 @@ export default function App() {
               );
             })}
           </div>
+          {!narrow && (
+            <>
           <button
             type="button"
             onClick={() => setComposing(true)}
@@ -2352,9 +2381,11 @@ export default function App() {
               setBesideId((b) => (l.beside ? (b ?? next ?? null) : null));
             }}
           />
+            </>
+          )}
           <button
             type="button"
-            onClick={() => setPanelOpen(!panelOpen)}
+            onClick={togglePanel}
             aria-pressed={panelOpen}
             title={t("app.togglePanel")}
             aria-label={t("app.togglePanel")}
@@ -2387,9 +2418,21 @@ export default function App() {
       </header>
 
       {/* Body: binder, main view, side panel */}
-      <div className="grid min-h-0 overflow-hidden" style={{ gridTemplateColumns: columns, gridTemplateRows: "minmax(0,1fr)" }}>
+      <div className="relative grid min-h-0 overflow-hidden" style={{ gridTemplateColumns: columns, gridTemplateRows: beside && narrow ? "minmax(0,1fr) minmax(0,1fr)" : "minmax(0,1fr)" }}>
+        {((narrow && showBinder) || (tight && showPanel)) && (
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label={t("app.closeSide")}
+            onClick={() => {
+              if (narrow) setBinderOpen(false);
+              setPanelOpen(false);
+            }}
+            className="absolute inset-0 z-30 cursor-default bg-ink/25"
+          />
+        )}
         {showBinder && (
-          <aside className="min-h-0 overflow-hidden border-r border-rule">
+          <aside className={`min-h-0 overflow-hidden border-r border-rule ${narrow ? "absolute inset-y-0 left-0 z-40 w-[min(320px,calc(100%-48px))] bg-desk shadow-2xl" : ""}`}>
             <Binder
               onGo={go}
               sections={sections}
@@ -2446,6 +2489,7 @@ export default function App() {
                 const id = `cm-${Date.now().toString(36)}`;
                 const color = COMMENT_COLORS[commentsIn(editor.state.doc).length % COMMENT_COLORS.length];
                 if (!editor.chain().addComment(id, color).run()) return;
+                if (narrow) setBinderOpen(false);
                 setPanelOpen(true);
                 setTab("comments");
               }}
@@ -2793,7 +2837,7 @@ export default function App() {
         )}
 
         {showPanel && (
-          <aside aria-label={t("panel.label")} className="flex min-h-0 flex-col border-l border-rule bg-chrome">
+          <aside aria-label={t("panel.label")} className={`flex min-h-0 flex-col border-l border-rule bg-chrome ${tight ? "absolute inset-y-0 right-0 z-40 w-[min(420px,calc(100%-32px))] shadow-2xl" : ""}`}>
             <div role="tablist" className="flex flex-wrap border-b border-rule px-1.5">
               {tabs.map((id) => (
                 <button
@@ -3004,7 +3048,7 @@ export default function App() {
       />
 
       {/* Status bar */}
-      <footer inert={composeNow} className={`${composeNow ? "invisible overflow-hidden " : ""}flex items-center gap-5 border-t border-rule px-4 text-[12.5px] text-graphite tabular-nums`}>
+      <footer inert={composeNow} className={`${composeNow ? "invisible overflow-hidden " : ""}flex items-center ${narrow ? "gap-4 overflow-x-auto whitespace-nowrap [scrollbar-width:none] *:shrink-0" : "gap-5"} border-t border-rule px-4 text-[12.5px] text-graphite tabular-nums`}>
         {view === "text" && docNode?.kind === "scene" && !isScript && (
           <>
             <span>{t("footer.scene", { count: wordCounts[docIdRef.current] ?? 0 })}</span>

@@ -44,3 +44,7 @@ Several items at once: ⌘-click or ⇧-click, then the row menu acts on all of 
 ## Comments and annotations (15 December 2026)
 
 Select words and press ⌘⇧M (or the button in the bar): the comment opens in the Comments tab beside the page, with a colour and its quotation; clicking the quotation selects it in the text. ⌘⇧A turns the selection into an annotation, coloured text inside the page. Neither goes into any export nor into the word count. Code: `src/editor/comments.ts`, `src/components/CommentsPanel.tsx`.
+
+## Small screens
+
+`src/narrow.ts` has the two widths. Below 1180 px the side panel starts closed and opens over the page; below 820 px the binder does too, one at a time, picking an item closes it, and the top bar takes two lines (project and panels, then views and mode). Full screen and window layouts are left out there. Two documents stack one above the other. Opening a project folder still needs a browser that can (`canUseFolders`); elsewhere only the sample opens.

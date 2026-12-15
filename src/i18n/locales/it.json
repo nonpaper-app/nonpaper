@@ -2,7 +2,8 @@
   "app": {
     "toggleBinder": "Mostra o nascondi il binder",
     "language": "Lingua dell'interfaccia",
-    "togglePanel": "Mostra o nascondi il pannello laterale"
+    "togglePanel": "Mostra o nascondi il pannello laterale",
+    "closeSide": "Chiudi il pannello"
   },
   "mode": {
     "label": "Modalità",

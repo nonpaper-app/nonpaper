@@ -81,7 +81,7 @@ export function Board({ folder, columns, wordCounts, postits, onOpen, onReorder,
             </button>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex max-w-full min-w-0 items-center gap-2 overflow-x-auto whitespace-nowrap">
           <Segmented value={mode} onChange={onMode} options={boardModes.map((m) => ({ value: m, label: t(`boardModes.${m}`) }))} />
           {(mode === "cards" || mode === "outline") && <PrintBoard title={folder.title} nodes={children} mode={mode} wordsOf={wordsOf} columns={columns} />}
         </div>

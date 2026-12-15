@@ -520,5 +520,307 @@
         ]
       ]
     ]
+  },
+  "play": {
+    "sky": {
+      "title": "Che luna c’era, quella notte?",
+      "text": "Dai un giorno e un luogo alla scena: Nonpaper sa quando è sorto il sole e quanta luna c’era. Così nessuno cammina al chiaro di una luna che non c’è.",
+      "place": "Luogo e notte",
+      "date": "Giorno",
+      "hour": "Ora",
+      "places": [
+        [
+          "Trieste, 1923",
+          "1923-02-10",
+          "6.4",
+          "45.65",
+          "13.77",
+          "Europe/Rome"
+        ],
+        [
+          "Londra, 1888",
+          "1888-08-31",
+          "3.7",
+          "51.51",
+          "-0.06",
+          "Europe/London"
+        ],
+        [
+          "New York, 1929",
+          "1929-10-24",
+          "17.2",
+          "40.71",
+          "-74.01",
+          "America/New_York"
+        ],
+        [
+          "Roma, 1969",
+          "1969-07-20",
+          "22.3",
+          "41.9",
+          "12.5",
+          "Europe/Rome"
+        ]
+      ],
+      "words": {
+        "before": "Il sole sorge alle {up}.",
+        "day": "Il sole tramonta alle {down}.",
+        "after": "Il sole è tramontato alle {down}.",
+        "moon": "{name}, disco illuminato al {lit}%.",
+        "new": "Luna nuova",
+        "waxing-crescent": "Falce crescente",
+        "first-quarter": "Primo quarto",
+        "waxing-gibbous": "Gibbosa crescente",
+        "full": "Luna piena",
+        "waning-gibbous": "Gibbosa calante",
+        "last-quarter": "Ultimo quarto",
+        "waning-crescent": "Falce calante"
+      }
+    },
+    "forms": {
+      "title": "Ogni storia ha la sua pagina.",
+      "text": "La stessa scena, scritta come romanzo, film, teatro, radio o fumetto. Tu pensi alle battute; rientri, maiuscole e numeri vanno a posto mentre scrivi.",
+      "label": "Tipo di testo",
+      "names": [
+        "Romanzo",
+        "Film",
+        "Teatro",
+        "Radio",
+        "Fumetto"
+      ],
+      "pages": [
+        [
+          [
+            "p",
+            "a",
+            "Al molo Audace trovò Bruno, il guardiano. Il vento le strappò il cappello."
+          ],
+          [
+            "p",
+            "l",
+            "«Katerina» disse lui, senza guardarla. «La Lanterna si è spenta stanotte.»"
+          ],
+          [
+            "p",
+            "m",
+            "«Da sola?»"
+          ]
+        ],
+        [
+          [
+            "head",
+            "h",
+            "EST. MOLO AUDACE – ALBA"
+          ],
+          [
+            "p",
+            "a",
+            "Caterina raggiunge BRUNO, il guardiano. Il vento le strappa il cappello."
+          ],
+          [
+            "cue",
+            "c",
+            "BRUNO"
+          ],
+          [
+            "paren",
+            "d",
+            "(senza guardarla)"
+          ],
+          [
+            "say",
+            "l",
+            "Katerina. La Lanterna si è spenta stanotte."
+          ],
+          [
+            "cue",
+            "e",
+            "CATERINA"
+          ],
+          [
+            "say",
+            "m",
+            "Da sola?"
+          ]
+        ],
+        [
+          [
+            "head",
+            "h",
+            "SCENA PRIMA"
+          ],
+          [
+            "dir",
+            "a",
+            "Il molo, all’alba. Caterina raggiunge Bruno. Il vento le strappa il cappello."
+          ],
+          [
+            "line",
+            "l",
+            "<b>BRUNO</b> <i>(senza guardarla)</i> Katerina. La Lanterna si è spenta stanotte."
+          ],
+          [
+            "line",
+            "m",
+            "<b>CATERINA</b> Da sola?"
+          ]
+        ],
+        [
+          [
+            "head",
+            "h",
+            "SCENA 1. IL MOLO"
+          ],
+          [
+            "num",
+            "a",
+            "<b>1</b><u>SUONO: BORA FORTE, ONDE CONTRO IL MOLO</u>"
+          ],
+          [
+            "num",
+            "l",
+            "<b>2</b><span>BRUNO</span><em>Katerina. La Lanterna si è spenta stanotte.</em>"
+          ],
+          [
+            "num",
+            "m",
+            "<b>3</b><span>CATERINA</span><em>Da sola?</em>"
+          ]
+        ],
+        [
+          [
+            "head",
+            "h",
+            "PAGINA 1 (3 vignette)"
+          ],
+          [
+            "p",
+            "a",
+            "<b>Vignetta 1.</b> Campo lungo. Il molo all’alba, il cappello di Caterina vola via."
+          ],
+          [
+            "p",
+            "d",
+            "<b>Vignetta 2.</b> Bruno di spalle, il faro spento sullo sfondo."
+          ],
+          [
+            "num two",
+            "l",
+            "<b>1</b><span>BRUNO</span><em>Katerina. La Lanterna si è spenta stanotte.</em>"
+          ],
+          [
+            "p",
+            "n",
+            "<b>Vignetta 3.</b> Primo piano di Caterina."
+          ],
+          [
+            "num two",
+            "m",
+            "<b>2</b><span>CATERINA</span><em>Da sola?</em>"
+          ]
+        ]
+      ]
+    },
+    "house": {
+      "title": "Il giornale ha le sue regole. Prova a romperle.",
+      "text": "Ogni testata scrive virgolette, accenti e parole a modo suo. Dille a Nonpaper una volta sola e trova quello che stona. Sono regole, non un’AI: scrivi qui dentro e guarda.",
+      "area": "Testo di prova",
+      "quotes": "Virgolette",
+      "sample": "E' arrivata un'email ieri sera. \"Perchè non torni ?\" diceva, ed io non ho risposto... Ho spento il cellulare  ed ho aspettato l'alba.",
+      "style": {
+        "name": "",
+        "quotes": "«»",
+        "dash": "–",
+        "ellipsis": "…",
+        "spaces": true,
+        "rules": [
+          {
+            "id": "1",
+            "find": "un'email",
+            "replace": "una mail",
+            "note": "la testata preferisce"
+          },
+          {
+            "id": "2",
+            "find": "cellulare",
+            "replace": "telefono",
+            "note": "la testata preferisce"
+          }
+        ]
+      },
+      "words": {
+        "quotes": "virgolette",
+        "dash": "lineetta",
+        "ellipsis": "puntini",
+        "accents": "accento",
+        "euphonicD": "d eufonica",
+        "spaces": "spazi",
+        "rule": "regola",
+        "avoid": "da evitare",
+        "none": "Tutto in regola.",
+        "one": "Un punto da guardare",
+        "many": "{n} punti da guardare",
+        "all": "Accetta tutto",
+        "again": "Ricomincia"
+      }
+    },
+    "tome": {
+      "title": "Quanto sarà spesso il tuo libro?",
+      "text": "Scrivi il titolo e aggiungi pagine. Nonpaper calcola il dorso sulla carta che scegli e prepara la copertina per la stampa, con il codice ISBN.",
+      "name": "Titolo",
+      "sample": "La Lanterna spenta",
+      "pages": "Pagine",
+      "paper": "Carta",
+      "papers": [
+        "Avorio",
+        "Bianca"
+      ],
+      "spine": "Dorso",
+      "note": "Misure della carta di Amazon KDP."
+    },
+    "naming": {
+      "title": "Manca solo il nome.",
+      "text": "Nomi credibili per l’anno e il paese in cui il personaggio è nato.",
+      "from": "Origine",
+      "when": "Nascita",
+      "origins": [
+        [
+          "it",
+          "Italia"
+        ],
+        [
+          "en",
+          "Inghilterra"
+        ],
+        [
+          "fr",
+          "Francia"
+        ],
+        [
+          "de",
+          "Germania"
+        ],
+        [
+          "es",
+          "Spagna"
+        ]
+      ],
+      "periods": [
+        [
+          "old",
+          "prima del 1930"
+        ],
+        [
+          "mid",
+          "1930-1979"
+        ],
+        [
+          "new",
+          "dal 1980"
+        ]
+      ],
+      "start": "Augusta Conti",
+      "next": "Un altro nome"
+    }
   }
 }
