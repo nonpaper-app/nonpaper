@@ -120,6 +120,10 @@ pnpm site         # builds the website and the web app into dist-site/
 
 Contributions are welcome: code, translations, bug reports, ideas. Every commit must be signed off (`git commit -s`, the [DCO](CONTRIBUTING.md)). AI tools are allowed with an `Assisted-by:` trailer: read [CONTRIBUTING.md](CONTRIBUTING.md) first.
 
+### AI assistance
+
+- **Codex** helped fix manuscript import for short PDFs with selectable text.
+
 ## License
 
 [AGPL-3.0](LICENSE). You can use, study, change and share Nonpaper. If you share a changed version, or run it as an online service, you share its source code too.
