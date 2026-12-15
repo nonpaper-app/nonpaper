@@ -73,7 +73,7 @@ export function ReferencePanel({ settings, onBack, onKeep, onLog, onSetup }: Pro
         <ArrowLeft size={13} aria-hidden />
         {t("zotero.back")}
       </button>
-      <h3 className="font-book text-[19px] italic">{t("reference.title")}</h3>
+      <h3 className="text-[19px] italic">{t("reference.title")}</h3>
       <p className="mt-1 mb-3 text-[12.5px] text-graphite">
         {t("reference.intro", { provider: t(`cover.providers.${provider}`) })}{" "}
         <button type="button" onClick={onSetup} className="underline underline-offset-2 hover:text-ink">

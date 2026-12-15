@@ -2,17 +2,26 @@
 
 State of the work for the next agent session (Claude Code, OpenCode or others). Read `AGENTS.md` first: its rules are not repeated here. Update this file at the end of every session; delete the sections that are done.
 
-Last updated: 14 December 2026.
+Last updated: 15 December 2026.
 
 ## Where things stand
 
 - Released: **v0.1.2** (Mac, Windows, Linux), website with the guide and its animated contents.
-- On `main`, after v0.1.2 and pushed: import from Word (`.docx`) and OpenDocument (`.odt`) — `src/import/{structure,docx,odt}.ts`, 5 tests in `src/import/documents.test.ts`. Not yet in a desktop release.
-- **In progress, not committed: the Google Drive connector** (below). The working tree holds it; nothing of it is on `main`.
+- On `main`, after v0.1.2 and pushed: import from Word (`.docx`) and OpenDocument (`.odt`) — `src/import/{structure,docx,odt}.ts`, 5 tests in `src/import/documents.test.ts`. Out with v0.2.0.
+- **v0.2.0 is ready in the repository, not yet tagged**: everything in `docs/decisions/scrivener-parity.md` is done except the rows left out on purpose. Pushing the tag `v0.2.0` builds and publishes the release; the owner does it.
+- The Google Drive connector and GitHub Models go out with it, **not yet tried with a real account** (below).
+
+## Not checked for v0.2.0
+
+- In the desktop app: printing, linking and opening outside files, `dict://`, copying to another project, opening a backup as a new project, a real web page in Materials, ⇧⌘V.
+- Word and LibreOffice opening the exported files; LaTeX compiled; epubcheck on the new EPUB markup (CI runs it on push).
+- Windows and Linux.
+
+Changing the document in the editor goes through `openDocument()` only: with `setContent`, ⌘Z brought the previous scene's text into the next one (a bug of v0.1.2).
 
 ## In progress: GitHub Models as a research agent
 
-Done, not committed (the i18n files also hold the Google work): agent `github` in `src/ai/research.ts` (`GITHUB_MODELS_URL`, `askCustom` with GitHub headers and `netFetch`), `src/data/sample.ts`, a hint box in Settings › AI agents, `settings.github.*` strings, 2 tests in `research.test.ts`. Default model `openai/gpt-4.1` (the one in GitHub's docs; `openai/gpt-5-mini` gave an unclassified error in the owner's first try).
+Done (the i18n files also hold the Google work): agent `github` in `src/ai/research.ts` (`GITHUB_MODELS_URL`, `askCustom` with GitHub headers and `netFetch`), `src/data/sample.ts`, a hint box in Settings › AI agents, `settings.github.*` strings, 2 tests in `research.test.ts`. Default model `openai/gpt-4.1` (the one in GitHub's docs; `openai/gpt-5-mini` gave an unclassified error in the owner's first try).
 In the browser the owner got a network error: `models.github.ai` sends no CORS headers, so it is **desktop-only** (`desktopOnlyAgents`, `DesktopOnlyError` → "works in the desktop app"; a red line in Settings on the web). To check in `pnpm desktop` with the owner's real token: that it answers and the default model exists. Existing writers see it off until they turn it on.
 
 ## Done: the site for search engines
@@ -66,6 +75,16 @@ Why the desktop app needs a bridge: Google signs in only from web origins regist
 - OAuth client (Web): the client ID is in `src/connectors/google.ts` (public by design). Authorized JavaScript origins: `https://nonpaper-app.github.io`, `http://localhost:5199`.
 - Picker browser key: in `.env.local` as `VITE_GOOGLE_PICKER_KEY` (git-ignored), restricted to the Picker API and to the site and localhost referrers.
 - Branding links: home `https://nonpaper-app.github.io/nonpaper/`, privacy `…/privacy/`, terms `…/terms/` (the pages above: they must be online before anyone outside sees the consent screen).
+
+## Done, not committed: Scrivener parity, scripts, house style (15 December 2026)
+
+Row by row in `docs/decisions/scrivener-parity.md`; how each part works in `docs/features/{interface,import,export,format,screenplay,spelling}.md`. `pnpm typecheck` clean, 272 tests pass, `cargo check` passes. Tried in the browser: house style (settings, check, accept all), composition, multiple selection and grouping, keep in sight, linked documents, back and forward, outline, search with a regular expression, stage, monologue and comic samples, PDF with a dedication and contents, saving, reopening, the first backup.
+
+Nothing is committed: the same files also hold the Google connector and GitHub Models, not yet tried by the owner. Commit the lot once those are checked, or split them by hand.
+
+Not checked by hand: DOCX in Word and ODT in LibreOffice (contents, styles, scripts); on the desktop, "Print…", opening a backup as a new project and a real web page into Materials; the radio sample; printing from the browser's own dialog.
+
+Not now: iPad and iPhone apps (see the parity file). A free path later: the web app installed on the iPad (PWA).
 
 ## Later
 

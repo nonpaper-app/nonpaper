@@ -82,6 +82,24 @@ pub fn reveal_file(name: String, bytes: Vec<u8>) -> Result<String, String> {
   Ok(path.display().to_string())
 }
 
+/// Opens a PDF in the program this computer reads PDFs with, to print it from there.
+#[tauri::command]
+pub fn open_pdf(name: String, bytes: Vec<u8>) -> Result<(), String> {
+  if !name.to_lowercase().ends_with(".pdf") || !bytes.starts_with(b"%PDF") {
+    return Err("not a PDF".into());
+  }
+  let path = stage(&name, &bytes)?;
+  let program = if cfg!(target_os = "macos") {
+    "open"
+  } else if cfg!(windows) {
+    "explorer"
+  } else {
+    "xdg-open"
+  };
+  Command::new(program).arg(&path).status().map_err(|e| e.to_string())?;
+  Ok(())
+}
+
 #[cfg(test)]
 mod tests {
   use super::*;

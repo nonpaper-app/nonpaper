@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Editor } from "@tiptap/core";
-import { Lock, LockOpen, PenLine, SplitSquareHorizontal } from "lucide-react";
-import { elementOf, elements, nodeName, revisionColours, type Element } from "../screenplay/elements";
+import { Check, ChevronDown, Lock, LockOpen, SlidersHorizontal, MessageSquareText, PenLine, SplitSquareHorizontal, Volume2 } from "lucide-react";
+import { elementOf, nodeName, revisionColours, type Element } from "../screenplay/elements";
 import { activeRevision, type Production } from "../screenplay/production";
+import { flowOf, type OwnScript } from "../screenplay/own";
+import { kindKey, scriptKinds, type ScriptFormat, type ScriptKind, type ScriptTone } from "../screenplay/formats";
+import { Menu } from "./Menu";
 
 interface Props {
   editor: Editor;
@@ -11,6 +14,14 @@ interface Props {
   onProduction: (p: Production) => void;
   /** Freezes pages and scene numbers (needs the whole script, so App does it). */
   onLock: () => Promise<void>;
+  format: ScriptFormat;
+  tone?: ScriptTone;
+  onFormat: (k: ScriptKind) => void;
+  /** The writer's own formats, the one in use, choosing one and opening their editor. */
+  ownList: OwnScript[];
+  own?: OwnScript;
+  onOwn: (id: string) => void;
+  onEditOwn: () => void;
 }
 
 /** The colour swatch of each revision, as the pages are printed (WGA order). */
@@ -26,10 +37,11 @@ export const revisionSwatch: Record<string, string> = {
 };
 
 /**
- * Which screenplay element the cursor is in, to change with a click; the dual-dialogue switch on a cue;
- * and the production draft: a revision in colour, pages and scene numbers locked.
+ * The kind of script; which screenplay element the cursor is in, to change with a click; the dual-dialogue switch on a cue;
+ * caption and sound effect cues in a comic; and, for films, the production draft: a revision in colour,
+ * pages and scene numbers locked.
  */
-export function ScreenplayBar({ editor, production, onProduction, onLock }: Props) {
+export function ScreenplayBar({ editor, production, onProduction, onLock, format, tone, onFormat, ownList, own, onOwn, onEditOwn }: Props) {
   const { t, i18n } = useTranslation();
   const [current, setCurrent] = useState<Element | null>(null);
   const [dual, setDual] = useState(false);
@@ -57,10 +69,33 @@ export function ScreenplayBar({ editor, production, onProduction, onLock }: Prop
   const date = (iso: string) => new Date(iso).toLocaleDateString(i18n.language, { day: "numeric", month: "numeric", year: "2-digit" });
   const chip = "inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[12px] text-graphite hover:bg-desk-deep hover:text-ink";
 
+  // Each format has its own words for the same elements: an action is a stage direction in a play, a sound on the radio.
+  const elementName = (e: Element) => own?.elements[e]?.name ?? t(format === "film" || (e === "transition" && (format === "comic" || format === "monologue")) ? `screenplay.elements.${e}` : `screenplay.formatElements.${format}.${e}`);
+  const kind = own ? null : kindKey({ format, tone: tone ?? "dramatic" });
+  /** A caption or a sound effect is a cue with a fixed name, then its text. */
+  const addCue = (name: string) => {
+    const { $from } = editor.state.selection;
+    const line = [
+      { type: nodeName("character"), content: [{ type: "text", text: name }] },
+      { type: nodeName("dialogue") },
+    ];
+    // On an empty line (not a panel, which may stay empty) the cue takes its place; otherwise it follows.
+    const replace = !$from.parent.content.size && ["character", "dialogue", "parenthetical"].includes(elementOf($from.parent.type.name) ?? "");
+    const at = replace ? $from.before(1) : $from.after(1);
+    editor
+      .chain()
+      .focus()
+      .insertContentAt(replace ? { from: at, to: $from.after(1) } : at, line)
+      .setTextSelection(at + name.length + 3)
+      .run();
+  };
+
   return (
     <div className="-mx-[clamp(1.5rem,6vw,5rem)] -mt-14 mb-8 flex flex-col items-center gap-1 border-b border-rule px-4 py-2.5">
+      {/* The word before each panel's number, drawn by the style sheet. */}
+      {format === "comic" && <style>{`.manuscript{--sp-panel:"${t("screenplay.panel")} "}`}</style>}
       <div role="radiogroup" aria-label={t("screenplay.element")} className="flex flex-wrap justify-center rounded-lg bg-desk-deep p-0.5">
-        {elements.map((e) => (
+        {flowOf(format, own).elements.map((e) => (
           <button
             key={e}
             type="button"
@@ -72,12 +107,86 @@ export function ScreenplayBar({ editor, production, onProduction, onLock }: Prop
               current === e ? "bg-paper font-medium shadow-[0_1px_2px_rgb(0_0_0/0.15)]" : "text-graphite hover:text-ink"
             }`}
           >
-            {t(`screenplay.elements.${e}`)}
+            {elementName(e)}
           </button>
         ))}
       </div>
       <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-        {current === "character" && (
+        <Menu
+          label={t("screenplay.format")}
+          align="left"
+          triggerClassName={chip}
+          trigger={
+            <>
+              {own ? own.name : t(`screenplay.kindsOf.${kind}.name`)}
+              <ChevronDown size={12} aria-hidden />
+            </>
+          }
+        >
+          {(close) => (
+            <>
+            {scriptKinds.map((k) => (
+              <button
+                key={kindKey(k)}
+                type="button"
+                role="menuitemradio"
+                aria-checked={kindKey(k) === kind}
+                onClick={() => {
+                  onFormat(k);
+                  close();
+                }}
+                className="flex w-60 items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[13.5px] hover:bg-desk-deep focus:bg-desk-deep focus:outline-none"
+              >
+                <span className="flex-1">{t(`screenplay.kindsOf.${kindKey(k)}.name`)}</span>
+                {kindKey(k) === kind && <Check size={13} aria-hidden />}
+              </button>
+            ))}
+            <div className="mt-1 border-t border-rule pt-1">
+              {ownList.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={s.id === own?.id}
+                  onClick={() => {
+                    onOwn(s.id);
+                    close();
+                  }}
+                  className="flex w-60 items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[13.5px] hover:bg-desk-deep focus:bg-desk-deep focus:outline-none"
+                >
+                  <span className="flex-1 truncate">{s.name}</span>
+                  {s.id === own?.id && <Check size={13} aria-hidden />}
+                </button>
+              ))}
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  close();
+                  onEditOwn();
+                }}
+                className="flex w-60 items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[13.5px] hover:bg-desk-deep focus:bg-desk-deep focus:outline-none"
+              >
+                <SlidersHorizontal size={13} aria-hidden />
+                {t("ownScript.manage")}
+              </button>
+            </div>
+            </>
+          )}
+        </Menu>
+        {format === "comic" && (
+          <>
+            <button type="button" className={chip} onMouseDown={(ev) => ev.preventDefault()} onClick={() => addCue(t("screenplay.captionCue"))}>
+              <MessageSquareText size={13} aria-hidden />
+              {t("screenplay.addCaption")}
+            </button>
+            <button type="button" className={chip} onMouseDown={(ev) => ev.preventDefault()} onClick={() => addCue(t("screenplay.effectCue"))}>
+              <Volume2 size={13} aria-hidden />
+              {t("screenplay.addEffect")}
+            </button>
+          </>
+        )}
+        {format === "film" && !own && current === "character" && (
           <button
             type="button"
             aria-pressed={dual}
@@ -90,7 +199,7 @@ export function ScreenplayBar({ editor, production, onProduction, onLock }: Prop
             {t("screenplay.dual")}
           </button>
         )}
-        {active ? (
+        {format !== "film" || own ? null : active ? (
           <span className="inline-flex items-center gap-1 text-[12px]">
             <span className="size-2.5 rounded-full" style={{ background: revisionSwatch[active.colour] }} aria-hidden />
             {t("screenplay.revising", { colour: t(`screenplay.colours.${active.colour}`) })}
@@ -110,7 +219,7 @@ export function ScreenplayBar({ editor, production, onProduction, onLock }: Prop
             {t("screenplay.startRevision", { colour: t(`screenplay.colours.${next}`) })}
           </button>
         )}
-        {p.lock ? (
+        {format !== "film" || own ? null : p.lock ? (
           <span className="inline-flex items-center gap-1 text-[12px] text-graphite">
             <Lock size={12} aria-hidden />
             {t("screenplay.locked", { date: date(p.lock.date) })}
@@ -139,7 +248,7 @@ export function ScreenplayBar({ editor, production, onProduction, onLock }: Prop
           </button>
         )}
       </div>
-      <p className="text-center text-[12px] text-graphite" title={t("screenplay.splitHint")}>{t("screenplay.keys")}</p>
+      <p className="text-center text-[12px] text-graphite" title={t("screenplay.splitHint")}>{t(own ? "ownScript.keys" : format === "film" ? "screenplay.keys" : `screenplay.formatKeys.${format}`)}</p>
     </div>
   );
 }

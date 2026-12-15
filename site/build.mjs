@@ -350,6 +350,27 @@ ${seo(t, t.lang === "en" ? "" : "it/", t.lang === "en" ? "it/" : "", t.title, t.
   </div>
 </section>
 
+<section class="bring" aria-labelledby="from">
+  <div class="bring-head">
+    <h2 id="from">${esc(t.from.title)}</h2>
+    <p>${esc(t.from.text)}</p>
+  </div>
+  <dl>
+    ${t.from.items.map(([ext, what]) => `<div><dt>${ext.split(" ").map((e) => `<span>${esc(e)}</span>`).join(" ")}</dt><dd>${esc(what)}</dd></div>`).join("\n    ")}
+  </dl>
+  <p class="bring-note">${esc(t.from.note)}</p>
+</section>
+
+<section class="band index-band" aria-labelledby="index">
+  <div class="index">
+    <h2 id="index">${esc(t.index.title)}</h2>
+    <div class="index-cols">
+      ${t.index.groups.map(([name, items]) => `<div><h3>${esc(name)}</h3><ul>${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("\n      ")}
+    </div>
+    <p><a class="link" href="${t.guideHref}">${esc(t.index.link)}</a></p>
+  </div>
+</section>
+
 <section class="facts" aria-labelledby="facts">
   <div class="deco" aria-hidden="true">
     <div class="dsheet d1"><span class="wmark">${LOGO}</span></div><div class="dsheet d2"></div><div class="dsheet d3"></div>

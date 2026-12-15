@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { BinderNode } from "./sample";
-import { canMove, insertNode, lastFolder, moveNode, pathTo, removeNode } from "./tree";
+import { canMove, copyNode, findNode, insertNode, lastFolder, moveNode, nextSibling, pathTo, relocate, removeNode, sortChildren, ungroup } from "./tree";
 
 const book = (): BinderNode[] => [
   {
@@ -43,5 +43,28 @@ describe("editing the binder", () => {
     expect(pathTo(book(), "nope")).toBeNull();
     expect(lastFolder(book())!.id).toBe("c2");
     expect(lastFolder([scene("x")])).toBeUndefined();
+  });
+
+  it("drags a scene into another chapter, before a scene, and never a folder into itself", () => {
+    expect(ids(relocate(book(), "s1", { inside: "c2" }))).toEqual(["p1", "c1", "s2", "c2", "s3", "s1"]);
+    expect(ids(relocate(book(), "s3", { before: "s1" }))).toEqual(["p1", "c1", "s3", "s1", "s2", "c2"]);
+    expect(ids(relocate(book(), "p1", { inside: "c1" }))).toEqual(ids(book()));
+    expect(ids(relocate(book(), "c2", { before: "c1" }))).toEqual(["p1", "c2", "s3", "c1", "s1", "s2"]);
+  });
+
+  it("copies a chapter with new ids and finds the next sibling", () => {
+    const { node, ids: map } = copyNode(book()[0].children![0], (id) => `${id}-copy`);
+    expect(ids([node])).toEqual(["c1-copy", "s1-copy", "s2-copy"]);
+    expect(map.get("s2")).toBe("s2-copy");
+    expect(nextSibling(book(), "s1")?.id).toBe("s2");
+    expect(nextSibling(book(), "s2")).toBeUndefined();
+  });
+
+  it("ungroups a folder in its place, its own text as a scene, and sorts once", () => {
+    expect(ids(ungroup(book(), "c1", false))).toEqual(["p1", "s1", "s2", "c2", "s3"]);
+    const kept = ungroup(book(), "c1", true);
+    expect(ids(kept)).toEqual(["p1", "c1", "s1", "s2", "c2", "s3"]);
+    expect(findNode(kept, "c1")).toMatchObject({ kind: "scene" });
+    expect(ids(sortChildren(book(), "c1", (a, b) => b.id.localeCompare(a.id)))).toEqual(["p1", "c1", "s2", "s1", "c2", "s3"]);
   });
 });

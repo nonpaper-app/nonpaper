@@ -103,7 +103,7 @@ export default function DrawingView({ id, title, saved, skeleton, onChange }: Pr
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-baseline justify-between gap-4 px-6 pt-5 pb-3">
-        <h1 className="font-display text-[24px] font-medium">{title}</h1>
+        <h1 className="text-[24px] font-medium">{title}</h1>
         <p className="text-[12.5px] text-graphite">{t("drawing.hint")}</p>
       </div>
       <div className="mx-6 mb-6 min-h-0 flex-1 overflow-hidden rounded-[3px] shadow-[0_0_0_1px_var(--color-rule)]">

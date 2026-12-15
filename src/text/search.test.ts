@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
-import { findInDocs, replaceInHtml } from "./search";
+import { commentTexts, findInDocs, findInText, queryError, replaceInHtml } from "./search";
 
 describe("findInDocs", () => {
   const docs = {
@@ -72,5 +72,48 @@ describe("replaceInHtml", () => {
   it("leaves the html alone when nothing matches", () => {
     expect(replaceInHtml("<p>x</p>", "y", "z", {})).toEqual({ html: "<p>x</p>", count: 0 });
     expect(replaceInHtml("<p>x</p>", "", "z", {})).toEqual({ html: "<p>x</p>", count: 0 });
+  });
+});
+
+describe("regular expressions", () => {
+  const html = "<p>Il 12 marzo e il <em>3</em> aprile. a.c</p>";
+  it("finds and replaces, with groups", () => {
+    expect(findInDocs({ a: html }, "\\d+ \\p{L}+", { regex: true }).map((m) => m.match)).toEqual(["12 marzo", "3 aprile"]);
+    expect(replaceInHtml(html, "(\\d+) (marzo)", "$2 $1, $$", { regex: true }).html).toContain("Il marzo 12, $ e il");
+    expect(findInDocs({ a: html }, "a.c").map((m) => m.match)).toEqual(["a.c"]);
+    expect(replaceInHtml("<p>a</p>", "a", "$&$1").html).toBe("<p>$&amp;$1</p>");
+  });
+  it("never matches nothing, and works with whole words", () => {
+    expect(findInDocs({ a: html }, "x*", { regex: true })).toEqual([]);
+    expect(findInDocs({ a: "<p>mare maremma mari</p>" }, "mare|mari", { regex: true, wholeWord: true }).map((m) => m.match)).toEqual(["mare", "mari"]);
+  });
+  it("says when the expression is wrong", () => {
+    expect(queryError("(aperta", { regex: true })).toBeTruthy();
+    expect(queryError("a)(b", { regex: true })).toBeTruthy();
+    expect(queryError("(aperta", {})).toBeNull();
+    expect(queryError("ok+", { regex: true })).toBeNull();
+  });
+});
+
+describe("outside the text", () => {
+  it("finds in titles and notes with context", () => {
+    expect(findInText("Il molo Audace", "molo")).toEqual([{ before: "Il ", match: "molo", after: " Audace" }]);
+  });
+  it("reads each comment once", () => {
+    expect(commentTexts('<p><span data-comment="c1" data-comment-text="Da verificare">La </span><em><span data-comment="c1" data-comment-text="Da verificare">bora</span></em> <span data-comment="c2" data-comment-text="">x</span></p>')).toEqual(["Da verificare"]);
+  });
+});
+
+describe("find by formatting", () => {
+  const docs = { a: '<p>La <strong>bora</strong> e la <strong>bo<em>ra</em></strong> e la bora.</p><blockquote><p>bora</p></blockquote><p data-style="letter">Cara Anna</p>' };
+  it("finds every stretch with a look, joined across the markup", () => {
+    expect(findInDocs(docs, "", { format: "bold" }).map((m) => m.match)).toEqual(["bora", "bora"]);
+    expect(findInDocs(docs, "", { format: "style:quote" }).map((m) => m.match)).toEqual(["bora"]);
+    expect(findInDocs(docs, "", { format: "style:letter" }).map((m) => m.match)).toEqual(["Cara Anna"]);
+    expect(findInDocs(docs, "")).toEqual([]);
+  });
+  it("narrows a search, and replaces only there", () => {
+    expect(findInDocs(docs, "bora", { format: "bold" })).toHaveLength(2);
+    expect(replaceInHtml(docs.a, "bora", "brezza", { format: "bold", only: [0] }).html).toContain("<strong>brezza</strong> e la <strong>bo<em>ra</em></strong>");
   });
 });

@@ -1,6 +1,6 @@
 # Termini d'uso
 
-Aggiornati il 14 dicembre 2026.
+Aggiornati il 15 dicembre 2026.
 
 ## Il programma
 
@@ -13,6 +13,10 @@ Quello che scrivi è tuo. Nonpaper non ne rivendica alcun diritto e non lo ricev
 ## Servizi esterni
 
 Alcune funzioni usano servizi di altri (fornitori di AI, Google Drive e Google Docs, mappe, piattaforme di pubblicazione). Li usi con i tuoi account e le tue chiavi, alle condizioni di quei servizi; eventuali costi li paghi direttamente al fornitore. Come Nonpaper tratta i dati è spiegato nell'[informativa sulla privacy](../privacy/).
+
+## Marchi di altri
+
+Scrivener è un marchio di Literature & Latte; Word, Google Docs, Final Draft e gli altri nomi citati appartengono ai rispettivi proprietari. Li nominiamo solo per dire quali file Nonpaper apre e salva. Nonpaper è un progetto indipendente: non è affiliato a nessuno di loro, né approvato o sostenuto da loro.
 
 ## Garanzia
 

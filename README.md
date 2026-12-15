@@ -18,7 +18,7 @@ and then write the book themselves.
 
 - **A place to write, scene by scene.** Each scene is its own page. The binder on the left holds the manuscript in parts and chapters, plus research, characters, places, maps and drawings.
 - **Your story seen from above.** A corkboard with index cards and sticky notes; a timeline with the date of each scene, and "What if…?" branches to try another path; maps of who knows whom; the story's places on a real map.
-- **Screenplays too.** Industry format as you type (scene headings, action, character, dialogue), a storyboard for each scene, and an animatic that plays the shots.
+- **Scripts too.** Film and series, stage plays, monologues, radio and comics. Industry format as you type (scene headings, action, character, dialogue), a storyboard for each scene, and an animatic that plays the shots.
 - **Research next to the page.** PDFs with highlights, photos, notes, drawings and floor plans (made with Excalidraw).
 - **Real files on your computer.** A project is an ordinary folder of Markdown, JSON, PDFs and images. You can open it with any editor, back it up with any cloud folder and keep it under git.
 - **Proper exports.** PDF and Word laid out the way you choose (manuscript, book, pocket…), EPUB 3 for ebooks, Markdown. For screenplays: standard-format PDF, Final Draft (.fdx) and Fountain. The storyboard as a PDF.
@@ -36,7 +36,7 @@ and then write the book themselves.
 
   There is no "continue writing", no "rewrite in the style of…", no "generate a scene", and there will not be.
 - **Not a cloud service.** No account, no subscription, no server holding your work. Your projects stay on your computer.
-- **Not finished.** It is young (see *Status* above). Word (`.docx`), OpenDocument (`.odt`) and PDF manuscripts can be imported; importing from Scrivener is planned, not done yet.
+- **Not finished.** It is young (see *Status* above). Word (`.docx`), OpenDocument (`.odt`) and PDF manuscripts can be imported, and whole Scrivener projects (`.scriv`), with a report of what did not come over.
 - **Not a word processor for everything.** It is made for long fiction and scripts, not for letters, invoices or CVs.
 
 ---
@@ -123,3 +123,7 @@ Contributions are welcome: code, translations, bug reports, ideas. Every commit 
 ## License
 
 [AGPL-3.0](LICENSE). You can use, study, change and share Nonpaper. If you share a changed version, or run it as an online service, you share its source code too.
+
+## Trademarks
+
+Scrivener is a trademark of Literature & Latte. Nonpaper is an independent project, not affiliated with or endorsed by them; the name appears only to say which projects Nonpaper can import. All other names belong to their owners.

@@ -49,7 +49,7 @@ export function ZoteroPanel({ zotero, apiKey, onBack, onAdd, onCite, onSetup }: 
         <ArrowLeft size={13} aria-hidden />
         {t("zotero.back")}
       </button>
-      <h3 className="font-book text-[19px] italic">{t("zotero.title")}</h3>
+      <h3 className="text-[19px] italic">{t("zotero.title")}</h3>
       <p className="mt-1 mb-3 text-[12.5px] text-graphite">{t(zotero.source === "local" ? "zotero.introLocal" : "zotero.introWeb")}</p>
       <form
         onSubmit={(e) => {
@@ -81,7 +81,7 @@ export function ZoteroPanel({ zotero, apiKey, onBack, onAdd, onCite, onSetup }: 
         {items?.length === 0 && <li className="text-[13px] text-graphite">{t("zotero.none")}</li>}
         {items?.map((it) => (
           <li key={it.key} className="border-b border-rule py-2.5">
-            <p className="font-book text-[15px] leading-snug">{it.title}</p>
+            <p className="text-[15px] leading-snug">{it.title}</p>
             <p className="text-[12px] text-graphite">{[it.creators, it.date].filter(Boolean).join(", ")}</p>
             {it.citation && <p className="mt-1 text-[12.5px]">{it.citation}</p>}
             <div className="mt-1.5 flex gap-1.5">

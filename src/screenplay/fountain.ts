@@ -1,8 +1,11 @@
 import type { Element } from "./elements";
+import type { ScriptFormat } from "./formats";
 
 /**
  * Fountain (https://fountain.io), the open plain-text screenplay format.
  * Converts between it and the editor's HTML (<p data-sp="…">).
+ * Two formats need rules of their own: a comic's panels are sections ("### description"), and a monologue,
+ * which has no names, is plain paragraphs with its directions in brackets.
  */
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -16,10 +19,24 @@ function blocksOf(html: string): { el: Element | "p"; text: string; dual: boolea
   }));
 }
 
-export function htmlToFountain(html: string): string {
+export function htmlToFountain(html: string, format: ScriptFormat = "film"): string {
   const out: string[] = [];
   for (const { el, text, dual } of blocksOf(html)) {
+    // An empty panel is still a panel: the page counts it.
+    if (el === "panel") {
+      out.push("", `### ${text}`.trimEnd(), "");
+      continue;
+    }
     if (!text) continue;
+    if (format === "monologue" && (el === "dialogue" || el === "parenthetical")) {
+      const line = el === "parenthetical" ? `(${text.replace(/^\(|\)$/g, "")})` : /^[.>!@#(]/.test(text) ? `\\${text}` : text;
+      out.push("", line, "");
+      continue;
+    }
+    if (format === "monologue" && (el === "character" || el === "action")) {
+      out.push("", (el === "character" ? "@" : "!") + text, "");
+      continue;
+    }
     switch (el) {
       case "heading":
         out.push("", /^(INT|EST|EXT|I\/E)/i.test(text) ? text.toUpperCase() : `.${text.toUpperCase()}`, "");
@@ -40,7 +57,7 @@ export function htmlToFountain(html: string): string {
         break;
       default:
         // Action. A blank line closes any dialogue block before it.
-        out.push("", text, "");
+        out.push("", format === "comic" && text.startsWith("#") ? `!${text}` : text, "");
     }
   }
   // Dialogue ends with a blank line before the next action or cue.
@@ -52,7 +69,7 @@ export function htmlToFountain(html: string): string {
   );
 }
 
-export function fountainToHtml(src: string): string {
+export function fountainToHtml(src: string, format: ScriptFormat = "film"): string {
   const lines = src.replace(/\r/g, "").split("\n");
   const html: string[] = [];
   const p = (el: Element, text: string) => html.push(`<p data-sp="${el}">${esc(text)}</p>`);
@@ -63,6 +80,21 @@ export function fountainToHtml(src: string): string {
     const nextLine = lines[i + 1]?.trim() ?? "";
     if (!line) {
       inDialogue = false;
+      continue;
+    }
+    if (format === "monologue") {
+      if (/^\.[^.]/.test(line)) p("heading", line.slice(1));
+      else if (/^(INT|EST|EXT|I\/E)[. ]/.test(line)) p("heading", line);
+      else if (/^\(.*\)$/.test(line)) p("parenthetical", line.slice(1, -1));
+      else if (line.startsWith("@")) p("character", line.slice(1));
+      else if (line.startsWith("!")) p("action", line.slice(1));
+      else if (line.startsWith(">")) p("transition", line.replace(/^>\s*/, ""));
+      else p("dialogue", line.replace(/^\\/, ""));
+      continue;
+    }
+    if (format === "comic" && /^###(\s|$)/.test(line)) {
+      inDialogue = false;
+      p("panel", line.slice(3).trim());
       continue;
     }
     if (inDialogue) {

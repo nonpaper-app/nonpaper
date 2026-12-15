@@ -11,3 +11,12 @@ The proofreader's AI is optional; spelling is not. **Spelling** (Revision › Pr
 - It knows spelling, not grammar: «un'altro» is marked, but the suggestion is «un'altra», not «un altro». Grammar stays with the AI proofreader; LanguageTool (LGPL, local server) could do it without AI later.
 - Vite uses the CommonJS build of `hunspell-asm` (alias in `vite.config.ts`): its ES build calls the Emscripten runtime as a namespace. Checked in the production build.
 - Other languages need their dictionary; until then the check says so.
+
+## House style (15 December 2026)
+
+The rules of the publication a text is for, asked for by a journalist. `src/text/houseStyle.ts` (pure, tested), Settings › House style (`src/components/HouseSection.tsx`), the **House style** check in the Proofs panel (`runCheck("house")` in `App.tsx`).
+- Rules: quotation marks, dash, ellipsis, Italian accents and apostrophes, euphonic d, spaces, the longest length in characters (counted in the footer, spaces included), and a list of "instead of / write" pairs; an empty replacement marks a word to avoid, with no correction to accept.
+- Findings are ordinary proof marks of kind `house`: accepted one by one or with "Accept the N house style corrections", which touches only the open scene. What was left as it is is not proposed again while its surroundings stay the same.
+- "Check by itself" runs the check when a text is opened in Revision. It marks; it never changes the text.
+- Kept in the project (`settings.house`). "Save the house style to a file" writes a JSON to share, "Load" reads it; "Use it in new projects too" keeps a copy in `localStorage`.
+- A mark never lies over another: where the spelling check or the proofreader already marked the word, theirs stays.

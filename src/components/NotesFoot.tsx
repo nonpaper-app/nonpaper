@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useKeyHint } from "../commands";
 import { useTranslation } from "react-i18next";
 import type { Editor } from "@tiptap/core";
 import { BookMarked, Plus } from "lucide-react";
@@ -12,11 +13,11 @@ interface Props {
   cited: Record<string, string>;
 }
 
-const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 
 /** The notes of the open text, at the foot of the sheet as on a printed page; each one is written here. */
 export function NotesFoot({ editor, version, cited }: Props) {
   const { t } = useTranslation();
+  const hint = useKeyHint();
   const [, redraw] = useState(0);
   const want = useRef<number | null>(null);
   const notes = notesOf(editor);
@@ -86,7 +87,8 @@ export function NotesFoot({ editor, version, cited }: Props) {
       )}
       <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={add} className="mt-3 inline-flex items-center gap-1 text-[12px] text-graphite hover:text-ink">
         <Plus size={12} aria-hidden />
-        {t("notes.add", { keys: isMac ? "⌘⌥F" : "Ctrl+Alt+F" })}
+        {t("notes.addShort")}
+        {hint("footnote")}
       </button>
     </footer>
   );

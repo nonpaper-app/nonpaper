@@ -1,18 +1,67 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { asHandle, isDesktop } from "./desktop/tauriFs";
-import { canMove, insertNode, lastFolder, moveNode, pathTo, removeNode, type Place } from "./data/tree";
+import { asHandle, isDesktop, pathOf } from "./desktop/tauriFs";
+import { canMove, copyNode, findNode, insertNode, lastFolder, moveNode, nextSibling, pathTo, relocate, removeNode, sortChildren, ungroup, type Place } from "./data/tree";
 import { openUrl } from "./publish/handoff";
 import { checkForUpdate, skipUpdate, type Update } from "./desktop/updates";
 import { useTranslation } from "react-i18next";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { Archive, BookOpen, Clapperboard, DoorClosed, DoorOpen, FileText, GanttChart, LayoutGrid, MapPin, Network, PanelLeft, PanelRight, Search, Settings2 } from "lucide-react";
-import { Binder, type NewKind } from "./components/Binder";
+import { TableKit } from "@tiptap/extension-table";
+import Image from "@tiptap/extension-image";
+import Highlight from "@tiptap/extension-highlight";
+import TextAlign from "@tiptap/extension-text-align";
+import Typography from "@tiptap/extension-typography";
+import { TextStyleKit } from "@tiptap/extension-text-style";
+import Subscript from "@tiptap/extension-subscript";
+import Superscript from "@tiptap/extension-superscript";
+import { ParagraphFormat } from "./editor/paragraphFormat";
+import { EditorTools } from "./editor/tools";
+import { wordsOf } from "./editor/completion";
+import { pageRatio } from "./editor/pageView";
+import { applyEditorPrefs, editorPrefs } from "./editor/prefs";
+import { useCommands, useKeyHint, useShortcutKeys } from "./commands";
+import { Ruler } from "./components/Ruler";
+import { ListMarkers } from "./editor/lists";
+import { CurrentBlock } from "./editor/currentBlock";
+import { Composition } from "./components/Composition";
+import { Inspector } from "./components/Inspector";
+import { Continuous, Outliner, outlineDefault, type OutlineColumn } from "./components/Outliner";
+import { GoalsDialog } from "./components/GoalsDialog";
+import { ScriptFormatDialog } from "./components/ScriptFormatDialog";
+import { TemplatesDialog } from "./components/TemplatesDialog";
+import { WritingTools, type ToolTab } from "./components/WritingTools";
+import { pickOutside } from "./media/outside";
+import { copyToProject, CopyError, pickItems } from "./project/copyTo";
+import { fromTemplate, makeTemplate, type Template, type TemplateParts } from "./project/templates";
+import { ownCss, ownFlow, ownIn } from "./screenplay/own";
+import { clock, useSessionTimer } from "./tools/sessionTimer";
+import { QuickReference } from "./components/QuickReference";
+import { ListsProvider, LIST_COLORS, defaultStatuses, useLists } from "./project/lists";
+import { dayOf, recordDay, shiftDay, writtenOn } from "./project/goals";
+import { checkHouse, defaultHouse } from "./text/houseStyle";
+import { fromText } from "./text/fromText";
+import { openDocument } from "./editor/openDocument";
+import { SecondPane } from "./components/SecondPane";
+import { LayoutsMenu } from "./components/LayoutsMenu";
+import { safeHtml } from "./text/safeHtml";
+import { getHTMLFromFragment } from "@tiptap/core";
+import { importScrivener, NotAScrivenerProjectError } from "./import/scrivener";
+import { pickScrivener } from "./import/scrivenerFolder";
+import { ScrivenerReport, type ScrivReportState } from "./components/ScrivenerReport";
+import { Annotation, Comment, COMMENT_COLORS, commentsIn, countableText, withoutAnnotations } from "./editor/comments";
+import { CommentsPanel } from "./components/CommentsPanel";
+import { transcribe } from "./ai/dictation";
+import { X, Archive, BookOpen, Clapperboard, DoorClosed, DoorOpen, FileText, GanttChart, LayoutGrid, MapPin, Maximize2, Network, PanelLeft, PanelRight, Search, Settings2 } from "lucide-react";
+import { Binder, type NewKind, type SortKey } from "./components/Binder";
 import { ResearchPanel } from "./components/ResearchPanel";
 import { AdvisorPanel } from "./components/AdvisorPanel";
 import { ProofPanel, type CheckKind, type ChecksState, type ProofState } from "./components/ProofPanel";
 import { VersionsPanel } from "./components/VersionsPanel";
-import { SearchDialog } from "./components/SearchDialog";
+import { SearchDialog, type SearchDoc } from "./components/SearchDialog";
+import { WebPageDialog } from "./components/WebPageDialog";
+import { importTextFile, isTextFile } from "./import/materials";
+import type { WebPage } from "./import/webPage";
+import { useBackups } from "./project/useBackups";
 import { ReadAloud } from "./components/ReadAloud";
 import { BornField, SceneStrip } from "./components/SceneStrip";
 import { BookView, type BookScene, type BookTab } from "./components/BookView";
@@ -28,7 +77,7 @@ import { findRepetitions } from "./text/repetitions";
 import { passagesOf } from "./text/retrieve";
 import { certificatePdf } from "./export/certificate";
 import { download } from "./export/source";
-import { Board } from "./components/Board";
+import { Board, boardModes, type BoardMode } from "./components/Board";
 import { NotesPanel } from "./components/NotesPanel";
 import { MediaView } from "./components/MediaView";
 import { PdfView, type PdfHighlight } from "./components/PdfView";
@@ -45,6 +94,8 @@ import { Logo } from "./components/Logo";
 import { DictationButton } from "./components/DictationButton";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { defaultSettings, textScale, type Settings } from "./settings";
+import { CharStyle, ParagraphStyles, defaultStyles, stylesCss, type TypeStyle } from "./editor/styles";
+import { StylesDialog } from "./components/StylesDialog";
 import { ProjectMenu, type SaveStatus } from "./components/ProjectMenu";
 import { Screenplay, type RevisionColour } from "./screenplay/elements";
 import { activeRevision } from "./screenplay/production";
@@ -53,8 +104,11 @@ import { NotesFoot, focusNoteOf } from "./components/NotesFoot";
 import { findMisspellings, namesToIgnore, spellerFor } from "./text/spelling";
 import { defaultDeviceName, deviceId } from "./project/device";
 import { estimatePages } from "./screenplay/fountain";
+import { blankScene, panelCount, spokenMinutes, type ScriptFormat, type ScriptKind } from "./screenplay/formats";
+import { scriptGuide } from "./screenplay/guide";
 import { ScreenplayBar } from "./components/ScreenplayBar";
-import { screenplayAllDocs, screenplaySections } from "./data/sampleScreenplay";
+import { FormatBar, fileToDataUrl } from "./components/FormatBar";
+import { screenplayAllDocs, screenplaySections, scriptSamples } from "./data/sampleScreenplay";
 import { sampleStoryboards } from "./data/sampleStoryboard";
 import { StoryboardView } from "./components/StoryboardView";
 import { ExportDialog } from "./components/ExportDialog";
@@ -86,6 +140,7 @@ import {
   type ProjectKind,
   type SceneVersion,
   type Submission,
+  hasWords,
 } from "./project/format";
 import {
   initialConceptMaps,
@@ -97,7 +152,9 @@ import {
   projectTitle as sampleTitle,
   sampleDrawings,
   sampleTimeline,
+  matters,
   textKinds,
+  type Matter,
   type BinderNode,
   type ConceptMap,
   type Postit,
@@ -110,15 +167,16 @@ import {
 const DrawingView = lazy(() => import("./components/DrawingView"));
 
 type Mode = "writing" | "revision";
-type Tab = "notes" | "versions" | "research" | "advisor" | "proof";
+type Tab = "info" | "notes" | "comments" | "versions" | "research" | "advisor" | "proof";
 
 
 function countWords(text: string) {
   return text.split(/\s+/).filter((w) => /\p{L}/u.test(w)).length;
 }
 
+/** The words of a scene: annotations are notes to self, they do not count. */
 function htmlToText(html: string) {
-  return html.replace(/<[^>]+>/g, " ").replace(/&[a-z]+;/g, " ");
+  return withoutAnnotations(html).replace(/<[^>]+>/g, " ").replace(/&[a-z]+;/g, " ");
 }
 
 /** Plain text with one line per paragraph, for the AI, the checks and the comparisons. */
@@ -151,11 +209,19 @@ function reorderIn(nodes: BinderNode[], folderId: string, from: number, to: numb
   });
 }
 
+/** A document with a page: a text, or a folder (its own text). */
+const hasPage = (n: BinderNode) => textKinds.includes(n.kind) || n.kind === "folder";
+/** The views that are not documents of the project. */
+const isCanvas = (id: string) => !id || [DRAFT, BOOK, ATLAS, TIMELINE, MAPS].includes(id);
 const isText = (n?: BinderNode) => !!n && textKinds.includes(n.kind);
 
 const ATLAS = "atlas:places";
 const TIMELINE = "timeline:story";
+/** The maps view of a project that has none yet. */
+const MAPS = "maps:none";
 const BOOK = "book:whole";
+/** The board of the whole manuscript: its top level, for projects with scenes outside any folder. */
+const DRAFT = "board:manuscript";
 
 function updateNode(nodes: BinderNode[], id: string, patch: Partial<BinderNode>): BinderNode[] {
   return nodes.map((n) =>
@@ -193,6 +259,19 @@ export default function App() {
   }, [theme, night]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  const [composing, setComposing] = useState(false);
+  const [goalsOpen, setGoalsOpen] = useState(false);
+  const [toolTab, setToolTab] = useState<ToolTab | null>(null);
+  const [templates, setTemplates] = useState<"new" | "save" | null>(null);
+  const [boardMode, setBoardMode] = useState<BoardMode>("cards");
+  /** The document kept in sight in its own panel. */
+  const [referenceId, setReferenceId] = useState<string | null>(null);
+  /** The folder whose own text is on the page; any other folder opens its board. */
+  const [folderPage, setFolderPage] = useState<string | null>(null);
+  /** The document beside the first one, and the documents kept as tabs. */
+  const [besideId, setBesideId] = useState<string | null>(null);
+  const [docTabs, setDocTabs] = useState<string[]>([]);
+  const pane = useRef<HTMLElement>(null);
   const [settingsSection, setSettingsSection] = useState<string | undefined>(undefined);
   const [zoteroOpen, setZoteroOpen] = useState(false);
   const [referenceOpen, setReferenceOpen] = useState(false);
@@ -212,6 +291,15 @@ export default function App() {
   const charactersRef = useRef<string[]>([]);
   /** The revision colour new screenplay text gets, read by the editor on every keystroke. */
   const revisionRef = useRef<RevisionColour | null>(null);
+  /** The kind of script, which decides what Enter and Tab do. */
+  const scriptFormatRef = useRef<ScriptFormat>("film");
+  scriptFormatRef.current = settings.scriptFormat ?? "film";
+  // A script format of the writer's own, over the one it starts from.
+  const ownScript = useMemo(() => ownIn({ ownScripts: settings.ownScripts, ownScript: settings.ownScript }), [settings.ownScripts, settings.ownScript]);
+  const ownScriptRef = useRef(ownScript);
+  ownScriptRef.current = ownScript;
+  const scriptStart = ownScript ? ownFlow(ownScript) : settings.scriptFormat;
+  const [ownScriptsOpen, setOwnScriptsOpen] = useState(false);
   const headingRef = useRef<Record<string, string>>({});
   const [storyboards, setStoryboards] = useState<Record<string, Shot[]>>({});
   const [sceneView, setSceneView] = useState<"script" | "storyboard">("script");
@@ -220,6 +308,7 @@ export default function App() {
   editsRef.current = edits;
   /** Changes whenever another project folder is opened (the folder itself is a ref). */
   const [folderKey, setFolderKey] = useState(0);
+  useBackups(folder, folderKey);
   /** A message about other devices: their changes arrived, or both changed the same text. */
   const [syncNote, setSyncNote] = useState<string | null>(null);
   /** A newer release on GitHub (desktop only, checked at most once a day). */
@@ -239,31 +328,39 @@ export default function App() {
   );
   const changeSettings = (patch: Partial<Settings>) => setSettings((s) => ({ ...s, ...patch }));
 
-  // ⌘, (or Ctrl+,) opens settings, as in Mac apps.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === ",") {
-        e.preventDefault();
-        setSettingsOpen(true);
-      }
-      // ⌘⇧F searches the whole project.
-      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "f") {
-        e.preventDefault();
-        setSearchOpen(true);
-      }
-      // ⌘E exports, as in Scrivener's Compile and most writing apps.
-      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === "e") {
-        e.preventDefault();
-        setExportOpen(true);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  // What the keyboard shortcuts do here; the list, the keys and the writer's changes are in commands.ts.
+  useShortcutKeys();
+  useCommands({
+    settings: () => setSettingsOpen(true),
+    search: () => setSearchOpen(true),
+    export: () => setExportOpen(true),
+    compose: () => setComposing((c) => !c),
+    previous: () => moves.current.walkTo(-1),
+    next: () => moves.current.walkTo(1),
+    back: () => moves.current.go(-1),
+    forward: () => moves.current.go(1),
+  });
+  const hint = useKeyHint();
+  const ownPage = editorPrefs.use();
+  useEffect(() => applyEditorPrefs(ownPage), [ownPage]);
 
   useEffect(() => {
     document.documentElement.style.setProperty("--book-scale", String(textScale[settings.textSize]));
   }, [settings.textSize]);
+  // The project's typographic styles, as a style sheet for the page: change a style, every paragraph follows.
+  const typeStyles: TypeStyle[] = settings.styles ?? defaultStyles((k) => t(`styles.defaults.${k}`));
+  const styleName = (s: TypeStyle) => s.name || t(`styles.builtin.${s.id}`);
+  const [stylesOpen, setStylesOpen] = useState<false | { focus?: { id: string } | { from: TypeStyle["kind"] } }>(false);
+  const typeCss = stylesCss(typeStyles);
+  useEffect(() => {
+    let el = document.getElementById("np-type-styles");
+    if (!el) {
+      el = document.createElement("style");
+      el.id = "np-type-styles";
+      document.head.append(el);
+    }
+    el.textContent = typeCss;
+  }, [typeCss]);
   const [postits, setPostits] = useState<Record<string, Postit[]>>(initialPostits);
   const [timeline, setTimeline] = useState<Timeline>(sampleTimeline);
   const [notes, setNotes] = useState<Record<string, string>>(initialNotes);
@@ -303,18 +400,70 @@ export default function App() {
   );
 
   const allNodes = useMemo(() => sections.flatMap((s) => flatten(s.nodes)), [sections]);
+  // Folders with a text of their own count as scenes do. A string, so that typing does not rebuild the list.
+  const textFolders = allNodes.filter((n) => n.kind === "folder" && (wordCounts[n.id] ?? 0) > 0).map((n) => n.id).join(" ");
+  const withText = useMemo(() => textFolders.split(" "), [textFolders]);
   const manuscriptIds = useMemo(
-    () => flatten(sections.find((s) => s.id === "manuscript")!.nodes).filter((n) => n.kind === "scene").map((n) => n.id),
-    [sections],
+    () => flatten(sections.find((s) => s.id === "manuscript")!.nodes).filter((n) => (n.kind === "scene" && !n.matter) || (n.kind === "folder" && withText.includes(n.id))).map((n) => n.id),
+    [sections, withText],
   );
   const initialManuscriptWords = useRef(
     manuscriptIds.reduce((sum, id) => sum + countWords(htmlToText(initialDocs[id] ?? "")), 0),
   );
 
+  const toolWords = useMemo(() => {
+    const names = sections.filter((s) => s.id === "characters" || s.id === "places").flatMap((s) => flatten(s.nodes)).map((n) => n.title);
+    return wordsOf([...names, settings.dictionary]);
+  }, [sections, settings.dictionary]);
+  // What the writing tools ask for: the language, the names to complete, the shape of the page, revision colours.
+  const toolsRef = useRef({ language: "it", words: [] as string[], ratio: 1.54, revise: (_c: RevisionColour | null) => {} });
+  toolsRef.current = {
+    language: settings.manuscriptLanguage,
+    words: toolWords,
+    ratio: pageRatio(settings.printLayout),
+    revise: (c) => {
+      const p = settings.production ?? {};
+      const same = p.revisions?.at(-1)?.colour === c;
+      changeSettings({
+        production: c ? { ...p, revising: true, revisions: same ? p.revisions : [...(p.revisions ?? []), { colour: c, date: new Date().toISOString().slice(0, 10) }] } : { ...p, revising: false },
+      });
+    },
+  };
   const editor = useEditor({
     extensions: [
       // No forced empty paragraph at the end: in a screenplay every line must be a screenplay element.
-      StarterKit.configure({ trailingNode: false }),
+      StarterKit.configure({ trailingNode: false, link: { openOnClick: false, autolink: true, defaultProtocol: "https" } }),
+      TableKit.configure({ table: { resizable: false } }),
+      Image.configure({ allowBase64: true }),
+      // Word-like formatting: font, size and colour on the words, highlight in several colours.
+      Highlight.configure({ multicolor: true }),
+      TextStyleKit.configure({ lineHeight: false, backgroundColor: false }),
+      Subscript,
+      Superscript,
+      ParagraphFormat,
+      ListMarkers,
+      CurrentBlock,
+      // Options read the latest state through a ref: the editor is created once.
+      EditorTools.configure({
+        language: () => toolsRef.current.language,
+        words: () => toolsRef.current.words,
+        pageRatio: () => toolsRef.current.ratio,
+        revision: { now: () => revisionRef.current, set: (c) => toolsRef.current.revise(c) },
+      }),
+      Comment,
+      Annotation,
+      ParagraphStyles,
+      CharStyle,
+      TextAlign.configure({ types: ["heading", "paragraph"], alignments: ["left", "center", "right", "justify"] }),
+      // Typographic quotes, apostrophes, dashes and ellipses as the writer types; nothing else (no arrows, fractions, ©).
+      Typography.configure({
+        ...(settings.manuscriptLanguage === "it"
+          ? { openDoubleQuote: "«", closeDoubleQuote: "»" }
+          : { openDoubleQuote: "“", closeDoubleQuote: "”" }),
+        leftArrow: false, rightArrow: false, copyright: false, trademark: false, servicemark: false, registeredTrademark: false,
+        oneHalf: false, plusMinus: false, notEqual: false, laquo: false, raquo: false, multiplication: false,
+        superscriptTwo: false, superscriptThree: false, oneQuarter: false, threeQuarters: false,
+      }),
       ProofMark,
       Footnote,
       Citation,
@@ -322,11 +471,38 @@ export default function App() {
         onSplit: (html, heading) => splitRef.current(html, heading),
         characters: () => charactersRef.current,
         revision: () => revisionRef.current,
+        format: () => scriptFormatRef.current,
+        flow: () => (ownScriptRef.current ? ownFlow(ownScriptRef.current) : null),
       }),
     ],
     content: docs.current[selectedId],
     editorProps: {
       attributes: { spellcheck: "false", "aria-label": projectTitle },
+      // Pictures pasted or dropped into the text go in as pictures (saved to media/inline/), not as files.
+      handlePaste: (view, event) => {
+        const files = [...(event.clipboardData?.files ?? [])].filter((f) => f.type.startsWith("image/"));
+        if (!files.length || !view.state.schema.nodes.image) return false;
+        void Promise.all(files.map(fileToDataUrl)).then((srcs) => {
+          for (const [i, src] of srcs.entries())
+            view.dispatch(view.state.tr.replaceSelectionWith(view.state.schema.nodes.image.create({ src, alt: files[i].name.replace(/\.[^.]+$/, "") })));
+        });
+        return true;
+      },
+      handleDrop: (view, event, _slice, moved) => {
+        const files = [...(event.dataTransfer?.files ?? [])].filter((f) => f.type.startsWith("image/"));
+        if (moved || !files.length || !view.state.schema.nodes.image) return false;
+        const at = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos ?? view.state.selection.from;
+        event.preventDefault();
+        void Promise.all(files.map(fileToDataUrl)).then((srcs) => {
+          let pos = at;
+          for (const [i, src] of srcs.entries()) {
+            const node = view.state.schema.nodes.image.create({ src, alt: files[i].name.replace(/\.[^.]+$/, "") });
+            view.dispatch(view.state.tr.insert(pos, node));
+            pos += node.nodeSize;
+          }
+        });
+        return true;
+      },
       handleClick: (_view, _pos, event) => {
         if (focusNoteOf(event.target as HTMLElement)) return false;
         const el = (event.target as HTMLElement).closest("[data-proof-id]");
@@ -341,7 +517,7 @@ export default function App() {
     onUpdate: ({ editor }) => {
       const id = docIdRef.current;
       docs.current[id] = editor.getHTML();
-      setWordCounts((w) => ({ ...w, [id]: countWords(editor.getText()) }));
+      setWordCounts((w) => ({ ...w, [id]: countWords(countableText(editor.state.doc)) }));
       setEdits((n) => n + 1);
       // In a screenplay the scene takes its name from its heading («EST. MOLO – ALBA»).
       if (projectKindRef.current === "screenplay") {
@@ -370,25 +546,127 @@ export default function App() {
     document.body.dataset.mode = mode;
   }, [mode]);
 
-  const select = useCallback(
+  /** Puts a document on the main page. The one beside gives way when it is the same: no text is open twice. */
+  const show = useCallback(
     (id: string, focus = true) => {
       if (!editor) return;
       setSelectedId(id);
       setActiveProof(null);
-      const target = allNodes.find((n) => n.id === id);
-      if (!isText(target) || id === docIdRef.current) return;
-      docs.current[docIdRef.current] = editor.getHTML();
+      if (id === docIdRef.current) return;
+      const before = docIdRef.current;
+      docs.current[before] = editor.getHTML();
+      setBesideId((b) => (b === id ? before : b));
       docIdRef.current = id;
-      editor.commands.setContent(docs.current[id] ?? "", { emitUpdate: false });
+      openDocument(editor, docs.current[id] ?? "");
       // Let the page mount before focusing it (not for a new node, whose title is being typed).
       if (focus) requestAnimationFrame(() => editor.commands.focus("start"));
     },
-    [editor, allNodes],
+    [editor],
   );
+  const select = useCallback(
+    (id: string, focus = true) => {
+      setFolderPage(null);
+      if (isText(allNodes.find((n) => n.id === id))) return show(id, focus);
+      setSelectedId(id);
+      setActiveProof(null);
+    },
+    [show, allNodes],
+  );
+  const openFolderText = (id: string) => {
+    setFolderPage(id);
+    show(id);
+  };
+  const openBeside = (id: string) => {
+    if (id === docIdRef.current) return; // it is already on the page
+    if (editor) docs.current[docIdRef.current] = editor.getHTML();
+    setBesideId(id);
+    // Two pages need the room of the side panel.
+    if (window.innerWidth < 1700) setPanelOpen(false);
+    if (view !== "text") select(docIdRef.current);
+  };
 
+  // Where the writer has been, as in a browser; and the document before or after in the binder.
+  const visits = useRef({ list: [] as string[], at: -1 });
+  useEffect(() => {
+    const v = visits.current;
+    if (v.list[v.at] === selectedId) return;
+    v.list = [...v.list.slice(0, v.at + 1), selectedId].slice(-100);
+    v.at = v.list.length - 1;
+  }, [selectedId]);
+  const go = (step: 1 | -1) => {
+    const v = visits.current;
+    for (let at = v.at + step; at >= 0 && at < v.list.length; at += step) {
+      const id = v.list[at];
+      // Skip what was deleted since; the views (board, timeline…) are not documents and always there.
+      if (id === selectedId || (!allNodes.some((n) => n.id === id) && ![DRAFT, BOOK, ATLAS, TIMELINE, MAPS].includes(id))) continue;
+      v.at = at;
+      return select(id);
+    }
+  };
+  const walkTo = (step: 1 | -1) => {
+    const ids = sections.filter((s) => s.id !== "trash").flatMap((s) => flatten(s.nodes)).filter((n) => n.kind !== "folder").map((n) => n.id);
+    const next = ids[ids.indexOf(selectedId) + step];
+    if (next) select(next);
+  };
+  const moves = useRef({ go, walkTo });
+  moves.current = { go, walkTo };
+
+  const addVideoLink = () => {
+    const node: BinderNode = { id: `md-${Date.now()}`, kind: "media", title: t("media.videoUntitled"), url: "" };
+    setSections((secs) => secs.map((s) => (s.id === "research" ? { ...s, nodes: [...s.nodes, node] } : s)));
+    setSelectedId(node.id);
+  };
+  // Texts (RTF, Markdown, HTML, outlines, scripts) become notes in Materials; a script in a script project, scenes.
+  const addTexts = async (files: File[]) => {
+    const stamp = Date.now().toString(36);
+    let n = 0;
+    const notesIn: BinderNode[] = [];
+    const scenesIn: BinderNode[] = [];
+    const counts: Record<string, number> = {};
+    const bad: string[] = [];
+    for (const f of files) {
+      const bytes = new Uint8Array(await f.arrayBuffer());
+      let r: ReturnType<typeof importTextFile> = null;
+      try {
+        r = importTextFile(f.name, bytes, { script: projectKindRef.current === "screenplay", untitled: t("project.untitled"), newId: (prefix) => `${prefix}-${stamp}-${n++}` });
+      } catch (e) {
+        console.warn("[import]", f.name, e);
+      }
+      if (!r) {
+        bad.push(f.name);
+        continue;
+      }
+      Object.assign(docs.current, r.docs);
+      for (const [id, html] of Object.entries(r.docs)) counts[id] = countWords(htmlToText(html));
+      notesIn.push(...r.notes);
+      scenesIn.push(...r.scenes);
+    }
+    if (bad.length) setSyncNote(t("webPage.unreadable", { count: bad.length, names: bad.join(", ") }));
+    const first = [...scenesIn, ...flatten(notesIn)].find((x) => isText(x));
+    if (!notesIn.length && !scenesIn.length) return;
+    // Imported words don't count as written today.
+    initialManuscriptWords.current += scenesIn.reduce((sum, s) => sum + (counts[s.id] ?? 0), 0);
+    setWordCounts((w) => ({ ...w, ...counts }));
+    setSections((secs) =>
+      secs.map((s) => (s.id === "research" && notesIn.length ? { ...s, nodes: [...s.nodes, ...notesIn] } : s.id === "manuscript" && scenesIn.length ? { ...s, nodes: [...s.nodes, ...scenesIn] } : s)),
+    );
+    if (first) setPendingSelect(first.id);
+  };
+  const [webPage, setWebPage] = useState<string | null>(null);
+  const addWebPage = (page: WebPage) => {
+    const id = `rs-${Date.now().toString(36)}`;
+    const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "long" }).format(new Date());
+    docs.current[id] = `<p><a href="${escapeHtml(page.url)}">${escapeHtml(page.url)}</a></p><p><em>${escapeHtml(t("webPage.saved", { date }))}</em></p>${page.html}`;
+    setWordCounts((w) => ({ ...w, [id]: countWords(htmlToText(page.html)) }));
+    setSections((secs) => secs.map((s) => (s.id === "research" ? { ...s, nodes: [...s.nodes, { id, kind: "note", title: page.title }] } : s)));
+    setPendingSelect(id);
+    setWebPage(null);
+  };
   const addMedia = (files: FileList) => {
+    const texts = Array.from(files).filter((f) => isTextFile(f.name));
+    if (texts.length) void addTexts(texts);
     const added: BinderNode[] = Array.from(files)
-      .filter((f) => f.type.startsWith("image/") || f.type === "application/pdf")
+      .filter((f) => f.type.startsWith("image/") || f.type.startsWith("video/") || f.type === "application/pdf")
       .map((f, i) => ({
         id: `md-${Date.now()}-${i}`,
         kind: "media",
@@ -430,6 +708,20 @@ export default function App() {
 
   // Importing a manuscript from PDF, Word or OpenDocument.
   const [importFile, setImportFile] = useState<File | null>(null);
+  // From Google Drive: the picked document goes through the same import dialog.
+  const [google, setGoogle] = useState<"busy" | "failed" | null>(null);
+  const importGoogle = async () => {
+    setGoogle("busy");
+    try {
+      const { importFromGoogle } = await import("./connectors/google");
+      const file = await importFromGoogle(i18n.language);
+      setGoogle(null);
+      if (file) setImportFile(file);
+    } catch (e) {
+      console.error(e);
+      setGoogle("failed");
+    }
+  };
   const doImport = (r: ManuscriptImport, title: string, file: File, attach: boolean) => {
     const stamp = Date.now();
     const counts: Record<string, number> = {};
@@ -448,7 +740,7 @@ export default function App() {
     }));
     const partId = `im-${stamp}`;
     // Imported words don't count as written today.
-    initialManuscriptWords.current += imported;
+    arrived(imported);
     setWordCounts((w) => ({ ...w, ...counts }));
     setSections((secs) =>
       secs.map((s) => {
@@ -477,15 +769,36 @@ export default function App() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingSelect, allNodes, select]);
+  const [scrivReport, setScrivReport] = useState<ScrivReportState | null>(null);
   /** The last deletion, for a few seconds, so it can be undone. */
-  const [undo, setUndo] = useState<{ title: string; sections: Section[] } | null>(null);
+  const [undo, setUndo] = useState<{ title: string; said?: string; sections: Section[] } | null>(null);
   useEffect(() => {
     if (!undo) return;
     const id = window.setTimeout(() => setUndo(null), 10000);
     return () => window.clearTimeout(id);
   }, [undo]);
 
+  // A page around the story: front pages go before the first chapter, back pages at the end.
+  const addMatter = (matter: Matter) => {
+    const id = `mt-${Date.now()}`;
+    const node: BinderNode = { id, kind: "scene", matter, title: t(`matter.${matter}`) };
+    const back = matter === "acknowledgements" || matter === "about";
+    setSections((secs) =>
+      secs.map((sec) => {
+        if (sec.id !== "manuscript") return sec;
+        const first = back ? undefined : sec.nodes.find((n) => !n.matter || matters.indexOf(n.matter) > matters.indexOf(matter));
+        return { ...sec, nodes: insertNode(sec.nodes, node, first ? { before: first.id } : { end: true }) };
+      }),
+    );
+    // The bare notice every copyright page opens with; the rest is the writer's.
+    docs.current[id] = matter === "copyright" ? `<p>© ${new Date().getFullYear()} ${escapeHtml(settings.author)}</p>` : "";
+    setPendingSelect(id);
+  };
   const addNode = (kind: NewKind) => {
+    if ((matters as string[]).includes(kind)) return addMatter(kind as Matter);
+    addItem(kind as Exclude<NewKind, Matter>);
+  };
+  const addItem = (kind: Exclude<NewKind, Matter>) => {
     const id = `${{ scene: "sc", chapter: "ch", part: "pt", note: "nt", character: "pc", place: "pl" }[kind]}-${Date.now()}`;
     const title = t(`binder.new.${kind}`);
     const sectionId: SectionId = kind === "note" ? "research" : kind === "character" ? "characters" : kind === "place" ? "places" : "manuscript";
@@ -516,9 +829,141 @@ export default function App() {
         return { ...sec, nodes: insertNode(sec.nodes, node, at) };
       }),
     );
-    if (textKinds.includes(node.kind)) docs.current[id] = "";
+    if (textKinds.includes(node.kind)) docs.current[id] = kind === "scene" && projectKind === "screenplay" ? blankScene(scriptStart) : "";
     setPendingSelect(id);
     setRenamingId(id);
+  };
+
+  const sectionOf = (id: string) => sections.find((s) => findNode(s.nodes, id))?.id;
+  /** Opens something else when the open page went away. */
+  const leaveIfGone = (next: Section[], removed: string[]) => {
+    if (removed.includes(selectedId) || removed.includes(docIdRef.current)) {
+      const first = next.filter((s) => s.id !== "trash").flatMap((sec) => flatten(sec.nodes)).find((n) => isText(n));
+      if (first) setPendingSelect(first.id);
+      else setSelectedId("");
+    }
+  };
+  // Deleting moves to the trash, at the bottom of the binder: it can be restored or deleted for good.
+  const trashNodes = (ids: string[]) => {
+    const nodes = ids.map((id) => allNodes.find((n) => n.id === id)).filter((n) => !!n);
+    if (!nodes.length) return;
+    if (editor) docs.current[docIdRef.current] = editor.getHTML();
+    setUndo({ title: nodes.length === 1 ? nodes[0].title : t("binder.picked", { count: nodes.length }), sections });
+    const removed: string[] = [];
+    let next = sections.some((s) => s.id === "trash") ? sections : [...sections, { id: "trash" as const, nodes: [] }];
+    for (const node of nodes) {
+      const from = next.find((s) => s.id !== "trash" && findNode(s.nodes, node.id));
+      if (!from) continue;
+      const parent = pathTo(from.nodes, node.id)?.at(-1)?.id;
+      const r = removeNode(from.nodes, node.id);
+      removed.push(...r.removed);
+      next = next.map((s) =>
+        s.id === from.id ? { ...s, nodes: r.nodes } : s.id === "trash" ? { ...s, nodes: [...s.nodes, { ...node, trashedFrom: from.id, ...(parent && { trashedIn: parent }) }] } : s,
+      );
+    }
+    setSections(next);
+    leaveIfGone(next, removed);
+  };
+  // The items in a new folder, in the place of the first one.
+  const groupNodes = (ids: string[]) => {
+    const id = `ch-${Date.now().toString(36)}`;
+    const folder: BinderNode = { id, kind: "folder", title: t("binder.newGroup"), children: [] };
+    setSections((secs) =>
+      secs.map((s) => {
+        if (!findNode(s.nodes, ids[0])) return s;
+        let nodes = insertNode(s.nodes, folder, { before: ids[0] });
+        for (const x of ids) nodes = relocate(nodes, x, { inside: id });
+        return { ...s, nodes };
+      }),
+    );
+    setRenamingId(id);
+  };
+  const restoreNode = (id: string) =>
+    setSections((secs) => {
+      const node = findNode(secs.find((s) => s.id === "trash")?.nodes ?? [], id);
+      if (!node) return secs;
+      const { trashedFrom, trashedIn, ...back } = node;
+      // Something inside a trashed folder goes back to the section its folder came from.
+      const root = pathTo(secs.find((s) => s.id === "trash")!.nodes, id)?.[0];
+      const to = trashedFrom ?? root?.trashedFrom ?? "research";
+      return secs.map((s) =>
+        s.id === "trash"
+          ? { ...s, nodes: removeNode(s.nodes, id).nodes }
+          : s.id === to
+            ? { ...s, nodes: insertNode(s.nodes, back, trashedIn && findNode(s.nodes, trashedIn) ? { inside: trashedIn } : { end: true }) }
+            : s,
+      );
+    });
+  const emptyTrash = () => {
+    setUndo({ title: t("binder.trash"), sections });
+    setSections((secs) => secs.map((s) => (s.id === "trash" ? { ...s, nodes: [] } : s)));
+  };
+  const newId = (old: string) => `${old.split("-")[0]}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  const duplicateNode = (id: string) => {
+    const from = sectionOf(id);
+    const node = from && findNode(sections.find((s) => s.id === from)!.nodes, id);
+    if (!from || !node) return;
+    if (editor) docs.current[docIdRef.current] = editor.getHTML();
+    const added = from === "manuscript" ? folderWords(node) : 0;
+    arrived(added);
+    const { node: copy, ids } = copyNode({ ...node, title: t("binder.edit.copyTitle", { title: node.title }) }, newId);
+    for (const [old, fresh] of ids) {
+      if (docs.current[old] !== undefined) docs.current[fresh] = docs.current[old];
+      if (notes[old]) setNotes((n) => ({ ...n, [fresh]: n[old] }));
+      setWordCounts((w) => (w[old] !== undefined ? { ...w, [fresh]: w[old] } : w));
+    }
+    setSections((secs) => secs.map((s) => (s.id === from ? { ...s, nodes: insertNode(s.nodes, copy, { after: id }) } : s)));
+  };
+  // The scene open in the editor, cut in two at the cursor: the second half becomes the next scene.
+  const splitScene = (id: string) => {
+    if (!editor || docIdRef.current !== id) return;
+    const node = allNodes.find((n) => n.id === id);
+    if (!node) return;
+    const { doc } = editor.state;
+    // At the start or end of a paragraph the cut goes between paragraphs, so no empty one is left behind.
+    const $pos = editor.state.selection.$from;
+    const pos =
+      $pos.depth > 0 && $pos.parentOffset === 0 ? $pos.before() : $pos.depth > 0 && $pos.parentOffset === $pos.parent.content.size ? $pos.after() : $pos.pos;
+    const before = getHTMLFromFragment(doc.cut(0, pos).content, editor.schema);
+    const after = getHTMLFromFragment(doc.cut(pos).content, editor.schema);
+    const fresh = newId(id);
+    docs.current[fresh] = after;
+    editor.commands.setContent(before);
+    docs.current[id] = before;
+    setWordCounts((w) => ({ ...w, [id]: countWords(htmlToText(before)), [fresh]: countWords(htmlToText(after)) }));
+    const second: BinderNode = { id: fresh, kind: "scene", title: t("binder.edit.splitTitle", { title: node.title }), ...(node.status && { status: node.status }), ...(node.label && { label: node.label }) };
+    setSections((secs) => secs.map((s) => (findNode(s.nodes, id) ? { ...s, nodes: insertNode(s.nodes, second, { after: id }) } : s)));
+    setRenamingId(fresh);
+  };
+  const mergeable = (id: string) => {
+    const sec = sections.find((s) => findNode(s.nodes, id));
+    const next = sec && nextSibling(sec.nodes, id);
+    return next && next.kind === "scene" ? next : undefined;
+  };
+  // A scene and the next one become one: the text and the notebook follow each other.
+  const mergeNext = (id: string) => {
+    const next = mergeable(id);
+    if (!next) return;
+    if (editor) docs.current[docIdRef.current] = editor.getHTML();
+    const html = (docs.current[id] ?? "") + (docs.current[next.id] ?? "");
+    docs.current[id] = html;
+    if (docIdRef.current === id) editor?.commands.setContent(html);
+    if (notes[next.id]) setNotes((n) => ({ ...n, [id]: [n[id], n[next.id]].filter(Boolean).join("\n\n"), [next.id]: "" }));
+    setWordCounts((w) => ({ ...w, [id]: countWords(htmlToText(html)) }));
+    const next2 = sections.map((s) => ({ ...s, nodes: removeNode(s.nodes, next.id).nodes }));
+    setSections(next2);
+    leaveIfGone(next2, [next.id]);
+  };
+  /** Words that came in without being written today: an import, a copy. */
+  const arrived = (n: number) => {
+    initialManuscriptWords.current += n;
+    setSettings((st) => (st.history ? { ...st, history: shiftDay(st.history, dayOf(new Date()), n) } : st));
+  };
+  const newLabel = (name: string) => {
+    const id = `label-${Date.now().toString(36)}`;
+    const color = LIST_COLORS[(settings.labels?.length ?? 0) % LIST_COLORS.length];
+    changeSettings({ labels: [...(settings.labels ?? []), { id, name, color }] });
+    return id;
   };
 
   const deleteNode = (id: string) => {
@@ -544,9 +989,63 @@ export default function App() {
     renamingId,
     onRenaming: setRenamingId,
     onRename: (id: string, title: string) => patchNode(id, { title }),
-    onDelete: deleteNode,
+    onDelete: trashNodes,
     onMove: (id: string, by: -1 | 1) => setSections((secs) => secs.map((sec) => ({ ...sec, nodes: moveNode(sec.nodes, id, by) }))),
     canMove: (id: string, by: -1 | 1) => sections.some((sec) => canMove(sec.nodes, id, by)),
+    onDrop: (ids: string[], target: string, where: "before" | "after" | "inside") =>
+      setSections((secs) =>
+        secs.map((s) => {
+          if (ids.includes(target) || !findNode(s.nodes, target)) return s;
+          let nodes = s.nodes;
+          let last = target;
+          for (const id of ids) {
+            if (!findNode(nodes, id)) continue;
+            // Several items keep their order: the first goes to the place, each next one after it.
+            nodes = relocate(nodes, id, last !== target ? { after: last } : where === "before" ? { before: target } : where === "after" ? { after: target } : { inside: target });
+            last = id;
+          }
+          return { ...s, nodes };
+        }),
+      ),
+    onGroup: groupNodes,
+    onReference: setReferenceId,
+    onFolderText: projectKind === "screenplay" ? undefined : openFolderText,
+    onUngroup: (id: string) => {
+      if (editor) docs.current[docIdRef.current] = editor.getHTML();
+      setUndo({ title: "", said: t("binder.edit.ungrouped", { title: allNodes.find((n) => n.id === id)?.title ?? "" }), sections });
+      setSections((secs) => secs.map((s) => ({ ...s, nodes: ungroup(s.nodes, id, hasWords(docs.current[id])) })));
+      if (selectedId === id && !hasWords(docs.current[id])) select(docIdRef.current === id ? (manuscriptIds.find((x) => x !== id) ?? "") : docIdRef.current);
+    },
+    onSort: (at: { folder: string } | { section: SectionId }, by: SortKey) => {
+      const place = (list: { id: string }[], id?: string) => ((i) => (i < 0 ? list.length : i))(list.findIndex((x) => x.id === id));
+      const compare = (a: BinderNode, b: BinderNode) =>
+        by === "title"
+          ? a.title.localeCompare(b.title, i18n.language, { numeric: true })
+          : by === "when"
+            ? (a.when ?? "9999").localeCompare(b.when ?? "9999")
+            : by === "status"
+              ? place(lists.statuses, a.status) - place(lists.statuses, b.status)
+              : place(lists.labels, a.label) - place(lists.labels, b.label);
+      setUndo({ title: "", said: t("binder.sort.undo"), sections });
+      setSections((secs) =>
+        secs.map((s) => ("section" in at ? (s.id === at.section ? { ...s, nodes: sortChildren(s.nodes, null, compare) } : s) : { ...s, nodes: sortChildren(s.nodes, at.folder, compare) })),
+      );
+    },
+    onBeside: openBeside,
+    onTab: (id: string) => setDocTabs((list) => [...new Set([...(list.length || isCanvas(selectedId) ? list : [selectedId]), id])]),
+    onDuplicate: duplicateNode,
+    onSplit: splitScene,
+    canSplit: (id: string) => id === docIdRef.current && view === "text" && !!editor,
+    onMergeNext: mergeNext,
+    canMergeNext: (id: string) => !!mergeable(id),
+    onPatch: (ids: string[], patch: Partial<BinderNode>) =>
+      setSections((secs) => secs.map((s) => ({ ...s, nodes: ids.reduce((nodes, id) => updateNode(nodes, id, patch), s.nodes) }))),
+    onNewLabel: newLabel,
+    onRestore: restoreNode,
+    onDeleteForever: deleteNode,
+    onEmptyTrash: emptyTrash,
+    onCopyTo: (ids: string[]) => void copyToOther(ids),
+    onAddOutside: () => void addOutside(),
   };
 
   const addMap = () => {
@@ -593,8 +1092,21 @@ export default function App() {
         ...(settings.cover && { cover: settings.cover }),
         ...(settings.publish && { publish: settings.publish }),
         ...(settings.production && { production: settings.production }),
+        ...(settings.scriptFormat && { scriptFormat: settings.scriptFormat }),
+        ...(settings.scriptTone && { scriptTone: settings.scriptTone }),
+        ...(settings.ownScripts?.length && { ownScripts: settings.ownScripts }),
+        ...(settings.ownScript && { ownScript: settings.ownScript }),
         ...(settings.references && { references: settings.references }),
         ...(settings.mapArea && atlasTiles && { mapArea: settings.mapArea }),
+        ...(settings.styles && { styles: settings.styles }),
+        ...(settings.statuses && { statuses: settings.statuses }),
+        ...(settings.fields?.length && { fields: settings.fields }),
+        ...(settings.house && { house: settings.house }),
+        ...(settings.goals && { goals: settings.goals }),
+        ...(settings.history?.length && { history: settings.history }),
+        ...(settings.outline && { outline: settings.outline }),
+        ...(settings.labels?.length && { labels: settings.labels }),
+        ...(settings.keywords?.length && { keywords: settings.keywords }),
       },
       sections,
       docs: docs.current,
@@ -625,7 +1137,7 @@ export default function App() {
         setVersions((v) => {
           const next = { ...v };
           conflicts.forEach((c, k) => {
-            if (c.nodeId) next[c.nodeId] = [...(next[c.nodeId] ?? []), { id: `v-${Date.now().toString(36)}-${k}`, at, label: t("sync.theirs"), html: conflictHtml(c) }];
+            if (c.nodeId) next[c.nodeId] = [...(next[c.nodeId] ?? []), { id: `v-${Date.now().toString(36)}-${k}`, at, label: t("sync.theirs"), html: conflictHtml(c, settings.scriptFormat) }];
           });
           return next;
         });
@@ -702,7 +1214,7 @@ export default function App() {
     setSaveStatus("pending");
     const id = window.setTimeout(() => void saveRef.current(), 1200);
     return () => window.clearTimeout(id);
-  }, [edits, sections, postits, timeline, notes, highlights, storyboards, versions, aiLog, submissions, settings.storyYear, settings.dailyGoal, settings.dictionary, settings.tics, settings.advisorReadsProject, settings.drawer, settings.manuscriptLanguage, settings.printLayout, settings.epubLayout, settings.cover, settings.publish, settings.production, settings.references, settings.mapArea, atlasTiles, projectTitle]);
+  }, [edits, sections, postits, timeline, notes, highlights, storyboards, versions, aiLog, submissions, settings.storyYear, settings.dailyGoal, settings.dictionary, settings.tics, settings.advisorReadsProject, settings.drawer, settings.manuscriptLanguage, settings.printLayout, settings.epubLayout, settings.cover, settings.publish, settings.production, settings.scriptFormat, settings.scriptTone, settings.ownScripts, settings.ownScript, settings.references, settings.mapArea, settings.styles, settings.statuses, settings.labels, settings.keywords, settings.fields, settings.house, settings.goals, settings.history, settings.outline, atlasTiles, projectTitle]);
 
   /** `keep`: the same project read again (changes from another device), staying where the writer was. */
   const applyProject = (data: ProjectData, sample = false, keep = false) => {
@@ -728,20 +1240,26 @@ export default function App() {
     setProofStates(Object.fromEntries(startProofs.map((p) => [p.id, "open" as ProofState])));
     setChecks({ busy: null });
     if (!keep) setGalley(false);
-    if (data.kind !== "screenplay" && !keep) setSceneView("script");
+    if ((data.kind !== "screenplay" || (data.settings.scriptFormat ?? "film") !== "film") && !keep) setSceneView("script");
     setProjectTitle(data.title);
-    setSettings((s) => ({ ...s, printLayout: undefined, epubLayout: undefined, cover: undefined, publish: undefined, production: undefined, references: undefined, mapArea: undefined, tics: "", advisorReadsProject: false, drawer: undefined, ...data.settings }));
+    setSettings((s) => ({ ...s, printLayout: undefined, epubLayout: undefined, cover: undefined, publish: undefined, production: undefined, scriptFormat: undefined, scriptTone: undefined, ownScripts: undefined, ownScript: undefined, references: undefined, mapArea: undefined, styles: undefined, labels: undefined, keywords: undefined, statuses: undefined, fields: undefined, house: undefined, goals: undefined, history: undefined, outline: undefined, tics: "", advisorReadsProject: false, drawer: undefined, ...data.settings }));
     const counts = Object.fromEntries(Object.entries(data.docs).map(([id, html]) => [id, countWords(htmlToText(html))]));
     setWordCounts(counts);
     const scenes = data.sections.find((s) => s.id === "manuscript")?.nodes ?? [];
-    const sceneIds = flatten(scenes).filter((n) => n.kind === "scene").map((n) => n.id);
-    initialManuscriptWords.current = sceneIds.reduce((sum, id) => sum + (counts[id] ?? 0), 0);
+    const sceneIds = flatten(scenes).filter((n) => n.kind === "scene" && !n.matter).map((n) => n.id);
+    const folderIds = flatten(scenes).filter((n) => n.kind === "folder").map((n) => n.id);
+    initialManuscriptWords.current = [...sceneIds, ...folderIds].reduce((sum, id) => sum + (counts[id] ?? 0), 0);
+    if (!keep) {
+      setFolderPage(null);
+      setBesideId(null);
+      setDocTabs([]);
+    }
     const all = flatten(data.sections.flatMap((s) => s.nodes));
     const stay = keep && all.some((n) => n.id === docIdRef.current) ? docIdRef.current : null;
     const first = stay ?? sceneIds[0] ?? all[0]?.id ?? "";
     const { from, to } = editor?.state.selection ?? { from: 0, to: 0 };
     docIdRef.current = first;
-    editor?.commands.setContent(docs.current[first] ?? "", { emitUpdate: false });
+    if (editor) openDocument(editor, docs.current[first] ?? "");
     if (stay && editor) {
       // The cursor stays where it was, as far as the new text allows.
       const end = editor.state.doc.content.size;
@@ -783,6 +1301,60 @@ export default function App() {
     return () => stop?.();
   }, [editor]);
 
+  /** The open project with every media file, also those already on disk. */
+  const collectWhole = async (only?: Set<string>) => {
+    const p = await collect();
+    for (const n of allNodes) if (n.kind === "media" && n.src && !p.media[n.id] && (!only || only.has(n.id))) p.media[n.id] = await (await fetch(n.src)).blob();
+    return p;
+  };
+  // A new project with the shape of a template. The open one is left as it is.
+  const createFromTemplate = async (tpl: Template, title: string) => {
+    const handle = await createProjectFolder(title);
+    const fresh = fromTemplate(tpl, title, { storyYear: new Date().getFullYear(), dailyGoal: settings.dailyGoal, ...(defaultHouse() && { house: defaultHouse() }), manuscriptLanguage: settings.manuscriptLanguage, dictionary: "" }, t("project.firstScene"));
+    if (fresh.kind === "screenplay") {
+      const own = ownIn(fresh.settings);
+      for (const n of flatten(fresh.sections[0].nodes)) if (n.kind === "scene") fresh.docs[n.id] ??= blankScene(own ? ownFlow(own) : fresh.settings.scriptFormat);
+    }
+    folder.current = handle;
+    setFolderKey((k) => k + 1);
+    saveState.current = newSaveState();
+    applyProject(fresh);
+    await rememberProject(handle);
+    await saveProject(handle, fresh, saveState.current);
+    setSaveStatus("saved");
+  };
+  const templateOf = async (name: string, parts: TemplateParts) => makeTemplate(parts.sheets ? await collectWhole() : await collect(), name, parts);
+
+  /** Copies items into another project, chosen by the writer; what happened is said in the status bar. */
+  const copyToOther = async (ids: string[]) => {
+    try {
+      const target = await pickProjectFolder();
+      const wanted = new Set(flatten(pickItems(sections, ids).flatMap((s) => s.nodes)).map((n) => n.id));
+      setSyncNote(t("copyTo.busy"));
+      const here = folder.current;
+      const same = (h: FileSystemDirectoryHandle) => !!here && (isDesktop() ? pathOf(h) === pathOf(here) : h.isSameEntry(here));
+      const done = await copyToProject(target, await collectWhole(wanted), ids, same, defaultStyles((k) => t(`styles.defaults.${k}`)));
+      setSyncNote(t("copyTo.done", done));
+    } catch (e) {
+      if (e instanceof DOMException && e.name === "AbortError") return;
+      console.error(e);
+      setSyncNote(t(e instanceof CopyError ? `copyTo.${e.why === "open" ? "isOpen" : e.why}` : e instanceof NotAProjectError ? "copyTo.notProject" : "copyTo.failed"));
+    }
+  };
+  /** An item in Materials that links to a file left where it is. */
+  const addOutside = async () => {
+    const id = `md-${Date.now()}`;
+    try {
+      const file = await pickOutside(id);
+      if (!file) return;
+      setSections((secs) => secs.map((s) => (s.id === "research" ? { ...s, nodes: [...s.nodes, { id, kind: "media", title: file.name.replace(/\.[^.]+$/, "") || file.name, outside: file }] } : s)));
+      setSelectedId(id);
+    } catch (e) {
+      console.error(e);
+      setSyncNote(t("outside.said.failed"));
+    }
+  };
+
   const projectActions = {
     // Saves what is on screen (the sample too) into a new `.non` folder, then keeps saving there.
     saveAs: async (title: string) => {
@@ -795,25 +1367,28 @@ export default function App() {
       await rememberProject(handle);
       await save();
     },
-    create: async (title: string, kind: ProjectKind) => {
+    create: async (title: string, kind: ProjectKind, script?: ScriptKind) => {
       const handle = await createProjectFolder(title);
       folder.current = handle;
       setFolderKey((k) => k + 1);
       saveState.current = newSaveState();
       const sceneId = `sc-${Date.now()}`;
+      // A monologue starts with a guide in Materials: questions to answer, never lines to use.
+      const guide = script?.tone ? scriptGuide(script.tone, i18n.language) : undefined;
+      const guideId = `nt-${Date.now()}`;
       const empty: ProjectData = {
         title,
         kind,
-        settings: { storyYear: new Date().getFullYear(), dailyGoal: settings.dailyGoal, manuscriptLanguage: settings.manuscriptLanguage, dictionary: "" },
+        settings: { storyYear: new Date().getFullYear(), dailyGoal: settings.dailyGoal, ...(defaultHouse() && { house: defaultHouse() }), manuscriptLanguage: settings.manuscriptLanguage, dictionary: "", ...(script && script.format !== "film" && { scriptFormat: script.format }), ...(script?.tone && { scriptTone: script.tone }) },
         sections: [
           { id: "manuscript", nodes: [{ id: sceneId, kind: "scene", title: t("project.firstScene"), status: "todo" }] },
-          { id: "research", nodes: [] },
+          { id: "research", nodes: guide ? [{ id: guideId, kind: "note", title: guide.title }] : [] },
           { id: "characters", nodes: [] },
           { id: "places", nodes: [] },
           { id: "maps", nodes: [] },
           { id: "drawings", nodes: [] },
         ],
-        docs: { [sceneId]: kind === "screenplay" ? `<p data-sp="heading"></p>` : "" },
+        docs: { [sceneId]: kind === "screenplay" ? blankScene(script?.format) : "", ...(guide && { [guideId]: guide.html }) },
         notes: {},
         postits: {},
         timeline: emptyTimeline(),
@@ -835,26 +1410,48 @@ export default function App() {
       const handle = await pickProjectFolder();
       await openFolder(handle);
     },
+    // A Scrivener project becomes a new `.non` next to where the writer chooses; the .scriv is only read.
+    fromScrivener: async () => {
+      const files = await pickScrivener(t("scrivener.pick"));
+      if (!files) return;
+      let result: Awaited<ReturnType<typeof importScrivener>>;
+      try {
+        result = await importScrivener(files);
+      } catch (e) {
+        if (e instanceof NotAScrivenerProjectError) return setScrivReport({ error: true });
+        throw e;
+      }
+      const handle = await createProjectFolder(result.project.title);
+      folder.current = handle;
+      setFolderKey((k) => k + 1);
+      saveState.current = newSaveState();
+      applyProject(result.project);
+      await rememberProject(handle);
+      await saveProject(handle, result.project, saveState.current);
+      setSaveStatus("saved");
+      setScrivReport({ title: result.project.title, report: result.report });
+    },
     // The two samples live in memory only, to see the difference between a novel and a screenplay.
-    sample: (kind: ProjectKind) => {
+    sample: (kind: ProjectKind, script: ScriptFormat = "film") => {
+      const other = kind === "screenplay" ? scriptSamples[script] : undefined;
       folder.current = null;
       setFolderKey((k) => k + 1);
       saveState.current = newSaveState();
       setSaveStatus("sample");
       applyProject(
         {
-          title: sampleTitle,
+          title: other?.title ?? sampleTitle,
           kind,
-          settings: { storyYear: 1923, dailyGoal: settings.dailyGoal, manuscriptLanguage: "it", dictionary: settings.dictionary },
-          sections: kind === "screenplay" ? screenplaySections : initialSections,
-          docs: kind === "screenplay" ? screenplayAllDocs : initialDocs,
+          settings: { storyYear: 1923, dailyGoal: settings.dailyGoal, manuscriptLanguage: "it", dictionary: settings.dictionary, ...other?.settings },
+          sections: other?.sections ?? (kind === "screenplay" ? screenplaySections : initialSections),
+          docs: other?.docs ?? (kind === "screenplay" ? screenplayAllDocs : initialDocs),
           notes: initialNotes,
           postits: initialPostits,
           timeline: kind === "screenplay" ? emptyTimeline() : sampleTimeline,
           drawings: {},
           conceptMaps: initialConceptMaps,
           highlights: {},
-          storyboards: kind === "screenplay" ? sampleStoryboards : {},
+          storyboards: kind === "screenplay" && !other ? sampleStoryboards : {},
           media: {},
           versions: {},
           aiLog: [],
@@ -903,17 +1500,20 @@ export default function App() {
       },
     };
   });
-  const node = allNodes.find((n) => n.id === selectedId);
+  const node: BinderNode | undefined =
+    selectedId === DRAFT
+      ? { id: DRAFT, kind: "folder", title: t("binder.manuscript"), children: sections.find((s) => s.id === "manuscript")!.nodes }
+      : allNodes.find((n) => n.id === selectedId);
   const docNode = allNodes.find((n) => n.id === docIdRef.current);
   const isScript = projectKind === "screenplay" && docNode?.kind === "scene";
+  const scriptFormat: ScriptFormat = settings.scriptFormat ?? "film";
   const shots = storyboards[docIdRef.current] ?? [];
   charactersRef.current = flatten(sections.find((s) => s.id === "characters")?.nodes ?? [])
     .filter((n) => n.kind === "character")
     .map((n) => n.title.split(/\s+/)[0].toUpperCase());
   // A second scene heading opens a new scene right after the current one in the binder.
-  splitRef.current = (html, heading) => {
+  const splitInto = (current: string, html: string, heading: string) => {
     const id = `sc-${Date.now()}`;
-    const current = docIdRef.current;
     const insertAfter = (nodes: BinderNode[]): BinderNode[] =>
       nodes.flatMap((n) =>
         n.id === current
@@ -922,16 +1522,36 @@ export default function App() {
             ? [{ ...n, children: insertAfter(n.children) }]
             : [n],
       );
-    if (editor) docs.current[current] = editor.getHTML();
     docs.current[id] = html;
     headingRef.current[id] = heading;
+    setWordCounts((w) => ({ ...w, [id]: countWords(htmlToText(html)) }));
     setSections((secs) => secs.map((s) => ({ ...s, nodes: insertAfter(s.nodes) })));
+    return id;
+  };
+  splitRef.current = (html, heading) => {
+    if (editor) docs.current[docIdRef.current] = editor.getHTML();
+    const id = splitInto(docIdRef.current, html, heading);
     docIdRef.current = id;
     setSelectedId(id);
-    editor?.commands.setContent(html, { emitUpdate: true });
+    if (editor) openDocument(editor, html);
     requestAnimationFrame(() => editor?.commands.focus("end"));
   };
   const scriptPages = (ids: string[]) => ids.reduce((n, id) => n + estimatePages(docs.current[id] ?? ""), 0);
+  /** How long the script is, in its own measure: pages for film and stage, spoken minutes, comic pages and panels. */
+  const scriptLength = (ids: string[], whole: boolean) => {
+    if (scriptFormat === "monologue" || scriptFormat === "radio") {
+      const seconds = Math.round(ids.reduce((n, id) => n + spokenMinutes(docs.current[id] ?? ""), 0) * 60);
+      const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+      return t(whole ? "screenplay.spokenTotal" : "screenplay.spoken", { time });
+    }
+    if (scriptFormat === "comic") {
+      const panels = t("screenplay.panels", { count: ids.reduce((n, id) => n + panelCount(docs.current[id] ?? ""), 0) });
+      return whole ? t("screenplay.comicTotal", { count: ids.length, panels }) : panels;
+    }
+    return whole
+      ? t("screenplay.total", { count: Math.max(1, Math.round(scriptPages(ids))) })
+      : t("screenplay.length", { pages: nf.format(Math.round(scriptPages(ids) * 10) / 10) });
+  };
   // Adopting a "what if": its cards become empty scenes right after the scene it starts from, to be written.
   const adoptWhatIf = (w: WhatIf) => {
     const from = allNodes.find((n) => n.id === w.from);
@@ -945,7 +1565,7 @@ export default function App() {
       when: from?.when,
       plotlines: from?.plotlines,
     }));
-    for (const n of added) docs.current[n.id] = projectKind === "screenplay" ? `<p data-sp="heading"></p>` : "";
+    for (const n of added) docs.current[n.id] = projectKind === "screenplay" ? blankScene(scriptStart) : "";
     const insert = (list: BinderNode[]): BinderNode[] => {
       const i = list.findIndex((n) => n.id === w.from);
       if (i >= 0) return [...list.slice(0, i + 1), ...added, ...list.slice(i + 1)];
@@ -955,6 +1575,7 @@ export default function App() {
     markDirty();
   };
   const places = flatten(sections.find((s) => s.id === "places")!.nodes).filter((n) => n.kind === "place");
+  const relatable = sections.filter((s) => s.id !== "trash").flatMap((s) => flatten(s.nodes)).filter((n) => n.kind !== "folder" && !(n.kind === "media" && !n.src && !n.url && !n.outside));
   const patchNode = (id: string, patch: Partial<BinderNode>) =>
     setSections((secs) => secs.map((s) => ({ ...s, nodes: updateNode(s.nodes, id, patch) })));
   const movePlace = (id: string, lat: number, lng: number) =>
@@ -963,9 +1584,11 @@ export default function App() {
     ? "book"
     : selectedId === ATLAS
     ? "atlas"
+    : selectedId === MAPS
+    ? "map"
     : selectedId === TIMELINE
     ? "timeline"
-    : !node || isText(node)
+    : !node || isText(node) || folderPage === selectedId
     ? "text"
     : node.kind === "folder"
       ? "board"
@@ -976,7 +1599,7 @@ export default function App() {
           : "media";
   if (view === "map") lastMap.current = selectedId;
   // Only while a scene is on screen: on the board, maps or places the storyboard is not the active view.
-  const storyboardOn = view === "text" && isScript && sceneView === "storyboard";
+  const storyboardOn = view === "text" && isScript && scriptFormat === "film" && sceneView === "storyboard";
   // Leaving the scene (board, maps, places…) forgets the storyboard: a scene opened from there opens on the page.
   useEffect(() => {
     if (view !== "text") setSceneView("script");
@@ -996,7 +1619,6 @@ export default function App() {
     };
     return walk(sections.find((s) => s.id === "manuscript")!.nodes);
   };
-  const firstFolder = sections.find((s) => s.id === "manuscript")!.nodes.find((n) => n.kind === "folder")?.id;
   const views = [
     {
       id: "page",
@@ -1004,11 +1626,12 @@ export default function App() {
       active: view === "text" && !storyboardOn,
       go: () => {
         setSceneView("script");
-        select(docIdRef.current);
+        if (docNode?.kind === "folder") openFolderText(docNode.id);
+        else select(docIdRef.current);
       },
     },
-    // Only screenplays have shots: the storyboard follows the scene you are writing.
-    ...(projectKind === "screenplay"
+    // Only films have shots: the storyboard follows the scene you are writing.
+    ...(projectKind === "screenplay" && scriptFormat === "film"
       ? [
           {
             id: "storyboard",
@@ -1027,18 +1650,23 @@ export default function App() {
       icon: LayoutGrid,
       active: view === "board",
       go: () => {
-        const target = parentFolder(docIdRef.current) ?? firstFolder;
-        if (target) setSelectedId(target);
+        // The folder of the scene being written; else the whole manuscript, which always has a board.
+        setFolderPage(null);
+        setSelectedId(docNode?.kind === "folder" ? docNode.id : (parentFolder(docIdRef.current) ?? DRAFT));
       },
     },
     { id: "timeline", icon: GanttChart, active: view === "timeline", go: () => setSelectedId(TIMELINE) },
-    { id: "maps", icon: Network, active: view === "map", go: () => setSelectedId(lastMap.current) },
+    { id: "maps", icon: Network, active: view === "map", go: () => {
+        // The last map seen, else the first of the project: the one remembered may be of another project, or gone.
+        const maps = sections.filter((x) => x.id !== "trash").flatMap((x) => flatten(x.nodes)).filter((n) => n.kind === "map");
+        setSelectedId((maps.find((n) => n.id === lastMap.current) ?? maps[0])?.id ?? MAPS);
+      } },
     { id: "places", icon: MapPin, active: view === "atlas", go: () => setSelectedId(ATLAS) },
     { id: "book", icon: BookOpen, active: view === "book", go: () => setSelectedId(BOOK) },
   ];
   const folderWords = (n?: BinderNode): number =>
-    !n ? 0 : n.kind === "folder" ? (n.children ?? []).reduce((s, c) => s + folderWords(c), 0) : (wordCounts[n.id] ?? 0);
-  const tabs: Tab[] = mode === "revision" ? ["notes", "versions", "research", "advisor", "proof"] : ["notes", "versions"];
+    !n ? 0 : n.kind === "folder" ? (n.children ?? []).reduce((s, c) => s + folderWords(c), wordCounts[n.id] ?? 0) : (wordCounts[n.id] ?? 0);
+  const tabs: Tab[] = mode === "revision" ? ["info", "notes", "comments", "versions", "research", "advisor", "proof"] : ["info", "notes", "comments", "versions"];
   const activeTab: Tab = tabs.includes(tab) ? tab : "notes";
 
   const handleAccept = (p: ProofSuggestion) => {
@@ -1081,7 +1709,7 @@ export default function App() {
     // A check that runs again replaces its own open findings in this scene.
     const sameKind = (p: ProofSuggestion) =>
       p.sceneId === sceneId &&
-      (kind === "spelling" ? p.kind === "spelling" : kind === "proof" ? p.replacement !== undefined && p.kind !== "spelling" : kind === "anachronism" ? p.kind === "anachronism" : ["echo", "adverb", "tic"].includes(p.kind));
+      (kind === "house" ? p.kind === "house" : kind === "spelling" ? p.kind === "spelling" : kind === "proof" ? p.replacement !== undefined && p.kind !== "spelling" && p.kind !== "house" : kind === "anachronism" ? p.kind === "anachronism" : ["echo", "adverb", "tic"].includes(p.kind));
     const stale = proofsRef.current.filter((p) => sameKind(p) && (proofStates[p.id] ?? "open") === "open");
     // Out of the list first: once their marks go, they must not show up as "no longer applies".
     setProofs((all) => all.filter((p) => !stale.includes(p)));
@@ -1095,6 +1723,29 @@ export default function App() {
       setProofStates((s) => ({ ...s, ...Object.fromEntries(shown.map((f) => [f.id, "open" as ProofState])) }));
       setChecks({ busy: null, clean: shown.length ? undefined : kind });
     };
+    if (kind === "house") {
+      if (!settings.house) return setChecks({ busy: null, error: { kind, message: "no-house" } });
+      // What the writer already chose to leave as it is stays so: same words, same surroundings.
+      const around = (at: number, length: number) => text.slice(Math.max(0, at - 20), at + length + 20);
+      const left = new Set(proofsRef.current.filter((p) => p.sceneId === sceneId && p.kind === "house" && ["kept", "seen"].includes(proofStates[p.id] ?? "")).map((p) => p.context));
+      const stamp = Date.now().toString(36);
+      keep(
+        checkHouse(text, settings.house)
+          .filter((f) => !left.has(around(f.start, f.end - f.start)))
+          .map((f, i) => ({
+            id: `hs-${stamp}-${i}`,
+            sceneId,
+            kind: "house" as const,
+            original: text.slice(f.start, f.end),
+            at: f.start,
+            context: around(f.start, f.end - f.start),
+            ...(f.replacement !== undefined && { replacement: f.replacement }),
+            note: f.note || t(`house.reasons.${f.reason}`),
+            by: "nonpaper",
+          })),
+      );
+      return;
+    }
     if (kind === "repetition") {
       const tics = settings.tics.split("\n").map((w) => w.trim()).filter(Boolean);
       const found = findRepetitions(text, settings.manuscriptLanguage, { tics });
@@ -1176,6 +1827,18 @@ export default function App() {
     } catch (e) {
       if (!ctrl.signal.aborted) setChecks({ busy: null, error: { kind, message: e instanceof Error ? e.message : String(e) } });
     }
+  };
+  // With "by itself" on, the house style is checked whenever a text is opened in revision.
+  const runCheckRef = useRef(runCheck);
+  runCheckRef.current = runCheck;
+  const autoHouse = !!settings.house?.auto && mode === "revision" && view === "text";
+  useEffect(() => {
+    if (!autoHouse) return;
+    const id = window.setTimeout(() => void runCheckRef.current("house"), 600);
+    return () => window.clearTimeout(id);
+  }, [autoHouse, selectedId, folderKey]);
+  const acceptHouse = () => {
+    for (const p of sceneProofs) if (p.kind === "house" && p.replacement !== undefined && (proofStates[p.id] ?? "open") === "open") handleAccept(p);
   };
   const cancelCheck = () => {
     checkAbort.current?.abort();
@@ -1288,9 +1951,12 @@ export default function App() {
 
   /* ---------- Search and replace ---------- */
 
-  const searchDocs = () => {
+  const searchDocs = (): SearchDoc[] => {
     if (editor) docs.current[docIdRef.current] = editor.getHTML();
-    return allNodes.filter((n) => isText(n)).map((n) => ({ id: n.id, title: n.title, html: docs.current[n.id] ?? "" }));
+    return sections
+      .filter((s) => s.id !== "trash")
+      .flatMap((s) => flatten(s.nodes))
+      .map((n) => ({ id: n.id, title: n.title, html: isText(n) ? (docs.current[n.id] ?? "") : "", synopsis: n.synopsis, notes: notes[n.id], status: n.status, label: n.label, keywords: n.keywords }));
   };
   const applyReplacements = (changes: Record<string, string>) => {
     for (const [id, html] of Object.entries(changes)) {
@@ -1353,7 +2019,7 @@ export default function App() {
     const walk = (nodes: BinderNode[]) => {
       for (const n of nodes) {
         if (n.kind === "folder") {
-          out.push({ id: n.id, title: n.title, level: 0 });
+          out.push({ id: n.id, title: n.title, level: 0, ...(docs.current[n.id] && { html: docs.current[n.id] }) });
           walk(n.children ?? []);
         } else if (n.kind === "scene") out.push({ id: n.id, title: n.title, level: 1, html: docs.current[n.id] ?? "" });
       }
@@ -1450,15 +2116,23 @@ export default function App() {
   const citedTitles = useMemo(() => Object.fromEntries(Object.entries(settings.references ?? {}).map(([k, w]) => [k, w.title || w.citation])), [settings.references]);
   const exportSource = (): ExportSource => {
     if (editor) docs.current[docIdRef.current] = editor.getHTML();
-    const chapters = chaptersOf(sections.find((s) => s.id === "manuscript")?.nodes ?? [], docs.current);
+    const chapters = chaptersOf(sections.find((s) => s.id === "manuscript")?.nodes ?? [], docs.current, settings.printLayout?.sections);
+    const named = (list: { id: string; name: string }[]) => Object.fromEntries(list.map((i) => [i.id, i.name || t(`status.${i.id}`, { defaultValue: i.id })]));
     return {
       title: projectTitle,
       author: settings.author,
       language: settings.manuscriptLanguage,
       kind: projectKind,
+      scriptFormat: settings.scriptFormat,
+      ownScript: projectKind === "screenplay" ? ownScript : undefined,
       chapters,
       storyboards,
       words: manuscriptWords,
+      styles: typeStyles,
+      replacements: settings.printLayout?.replacements,
+      sections: settings.printLayout?.sections,
+      nodes: sections.find((s) => s.id === "manuscript")?.nodes ?? [],
+      names: { statuses: named(settings.statuses ?? defaultStatuses), labels: named(settings.labels ?? []), keywords: named(settings.keywords ?? []), fields: settings.fields },
       references: settings.references,
       cited: citedIn(chapters.flatMap((c) => c.scenes.map((s) => docs.current[s.id] ?? ""))),
       noteLabels: { notes: t("export.labels.notes", { lng: settings.manuscriptLanguage }), bibliography: t("export.labels.bibliography", { lng: settings.manuscriptLanguage }) },
@@ -1510,12 +2184,50 @@ export default function App() {
     const layout = settings.printLayout ?? presets[settings.manuscriptLanguage === "it" ? "cartella" : "shunn"];
     const { manuscriptPdf } = await import("./export/manuscriptPdf");
     return manuscriptPdf(src, layout, {
+      contents: t("export.labels.contents", { lng }),
       by: t("export.labels.by", { lng }),
       aboutWords: (n) => t("export.labels.aboutWords", { n: nf.format(n), lng }),
       charsAndCartelle: (chars, c) => t("export.labels.charsAndCartelle", { chars: nf.format(chars), count: c, lng }),
     });
   };
-  const written = Math.max(0, manuscriptWords - initialManuscriptWords.current);
+  // The day's count survives closing the project; at midnight a new day starts from the words there are.
+  const countedDay = useRef(dayOf(new Date()));
+  const timer = useSessionTimer(manuscriptWords);
+  const countedWords = useRef(manuscriptWords);
+  const today = dayOf(new Date());
+  useEffect(() => {
+    const now = dayOf(new Date());
+    if (countedDay.current !== now) {
+      countedDay.current = now;
+      initialManuscriptWords.current = countedWords.current;
+    }
+    countedWords.current = manuscriptWords;
+    setSettings((s) => {
+      const history = recordDay(s.history ?? [], now, initialManuscriptWords.current, manuscriptWords);
+      return history === s.history || (!s.history && !history.length) ? s : { ...s, history };
+    });
+  }, [manuscriptWords]);
+  const pieceChars = settings.house?.maxChars ? htmlToLines(withoutAnnotations(docs.current[docIdRef.current] ?? "")).replace(/\n/g, "").length : 0;
+  const written = writtenOn(settings.history ?? [], today);
+  const lists = useMemo(
+    () => ({ statuses: settings.statuses ?? defaultStatuses, labels: settings.labels ?? [], keywords: settings.keywords ?? [], fields: settings.fields ?? [] }),
+    [settings.statuses, settings.labels, settings.keywords, settings.fields],
+  );
+  const card = view === "text" ? docNode : allNodes.find((n) => n.id === selectedId);
+  const cardInBook = !!card && sections.some((s) => s.id === "manuscript" && findNode(s.nodes, card.id));
+  const openLists = () => {
+    setSettingsSection("lists");
+    setSettingsOpen(true);
+  };
+  const reference = referenceId ? allNodes.find((n) => n.id === referenceId) : undefined;
+  /** A document to read outside the editor: safe, without notes to self and proof marks. */
+  const readable = (id: string) => safeHtml(withoutAnnotations(id === docIdRef.current && editor ? editor.getHTML() : (docs.current[id] ?? "")));
+  const onPage = view === "text" && !storyboardOn && !galley && !(drawerClosed && docNode?.kind === "scene");
+  const composeNow = composing && onPage && !!editor;
+  // Leaving the page leaves composition mode.
+  useEffect(() => {
+    if (composing && !onPage) setComposing(false);
+  }, [composing, onPage]);
   const openProofs = sceneProofs.filter((p) => proofStates[p.id] === "open").length;
   const nf = new Intl.NumberFormat(i18n.language);
 
@@ -1525,17 +2237,21 @@ export default function App() {
     : view === "atlas" || view === "timeline"
       ? { id: selectedId, title: t(view === "atlas" ? "views.places" : "views.timeline") }
       : undefined;
-  const showPanel = panelOpen && view !== "drawing" && view !== "map" && view !== "book" && !galley;
-  const columns = [binderOpen ? "264px" : null, "minmax(0,1fr)", showPanel ? (mode === "revision" ? "380px" : "300px") : null]
+  const showPanel = panelOpen && !composeNow && view !== "drawing" && view !== "map" && view !== "book" && !galley;
+  const showBinder = binderOpen && !composeNow;
+  const besideNode = besideId ? sections.filter((s) => s.id !== "trash").flatMap((s) => flatten(s.nodes)).find((n) => n.id === besideId) : undefined;
+  const beside = besideNode && view === "text" && !composeNow && !galley && !storyboardOn ? besideNode : undefined;
+  const columns = [showBinder ? "264px" : null, "minmax(0,1fr)", beside ? "minmax(0,1fr)" : null, showPanel ? (mode === "revision" ? "420px" : "300px") : null]
     .filter(Boolean)
     .join(" ");
 
   return (
-    <div className={`grid h-dvh grid-rows-[48px_minmax(0,1fr)_32px] overflow-hidden mode-${mode}`}>
+    <ListsProvider value={lists}>
+    <div className={`grid h-dvh ${composeNow ? "composing grid-rows-[0_minmax(0,1fr)_0]" : "grid-rows-[48px_minmax(0,1fr)_32px]"} overflow-hidden mode-${mode}`}>
       <style>{`.mode-revision .proof[data-proof-id="${activeProof ?? ""}"]{background:var(--color-red-wash)}`}</style>
 
       {/* Top bar */}
-      <header className="flex items-center gap-3 border-b border-rule px-3">
+      <header inert={composeNow} className={`${composeNow ? "invisible overflow-hidden " : ""}@container flex min-w-0 items-center gap-3 border-b border-rule px-3 whitespace-nowrap`}>
         <button
           type="button"
           onClick={() => setBinderOpen(!binderOpen)}
@@ -1553,30 +2269,36 @@ export default function App() {
           isSample={isSample}
           kind={projectKind}
           onExport={() => setExportOpen(true)}
+          onTemplates={setTemplates}
+          onTools={() => setToolTab("synonyms")}
           reopenName={reopen?.name}
           onRename={setProjectTitle}
           actions={projectActions}
           notAProject={(e) => e instanceof NotAProjectError}
         />
 
-        <nav aria-label={t("views.label")} className="ml-auto flex rounded-lg bg-desk-deep p-0.5">
+        {/* Labels never wrap: when the header is short of room the views keep only their icons (the one
+            in use keeps its name), so the bar stays one line high and every button stays clickable. */}
+        <nav aria-label={t("views.label")} className="ml-auto flex shrink-0 rounded-lg bg-desk-deep p-0.5">
           {views.map(({ id, icon: Icon, active, go }) => (
             <button
               key={id}
               type="button"
               onClick={go}
               aria-current={active ? "page" : undefined}
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[13px] ${
+              title={t(`views.${id}`)}
+              aria-label={t(`views.${id}`)}
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-[13px] ${
                 active ? "bg-paper font-medium shadow-[0_1px_2px_rgba(31,38,34,0.12)]" : "text-graphite hover:text-ink"
               }`}
             >
               <Icon size={14} aria-hidden />
-              {t(`views.${id}`)}
+              <span className={active ? "" : "hidden @[83rem]:inline"}>{t(`views.${id}`)}</span>
             </button>
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex shrink-0 items-center gap-3">
           <div
             role="radiogroup"
             aria-label={t("mode.label")}
@@ -1593,12 +2315,14 @@ export default function App() {
                   role="radio"
                   aria-checked={on}
                   onClick={() => setMode(m)}
+                  title={t(`mode.${m}`)}
+                  aria-label={t(`mode.${m}`)}
                   className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[13px] ${
                     on ? "bg-paper font-medium shadow-[0_1px_2px_rgba(31,38,34,0.12)]" : "text-graphite hover:text-ink"
                   }`}
                 >
                   <Icon size={14} aria-hidden />
-                  {t(`mode.${m}`)}
+                  <span className={on ? "" : "hidden @[64rem]:inline"}>{t(`mode.${m}`)}</span>
                   {m === "revision" && openProofs > 0 && !on && (
                     <span className="size-1.5 rounded-full bg-pencil-red" aria-hidden />
                   )}
@@ -1606,6 +2330,28 @@ export default function App() {
               );
             })}
           </div>
+          <button
+            type="button"
+            onClick={() => setComposing(true)}
+            disabled={!onPage}
+            title={t("composition.enter") + hint("compose")}
+            aria-label={t("composition.enter")}
+            className="rounded-md p-1.5 text-graphite hover:bg-desk-deep hover:text-ink disabled:opacity-35"
+          >
+            <Maximize2 size={15} aria-hidden />
+          </button>
+          <LayoutsMenu
+            current={() => ({ binder: binderOpen, panel: panelOpen, tab, mode, board: boardMode, beside: !!besideId })}
+            onApply={(l) => {
+              setBinderOpen(l.binder);
+              setPanelOpen(l.panel);
+              if (l.mode === "writing" || l.mode === "revision") setMode(l.mode);
+              setTab(l.tab as Tab);
+              if ((boardModes as readonly string[]).includes(l.board)) setBoardMode(l.board as BoardMode);
+              const next = manuscriptIds.find((id) => id !== docIdRef.current);
+              setBesideId((b) => (l.beside ? (b ?? next ?? null) : null));
+            }}
+          />
           <button
             type="button"
             onClick={() => setPanelOpen(!panelOpen)}
@@ -1620,7 +2366,7 @@ export default function App() {
             type="button"
             onClick={() => setSearchOpen(true)}
             aria-haspopup="dialog"
-            title={`${t("search.open")} (⌘⇧F)`}
+            title={t("search.open") + hint("search")}
             aria-label={t("search.open")}
             className="rounded-md p-1.5 text-graphite hover:bg-desk-deep hover:text-ink"
           >
@@ -1630,51 +2376,103 @@ export default function App() {
             type="button"
             onClick={() => setSettingsOpen(true)}
             aria-haspopup="dialog"
-            title={`${t("settings.open")} (⌘,)`}
+            title={t("settings.open") + hint("settings")}
+            aria-label={t("settings.open")}
             className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[13px] text-graphite hover:bg-desk-deep hover:text-ink"
           >
             <Settings2 size={15} aria-hidden />
-            {t("settings.open")}
+            <span className="hidden @[92rem]:inline">{t("settings.open")}</span>
           </button>
         </div>
       </header>
 
       {/* Body: binder, main view, side panel */}
       <div className="grid min-h-0 overflow-hidden" style={{ gridTemplateColumns: columns, gridTemplateRows: "minmax(0,1fr)" }}>
-        {binderOpen && (
+        {showBinder && (
           <aside className="min-h-0 overflow-hidden border-r border-rule">
             <Binder
+              onGo={go}
               sections={sections}
               selectedId={selectedId}
               wordCounts={wordCounts}
               onSelect={select}
               onAddMedia={addMedia}
+              onAddVideoLink={addVideoLink}
+              onAddWebPage={(address) => setWebPage(address ?? "")}
               onImport={setImportFile}
+              onImportGoogle={() => void importGoogle()}
               onAddDrawing={addDrawing}
               onOpenAtlas={() => setSelectedId(ATLAS)}
               atlasOpen={selectedId === ATLAS}
               onAddMap={addMap}
               onAdd={addNode}
-              screenplay={projectKind === "screenplay"}
+              // Plays and collections of monologues have acts and parts; films, radio and comics go by scene.
+              screenplay={projectKind === "screenplay" && scriptFormat !== "stage" && scriptFormat !== "monologue"}
               {...binderEdit}
             />
           </aside>
         )}
 
+        <div className="flex min-h-0 min-w-0 flex-col">
+        {docTabs.length > 0 && !composeNow && (
+          <div role="tablist" aria-label={t("docTabs.label")} className="flex shrink-0 overflow-x-auto border-b border-rule bg-chrome">
+            {docTabs.map((id) => {
+              const n = allNodes.find((x) => x.id === id);
+              if (!n) return null;
+              return (
+                <div key={id} className={`flex max-w-56 shrink-0 items-center border-r border-rule ${selectedId === id ? "bg-paper font-medium" : "text-graphite"}`}>
+                  <button type="button" role="tab" aria-selected={selectedId === id} onClick={() => select(id)} className="min-w-0 truncate py-1.5 pl-3 text-[13px] hover:text-ink">
+                    {n.title}
+                  </button>
+                  <button type="button" onClick={() => setDocTabs((l) => l.filter((x) => x !== id))} aria-label={t("docTabs.close", { title: n.title })} className="mx-1 rounded p-0.5 text-graphite hover:bg-desk-deep hover:text-ink">
+                    <X size={12} aria-hidden />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
         <main
-          className={`desk-surface min-h-0 ${galley || view === "book" || view === "drawing" || view === "atlas" || view === "map" || view === "timeline" || (view === "media" && node?.mime === "application/pdf") ? "overflow-hidden" : "overflow-y-auto px-6 py-10"}`}
+          ref={pane}
+          className={`desk-surface min-h-0 flex-1 ${galley || view === "book" || view === "drawing" || view === "atlas" || view === "map" || view === "timeline" || (view === "media" && node?.mime === "application/pdf") ? "overflow-hidden" : `overflow-y-auto px-6 pb-10 ${!isScript && editor && !(view !== "text" || storyboardOn || galley || (drawerClosed && docNode?.kind === "scene")) ? "" : "pt-10"}`}`}
         >
+          {!isScript && editor && onPage && !composeNow && (
+            <FormatBar
+              editor={editor}
+              styles={typeStyles}
+              styleName={styleName}
+              onEditStyles={(focus) => setStylesOpen({ focus })}
+              onComment={() => {
+                const id = `cm-${Date.now().toString(36)}`;
+                const color = COMMENT_COLORS[commentsIn(editor.state.doc).length % COMMENT_COLORS.length];
+                if (!editor.chain().addComment(id, color).run()) return;
+                setPanelOpen(true);
+                setTab("comments");
+              }}
+            />
+          )}
           {/* The page stays mounted even when you look at something else: the editor keeps its state. */}
           <article
             hidden={view !== "text" || storyboardOn || galley || (drawerClosed && docNode?.kind === "scene")}
-            className={`manuscript sheet relative mx-auto max-w-[46rem] rounded-[2px] bg-paper px-[clamp(1.5rem,6vw,5rem)] pt-14 pb-24 ${isScript ? "screenplay" : ""}`}
+            className={`manuscript sheet relative mx-auto max-w-[46rem] rounded-[2px] bg-paper px-[clamp(1.5rem,6vw,5rem)] pt-14 pb-24 ${isScript ? `screenplay script-${ownScript ? "own" : scriptFormat}` : ""}`}
           >
+            {isScript && ownScript && <style>{ownCss(ownScript)}</style>}
             {isScript && editor && (
               <ScreenplayBar
                 editor={editor}
                 production={settings.production}
                 onProduction={(production) => changeSettings({ production })}
                 onLock={lockScript}
+                format={scriptFormat}
+                tone={settings.scriptTone}
+                onFormat={(k) => changeSettings({ scriptFormat: k.format === "film" ? undefined : k.format, scriptTone: k.tone, ownScript: undefined })}
+                ownList={settings.ownScripts ?? []}
+                own={ownScript}
+                onOwn={(id) => {
+                  const own = settings.ownScripts?.find((x) => x.id === id);
+                  if (own) changeSettings({ ownScript: id, scriptFormat: own.base === "film" ? undefined : own.base });
+                }}
+                onEditOwn={() => setOwnScriptsOpen(true)}
               />
             )}
             <header className={`sheet-title ${isScript ? "mb-6" : "mb-8"}`}>
@@ -1686,10 +2484,8 @@ export default function App() {
                   {docNode.synopsis}
                 </p>
               )}
-              {docNode?.status && (
-                <p className="mt-3 text-[12.5px] text-graphite">{t(`status.${docNode.status}`)}</p>
-              )}
-              {docNode?.kind === "scene" && (
+              <StatusLine id={docNode?.status} />
+              {docNode?.kind === "scene" && !docNode.matter && !composeNow && (
                 <SceneStrip
                   scene={docNode}
                   places={places}
@@ -1714,14 +2510,15 @@ export default function App() {
             )}
             {(wordCounts[docIdRef.current] ?? 0) === 0 && (
               <p className="pointer-events-none absolute font-book text-[19px] text-graphite/70 italic">
-                {t("editor.emptyScene")}
+                {t(docNode?.matter ? `matter.empty.${docNode.matter}` : "editor.emptyScene")}
               </p>
             )}
+            {editor && !isScript && !composeNow && <Ruler editor={editor} />}
             <EditorContent editor={editor} />
             {/* Notes at the foot of the sheet, for prose (a screenplay has none). */}
-            {editor && !isScript && docNode?.kind === "scene" && <NotesFoot editor={editor} version={edits} cited={citedTitles} />}
+            {editor && !isScript && !composeNow && docNode?.kind === "scene" && <NotesFoot editor={editor} version={edits} cited={citedTitles} />}
           </article>
-          {view === "text" && !storyboardOn && !galley && !(drawerClosed && docNode?.kind === "scene") && (
+          {onPage && !composeNow && (
             <ReadAloud
               language={settings.manuscriptLanguage}
               text={() => {
@@ -1730,7 +2527,7 @@ export default function App() {
               }}
             />
           )}
-          {view === "text" && !storyboardOn && !galley && !(drawerClosed && docNode?.kind === "scene") && (
+          {onPage && !composeNow && (
             <DictationButton
               engine={settings.dictationEngine}
               url={settings.dictationUrl}
@@ -1747,7 +2544,7 @@ export default function App() {
           {view === "text" && !galley && drawerClosed && docNode?.kind === "scene" && (
             <div className="mx-auto mt-16 max-w-[34rem] rounded-md bg-paper p-8 text-center shadow-[0_0_0_1px_var(--color-rule)]">
               <Archive size={28} className="mx-auto text-graphite" aria-hidden />
-              <p className="mt-4 font-display text-[22px] leading-snug">
+              <p className="mt-4 text-[22px] leading-snug">
                 {t("book.drawer.closedUntil", { date: new Intl.DateTimeFormat(i18n.language, { dateStyle: "long" }).format(new Date(settings.drawer!.until)) })}
               </p>
               <p className="mt-2 text-[14px] text-graphite">{t("book.drawer.closedHint")}</p>
@@ -1837,10 +2634,47 @@ export default function App() {
               postits={postits[node.id] ?? []}
               onOpen={select}
               onReorder={(folderId, from, to) =>
-                setSections((secs) => secs.map((s) => ({ ...s, nodes: reorderIn(s.nodes, folderId, from, to) })))
+                setSections((secs) =>
+                  secs.map((s) => {
+                    if (folderId !== DRAFT) return { ...s, nodes: reorderIn(s.nodes, folderId, from, to) };
+                    if (s.id !== "manuscript") return s;
+                    const nodes = [...s.nodes];
+                    nodes.splice(to, 0, ...nodes.splice(from, 1));
+                    return { ...s, nodes };
+                  }),
+                )
               }
               onPostitsChange={(folderId, list) => setPostits((p) => ({ ...p, [folderId]: list }))}
-            />
+              addVideoFile={async (f) => {
+                const id = `md-${Date.now()}`;
+                const added: BinderNode = { id, kind: "media", title: f.name.replace(/\.[^.]+$/, ""), src: URL.createObjectURL(f), mime: f.type };
+                setSections((secs) => secs.map((s) => (s.id === "research" ? { ...s, nodes: [...s.nodes, added] } : s)));
+                return id;
+              }}
+              mediaSrc={(id) => allNodes.find((n) => n.id === id)?.src}
+              onFolderText={node.id === DRAFT || projectKind === "screenplay" ? undefined : () => openFolderText(node.id)}
+              onPatch={patchNode}
+              columns={(settings.outline as OutlineColumn[] | undefined) ?? outlineDefault}
+              mode={boardMode}
+              onMode={setBoardMode}
+              transcribe={
+                settings.dictationEngine === "qwen-local"
+                  ? (audio) => transcribe(settings.dictationUrl, audio, settings.manuscriptLanguage, settings.dictationModel)
+                  : undefined
+              }
+            >
+              {boardMode === "outline" && (
+                <Outliner
+                  nodes={node.children ?? []}
+                  wordsOf={folderWords}
+                  columns={(settings.outline as OutlineColumn[] | undefined) ?? outlineDefault}
+                  onColumns={(outline) => changeSettings({ outline })}
+                  onOpen={select}
+                  onPatch={patchNode}
+                />
+              )}
+              {boardMode === "text" && <Continuous nodes={node.children ?? []} html={readable} onOpen={select} />}
+            </Board>
           )}
 
           {view === "drawing" && node && (
@@ -1864,7 +2698,9 @@ export default function App() {
               onHighlight={(h) => addHighlight(node, h)}
             />
           )}
-          {view === "media" && node && node.mime !== "application/pdf" && <MediaView node={node} />}
+          {view === "media" && node && node.mime !== "application/pdf" && (
+            <MediaView node={node} onChange={(patch) => patchNode(node.id, patch)} />
+          )}
 
           {view === "atlas" && (
             <Atlas
@@ -1895,6 +2731,14 @@ export default function App() {
             />
           )}
 
+          {view === "map" && !node && (
+            <div className="grid h-full place-content-center justify-items-center gap-4 px-6 text-center">
+              <p className="max-w-md text-[14px] text-graphite">{t("concept.none")}</p>
+              <button type="button" onClick={addMap} className="rounded-md bg-ink px-4 py-2 text-[13.5px] text-paper hover:opacity-85">
+                {t("binder.addMap")}
+              </button>
+            </div>
+          )}
           {view === "map" && node && (
             <ConceptMapView
               key={`${node.id}-${shown}`}
@@ -1910,10 +2754,47 @@ export default function App() {
             />
           )}
         </main>
+        </div>
+
+        {beside && editor && (
+          <SecondPane
+            node={beside}
+            html={docs.current[beside.id] ?? ""}
+            main={editor}
+            writable={hasPage(beside) && !(drawerClosed && beside.kind === "scene")}
+            documents={relatable.filter((n) => n.id !== docIdRef.current && n.id !== beside.id)}
+            sheet={projectKind === "screenplay" && beside.kind === "scene" ? `screenplay script-${ownScript ? "own" : scriptFormat}` : ""}
+            bar={(second) =>
+              projectKind === "screenplay" && beside.kind === "scene" ? null : (
+                <FormatBar
+                  editor={second}
+                  styles={typeStyles}
+                  styleName={styleName}
+                  onEditStyles={(focus) => setStylesOpen({ focus })}
+                  onComment={() => second.chain().addComment(`cm-${Date.now().toString(36)}`, COMMENT_COLORS[commentsIn(second.state.doc).length % COMMENT_COLORS.length]).run()}
+                />
+              )
+            }
+            onChange={(id, html, second) => {
+              docs.current[id] = html;
+              setWordCounts((w) => ({ ...w, [id]: countWords(countableText(second.state.doc)) }));
+              setEdits((n) => n + 1);
+              const heading = projectKind === "screenplay" && second.state.doc.firstChild?.type.name === "sp_heading" ? second.state.doc.firstChild.textContent.trim() : "";
+              if (heading && headingRef.current[id] !== heading) {
+                headingRef.current[id] = heading;
+                patchNode(id, { title: heading.toUpperCase() });
+              }
+            }}
+            onSplit={(id, html, heading) => setBesideId(splitInto(id, html, heading))}
+            onPick={openBeside}
+            onSwap={() => (beside.kind === "folder" ? openFolderText(beside.id) : select(beside.id))}
+            onClose={() => setBesideId(null)}
+          />
+        )}
 
         {showPanel && (
           <aside aria-label={t("panel.label")} className="flex min-h-0 flex-col border-l border-rule bg-chrome">
-            <div role="tablist" className="flex overflow-x-auto border-b border-rule px-1.5">
+            <div role="tablist" className="flex flex-wrap border-b border-rule px-1.5">
               {tabs.map((id) => (
                 <button
                   key={id}
@@ -1921,7 +2802,7 @@ export default function App() {
                   role="tab"
                   aria-selected={activeTab === id}
                   onClick={() => setTab(id)}
-                  className={`-mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 px-2 py-2.5 text-[13px] ${
+                  className={`-mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 px-2 py-2 text-[13px] ${
                     activeTab === id
                       ? id === "proof"
                         ? "border-pencil-red font-medium"
@@ -1941,6 +2822,12 @@ export default function App() {
               ))}
             </div>
             <div role="tabpanel" className="min-h-0 flex-1">
+              {activeTab === "info" &&
+                (card ? (
+                  <Inspector key={card.id} node={card} sectionTypes={projectKind === "screenplay" ? null : settings.printLayout?.sections} words={folderWords(card)} inManuscript={cardInBook} onPatch={patchNode} onEditLists={openLists} fromText={fromText(htmlToLines(readable(card.id)))} documents={relatable} onReference={setReferenceId} />
+                ) : (
+                  <p className="p-4 text-[13.5px] text-graphite">{t("inspector.nothing")}</p>
+                ))}
               {activeTab === "notes" && notePage && (
                 <NotesPanel
                   key={notePage.id}
@@ -1949,7 +2836,10 @@ export default function App() {
                   onChange={(v) => setNotes((n) => ({ ...n, [notePage.id]: v }))}
                 />
               )}
-              {activeTab === "versions" && docNode && isText(docNode) && (
+              {activeTab === "comments" && editor && docNode && hasPage(docNode) && (
+                <CommentsPanel key={docNode.id} editor={editor} title={docNode.title} />
+              )}
+              {activeTab === "versions" && docNode && hasPage(docNode) && (
                 <VersionsPanel
                   key={docNode.id}
                   title={docNode.title}
@@ -2036,7 +2926,12 @@ export default function App() {
                   onRun={(k) => void runCheck(k)}
                   onCancel={cancelCheck}
                   onSetupAi={setupAi}
-                  canRun={!!docNode && isText(docNode) && (wordCounts[docIdRef.current] ?? 0) > 0}
+                  onAcceptHouse={acceptHouse}
+                  onSetupHouse={() => {
+                    setSettingsSection("house");
+                    setSettingsOpen(true);
+                  }}
+                  canRun={!!docNode && hasPage(docNode) && (wordCounts[docIdRef.current] ?? 0) > 0}
                 />
               )}
             </div>
@@ -2068,13 +2963,25 @@ export default function App() {
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
         docs={searchDocs}
+        styles={typeStyles.map((s) => ({ id: s.id, name: styleName(s), kind: s.kind }))}
         onReplace={applyReplacements}
-        onOpen={(id, text) => openQuote(id, text)}
+        onOpen={(id, text) => (text ? openQuote(id, text) : select(id))}
       />
+      {webPage !== null && <WebPageDialog start={webPage} onAdd={addWebPage} onClose={() => setWebPage(null)} />}
 
       <ImportDialog file={importFile} onClose={() => setImportFile(null)} onImport={doImport} />
 
+      <StylesDialog
+        open={!!stylesOpen}
+        focus={stylesOpen ? stylesOpen.focus : undefined}
+        styles={typeStyles}
+        onChange={(styles) => changeSettings({ styles })}
+        onClose={() => setStylesOpen(false)}
+        editor={editor}
+        styleName={styleName}
+      />
       <SettingsDialog
+        project={{ root: folder.current, title: projectTitle, onOpenCopy: async (h) => (await save(), openFolder(h)) }}
         open={settingsOpen}
         startSection={settingsSection}
         onClose={() => {
@@ -2097,9 +3004,16 @@ export default function App() {
       />
 
       {/* Status bar */}
-      <footer className="flex items-center gap-5 border-t border-rule px-4 text-[12.5px] text-graphite tabular-nums">
+      <footer inert={composeNow} className={`${composeNow ? "invisible overflow-hidden " : ""}flex items-center gap-5 border-t border-rule px-4 text-[12.5px] text-graphite tabular-nums`}>
         {view === "text" && docNode?.kind === "scene" && !isScript && (
-          <span>{t("footer.scene", { count: wordCounts[docIdRef.current] ?? 0 })}</span>
+          <>
+            <span>{t("footer.scene", { count: wordCounts[docIdRef.current] ?? 0 })}</span>
+            {settings.house?.maxChars && (
+              <span className={pieceChars > settings.house.maxChars ? "text-pencil-red" : ""}>
+                {t("house.length", { done: nf.format(pieceChars), max: nf.format(settings.house.maxChars) })}
+              </span>
+            )}
+          </>
         )}
         {storyboardOn && (
           <span>
@@ -2109,23 +3023,22 @@ export default function App() {
             })}
           </span>
         )}
-        {view === "text" && isScript && !storyboardOn && (
-          <span>{t("screenplay.length", { pages: nf.format(Math.round(scriptPages([docIdRef.current]) * 10) / 10) })}</span>
-        )}
-        {projectKind === "screenplay" && (
-          <span>{t("screenplay.total", { count: Math.max(1, Math.round(scriptPages(manuscriptIds))) })}</span>
-        )}
+        {view === "text" && isScript && !storyboardOn && <span>{scriptLength([docIdRef.current], false)}</span>}
+        {projectKind === "screenplay" && <span>{scriptLength(manuscriptIds, true)}</span>}
         {view === "text" && docNode?.kind !== "scene" && (
           <span>{t("binder.words", { count: wordCounts[docIdRef.current] ?? 0 })}</span>
         )}
         {view === "board" && <span>{t("footer.folder", { count: folderWords(node) })}</span>}
         <span>{t("footer.manuscript", { count: nf.format(manuscriptWords) })}</span>
-        <span className="flex items-center gap-2">
+        <button type="button" onClick={() => setGoalsOpen(true)} aria-haspopup="dialog" title={t("goals.title")} className="flex items-center gap-2 rounded px-1 hover:bg-desk-deep hover:text-ink">
           {t("footer.goal", { done: nf.format(written), goal: nf.format(settings.dailyGoal) })}
           <span className="h-1 w-20 overflow-hidden rounded-full bg-desk-deep" aria-hidden>
             <span className="block h-full bg-ink" style={{ width: `${Math.min(100, (written / Math.max(1, settings.dailyGoal)) * 100)}%` }} />
           </span>
-        </span>
+        </button>
+        <button type="button" onClick={() => setToolTab(timer.session ? "timer" : "synonyms")} aria-haspopup="dialog" title={t("writingTools.title")} className={`rounded px-1 hover:bg-desk-deep hover:text-ink ${timer.done ? "font-medium text-ink" : ""}`}>
+          {timer.done ? t("writingTools.timer.over") : timer.session ? t("writingTools.timer.footer", { time: clock(timer.left) }) : t("writingTools.open")}
+        </button>
         {othersOpen.length > 0 && (
           <span className="ml-auto text-pencil-blue" title={t("sync.othersHint")}>
             {t("sync.others", { names: othersOpen.join(", "), count: othersOpen.length })}
@@ -2149,9 +3062,20 @@ export default function App() {
             </button>
           </span>
         )}
+        {google && (
+          <span className={othersOpen.length || update ? "flex items-center gap-2" : "ml-auto flex items-center gap-2"} role="status">
+            {t(google === "busy" ? "import.googleBusy" : "import.googleFailed")}
+            {google === "failed" && (
+              <button type="button" onClick={() => setGoogle(null)} className="hover:text-ink">
+                {t("import.googleDismiss")}
+              </button>
+            )}
+          </span>
+        )}
+        {scrivReport && <ScrivenerReport state={scrivReport} onClose={() => setScrivReport(null)} />}
         {undo && (
           <span className={othersOpen.length || update ? "flex items-center gap-2" : "ml-auto flex items-center gap-2"} role="status">
-            {t("binder.edit.deleted", { title: undo.title })}
+            {undo.said ?? t("binder.edit.deleted", { title: undo.title })}
             <button
               type="button"
               onClick={() => {
@@ -2173,6 +3097,79 @@ export default function App() {
           {t(`project.status.${saveStatus}`, { name: folder.current?.name ?? "" })}
         </span>
       </footer>
+      {composeNow && <Composition editor={editor} pane={pane} words={t("footer.scene", { count: wordCounts[docIdRef.current] ?? 0 })} onExit={() => setComposing(false)} />}
+      {reference && (
+        <QuickReference
+          key={reference.id}
+          node={reference}
+          html={readable(reference.id)}
+          onOpen={() => {
+            setReferenceId(null);
+            select(reference.id);
+          }}
+          onClose={() => setReferenceId(null)}
+        />
+      )}
+      {toolTab && (
+        <WritingTools
+          tab={toolTab}
+          onTab={setToolTab}
+          onClose={() => setToolTab(null)}
+          editor={editor}
+          editable={onPage}
+          lang={settings.manuscriptLanguage}
+          storyYear={settings.storyYear}
+          taken={characterNodes.map((n) => n.title)}
+          onCharacter={(title) => {
+            const id = `pc-${Date.now()}`;
+            docs.current[id] = "";
+            setSections((secs) => secs.map((s) => (s.id === "characters" ? { ...s, nodes: [...s.nodes, { id, kind: "character", title }] } : s)));
+          }}
+          openText={htmlToLines(withoutAnnotations(editor?.getHTML() ?? ""))}
+          manuscriptText={() => {
+            if (editor) docs.current[docIdRef.current] = editor.getHTML();
+            return manuscriptIds.map((id) => htmlToLines(withoutAnnotations(docs.current[id] ?? "")));
+          }}
+          timer={timer}
+        />
+      )}
+      {templates && <TemplatesDialog mode={templates} title={projectTitle} onCreate={createFromTemplate} onMake={templateOf} onClose={() => setTemplates(null)} />}
+      {ownScriptsOpen && (
+        <ScriptFormatDialog
+          list={settings.ownScripts ?? []}
+          active={settings.ownScript}
+          base={scriptFormat}
+          onChange={(list, id) => {
+            const own = list.find((x) => x.id === id);
+            changeSettings({ ownScripts: list.length ? list : undefined, ownScript: own?.id, ...(own && { scriptFormat: own.base === "film" ? undefined : own.base }) });
+          }}
+          onClose={() => setOwnScriptsOpen(false)}
+        />
+      )}
+      {goalsOpen && (
+        <GoalsDialog
+          onClose={() => setGoalsOpen(false)}
+          goals={settings.goals ?? {}}
+          onGoals={(goals) => changeSettings({ goals })}
+          dailyGoal={settings.dailyGoal}
+          onDailyGoal={(dailyGoal) => changeSettings({ dailyGoal })}
+          history={settings.history ?? []}
+          words={manuscriptWords}
+          written={written}
+          stats={{
+            chars: manuscriptIds.reduce((n, id) => n + htmlToLines(withoutAnnotations(docs.current[id] ?? "")).replace(/\n/g, "").length, 0),
+            scenes: manuscriptIds.length,
+            started: manuscriptIds.filter((id) => wordCounts[id]).length,
+          }}
+        />
+      )}
     </div>
+    </ListsProvider>
   );
+}
+
+/** The open item's status, under its title. */
+function StatusLine({ id }: { id?: string }) {
+  const status = useLists().status(id);
+  return status ? <p className="mt-3 text-[12.5px] text-graphite">{status.name}</p> : null;
 }

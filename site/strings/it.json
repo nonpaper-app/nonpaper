@@ -5,7 +5,7 @@
   "otherLangHref": "../",
   "root": "../",
   "title": "Nonpaper: scrivi su carta, senza carta",
-  "description": "Nonpaper è un ambiente di scrittura open source per romanzieri e sceneggiatori che fanno ricerca. Binder, bacheca, mappe, luoghi, sceneggiatura e storyboard nello stesso progetto, in file che restano tuoi.",
+  "description": "Nonpaper è un ambiente di scrittura libero e gratuito per romanzi, saggi, articoli e copioni di film, teatro, radio e fumetto. Importa da Word e Scrivener, corregge le bozze, esporta in PDF, Word ed EPUB. I file restano tuoi.",
   "navTry": "Prova nel browser",
   "navCode": "Codice",
   "ctaTry": "Prova nel browser",
@@ -28,7 +28,7 @@
     ],
     [
       "Formati aperti",
-      "Dentro Markdown e Fountain; fuori PDF, Word, EPUB e Final Draft.",
+      "Dentro Markdown e Fountain; fuori PDF, Word, OpenDocument, EPUB e Final Draft.",
       "file-text"
     ],
     [
@@ -58,7 +58,7 @@
     ]
   ],
   "statusTitle": "A che punto è",
-  "statusText": "Nonpaper è un prototipo funzionante. Il progetto d’esempio e gli export sono veri; le risposte dell’AI sono d’esempio finché non colleghi un provider. Italiano e inglese sono le lingue ufficiali.",
+  "statusText": "Nonpaper è giovane e cresce in fretta: tieni una copia dei progetti a cui tieni, sono cartelle normali. Le risposte dell’AI sono d’esempio finché non colleghi un provider o un modello sul tuo computer.",
   "contribute": "Come contribuire",
   "footer": "Nonpaper è software libero con licenza AGPL-3.0.",
   "headline": "Scrivi su carta. Senza carta.",
@@ -80,17 +80,17 @@
         "Scrivi. Poi decidi tu.",
         "Scrivi scena per scena. La correzione di bozze segna refusi e incoerenze; tu accetti, oppure lasci com’è. Bruno chiama Caterina «Katerina» apposta, e così resta.",
         [
-          "Bozze: refusi, accenti e nomi incoerenti",
-          "Modalità Scrittura e Revisione",
-          "Obiettivo di parole del giorno"
+          "Refusi, accenti, ripetizioni e nomi incoerenti",
+          "Le norme editoriali della tua testata",
+          "Due documenti affiancati, o solo la pagina"
         ]
       ],
       [
         "Le scene diventano schede.",
         "Il capitolo si vede dall’alto: sposti le scene sulla bacheca e attacchi i post-it. Accanto ci sono la mappa di chi conosce chi e i luoghi della storia su una carta vera.",
         [
-          "Schede e post-it per ogni capitolo",
-          "Sposti le scene e il capitolo si riordina",
+          "Schede e post-it, in ordine o libere sul tavolo",
+          "Schema in tabella e testo di seguito",
           "Mappa dei personaggi, luoghi su una carta vera"
         ]
       ],
@@ -105,9 +105,9 @@
       ],
       [
         "Se diventa un film, è già un copione.",
-        "L’editor di sceneggiatura impagina intestazioni, personaggi e dialoghi mentre scrivi, con Tab e Invio. Esce in Final Draft, Fountain e PDF di formato standard.",
+        "L’editor impagina intestazioni, personaggi e dialoghi mentre scrivi, con Tab e Invio. Vale per film e serie, teatro, monologhi, radio e fumetti, ognuno con il suo formato.",
         [
-          "Intestazioni, personaggi, dialoghi, parentetiche",
+          "Film, teatro, monologo, radio, fumetto",
           "Tab e Invio al posto del mouse",
           "Final Draft, Fountain e PDF standard"
         ]
@@ -359,7 +359,7 @@
       "goal": "412 di 1000 parole"
     }
   },
-  "sub": "Lo spazio per scrivere romanzi e copioni, con la ricerca accanto alla pagina.",
+  "sub": "Lo spazio per scrivere romanzi, saggi e copioni, con la ricerca accanto alla pagina.",
   "navFeatures": "Funzioni",
   "finalText": "Si apre nel browser, senza account. Il progetto d’esempio è già lì.",
   "hint": "Scorri: lo stesso racconto cambia forma.",
@@ -435,9 +435,90 @@
   "guideOther": "../../guide/",
   "navHome": "Home",
   "guideToc": "Indice",
-  "guideDescription": "Come installare e usare Nonpaper: progetti, binder, scrittura, mappe e luoghi, sceneggiature, correttore, esportazione, sincronizzazione.",
+  "guideDescription": "Come installare e usare Nonpaper: importare da Word e Scrivener, binder, scrittura, mappe e luoghi, copioni, norme editoriali, correttore, esportazione, sincronizzazione.",
   "navPrivacy": "Privacy",
   "navTerms": "Termini",
   "privacyHref": "privacy/",
-  "termsHref": "terms/"
+  "termsHref": "terms/",
+  "from": {
+    "title": "Porta quello che hai già",
+    "text": "Nonpaper legge i tuoi file e non li modifica. Dei manoscritti vedi l’anteprima prima di confermare.",
+    "items": [
+      [
+        ".scriv",
+        "Progetti Scrivener interi: binder, testi, note, sinossi, etichette e istantanee. Un resoconto dice che cosa non è passato."
+      ],
+      [
+        ".docx .odt",
+        "Manoscritti da Word, Google Docs e LibreOffice, divisi in capitoli e scene, con corsivi e note."
+      ],
+      [
+        ".pdf",
+        "Il testo torna modificabile; le pagine scansionate si leggono con un’AI."
+      ],
+      [
+        ".fdx .fountain",
+        "Copioni da Final Draft e Fountain, una scena per ogni intestazione."
+      ],
+      [
+        ".rtf .md .html .opml",
+        "Appunti, ricerche e scalette, tra i materiali."
+      ]
+    ],
+    "note": "Scrivener è un marchio di Literature & Latte. Nonpaper è un progetto indipendente, non affiliato."
+  },
+  "index": {
+    "title": "Tutto quello che c’è dentro",
+    "link": "Come si usa, nella guida",
+    "groups": [
+      [
+        "Scrivere",
+        [
+          "Solo la pagina, a schermo intero",
+          "Versioni di ogni scena",
+          "Commenti e annotazioni",
+          "Note a piè di pagina",
+          "Dettatura e lettura ad alta voce",
+          "Obiettivi e storia dei giorni",
+          "Sinonimi, dizionario, nomi",
+          "Scorciatoie e barra come vuoi tu"
+        ]
+      ],
+      [
+        "Mettere in ordine",
+        [
+          "Cartelle con un testo proprio",
+          "Stati, etichette, parole chiave",
+          "Campi tuoi per ogni voce",
+          "Raccolte e documenti collegati",
+          "Ricerca e sostituzione in tutto il progetto",
+          "Disposizioni della finestra",
+          "Modelli di progetto"
+        ]
+      ],
+      [
+        "Documentarsi",
+        [
+          "PDF, foto, video e pagine web",
+          "Mappe storiche",
+          "Alba, luna e meteo del giorno",
+          "Citazioni da Zotero",
+          "Anacronismi",
+          "File del computer collegati"
+        ]
+      ],
+      [
+        "Consegnare",
+        [
+          "Norme editoriali da condividere",
+          "Impaginazione per la stampa",
+          "Copertina con dorso e ISBN",
+          "File per KDP, IngramSpark e Lulu",
+          "Pagine iniziali e finali del libro",
+          "Stampa",
+          "LaTeX, MultiMarkdown, OPML"
+        ]
+      ]
+    ]
+  }
 }

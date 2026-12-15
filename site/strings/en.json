@@ -5,7 +5,7 @@
   "otherLangHref": "it/",
   "root": "./",
   "title": "Nonpaper: paper, without the paper",
-  "description": "Nonpaper is an open source writing environment for novelists and screenwriters who do research. Binder, corkboard, maps, places, screenplay and storyboard in one project, in files that stay yours.",
+  "description": "Nonpaper is a free, open source writing environment for novels, essays, articles and scripts for film, stage, radio and comics. It imports from Word and Scrivener, proofreads, and exports to PDF, Word and EPUB. Your files stay yours.",
   "navTry": "Try it in the browser",
   "navCode": "Code",
   "ctaTry": "Try it in the browser",
@@ -28,7 +28,7 @@
     ],
     [
       "Open formats",
-      "Markdown and Fountain inside; PDF, Word, EPUB and Final Draft out.",
+      "Markdown and Fountain inside; PDF, Word, OpenDocument, EPUB and Final Draft out.",
       "file-text"
     ],
     [
@@ -58,7 +58,7 @@
     ]
   ],
   "statusTitle": "Where it stands",
-  "statusText": "Nonpaper is a working prototype. The sample project and the export are real; AI answers are samples until you connect a provider. Italian and English are the official languages.",
+  "statusText": "Nonpaper is young and growing fast: keep a copy of the projects you care about, they are ordinary folders. AI answers are samples until you connect a provider or a model on your computer.",
   "contribute": "How to contribute",
   "footer": "Nonpaper is free software under the AGPL-3.0 licence.",
   "headline": "Paper, without the paper.",
@@ -80,17 +80,17 @@
         "You write. Then you decide.",
         "Write scene by scene. Proofreading marks typos and inconsistencies; you accept them, or leave them as they are. Bruno calls Caterina “Katerina” on purpose, so it stays.",
         [
-          "Proofs: typos, accents, inconsistent names",
-          "Writing and Revision modes",
-          "A daily word goal"
+          "Typos, accents, repetitions, inconsistent names",
+          "The house style of the paper you write for",
+          "Two documents side by side, or just the page"
         ]
       ],
       [
         "Scenes become cards.",
         "See the chapter from above: move scenes around the corkboard and pin post-its. Next to it, the map of who knows whom and the places of the story on a real map.",
         [
-          "Cards and post-its for every chapter",
-          "Move scenes and the chapter reorders itself",
+          "Cards and post-its, in order or free on the table",
+          "An outline in columns, and the text in one flow",
           "A map of who knows whom, places on a real map"
         ]
       ],
@@ -105,9 +105,9 @@
       ],
       [
         "If it becomes a film, it’s already a script.",
-        "The screenplay editor formats scene headings, cues and dialogue as you type, with Tab and Enter. It exports to Final Draft, Fountain and industry-format PDF.",
+        "The editor formats scene headings, cues and dialogue as you type, with Tab and Enter. Film and series, stage, monologues, radio and comics each have their own format.",
         [
-          "Scene headings, characters, dialogue, parentheticals",
+          "Film, stage, monologue, radio, comics",
           "Tab and Enter instead of the mouse",
           "Final Draft, Fountain and standard PDF"
         ]
@@ -359,7 +359,7 @@
       "goal": "412 of 1000 words"
     }
   },
-  "sub": "A place to write novels and scripts, with your research beside the page.",
+  "sub": "A place to write novels, essays and scripts, with your research beside the page.",
   "navFeatures": "Features",
   "finalText": "It opens in the browser, no account. The sample project is already there.",
   "hint": "Scroll: the same story changes shape.",
@@ -435,9 +435,90 @@
   "guideOther": "../it/guida/",
   "navHome": "Home",
   "guideToc": "Contents",
-  "guideDescription": "How to install and use Nonpaper: projects, binder, writing, maps and places, screenplays, proofreading, export, sync.",
+  "guideDescription": "How to install and use Nonpaper: importing from Word and Scrivener, binder, writing, maps and places, scripts, house style, proofreading, export, sync.",
   "navPrivacy": "Privacy",
   "navTerms": "Terms",
   "privacyHref": "privacy/",
-  "termsHref": "terms/"
+  "termsHref": "terms/",
+  "from": {
+    "title": "Bring what you already have",
+    "text": "Nonpaper reads your files and never changes them. Manuscripts show a preview before you confirm.",
+    "items": [
+      [
+        ".scriv",
+        "Whole Scrivener projects: binder, texts, notes, synopses, labels and snapshots. A report says what did not come over."
+      ],
+      [
+        ".docx .odt",
+        "Manuscripts from Word, Google Docs and LibreOffice, split into chapters and scenes, with italics and notes."
+      ],
+      [
+        ".pdf",
+        "The text becomes editable again; scanned pages are read with an AI."
+      ],
+      [
+        ".fdx .fountain",
+        "Scripts from Final Draft and Fountain, one scene for each heading."
+      ],
+      [
+        ".rtf .md .html .opml",
+        "Notes, research and outlines, among your materials."
+      ]
+    ],
+    "note": "Scrivener is a trademark of Literature & Latte. Nonpaper is an independent project, not affiliated with them."
+  },
+  "index": {
+    "title": "Everything inside",
+    "link": "How to use it, in the guide",
+    "groups": [
+      [
+        "Writing",
+        [
+          "Just the page, full screen",
+          "Versions of every scene",
+          "Comments and annotations",
+          "Footnotes",
+          "Dictation and reading aloud",
+          "Goals and a history of your days",
+          "Synonyms, dictionary, names",
+          "Shortcuts and bar your way"
+        ]
+      ],
+      [
+        "Keeping order",
+        [
+          "Folders with a text of their own",
+          "Statuses, labels, keywords",
+          "Your own fields on every item",
+          "Collections and linked documents",
+          "Search and replace across the project",
+          "Window layouts",
+          "Project templates"
+        ]
+      ],
+      [
+        "Research",
+        [
+          "PDFs, photos, videos and web pages",
+          "Historical maps",
+          "Sunrise, moon and weather of the day",
+          "Citations from Zotero",
+          "Anachronisms",
+          "Linked files on your computer"
+        ]
+      ],
+      [
+        "Delivering",
+        [
+          "A house style to share",
+          "Page layout for print",
+          "Cover with spine and ISBN",
+          "Files for KDP, IngramSpark and Lulu",
+          "Front and back matter",
+          "Printing",
+          "LaTeX, MultiMarkdown, OPML"
+        ]
+      ]
+    ]
+  }
 }

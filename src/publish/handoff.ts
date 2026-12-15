@@ -41,4 +41,18 @@ export async function addToCalibre(epub: Uint8Array, name: string): Promise<Cali
   return r.outcome;
 }
 
+/**
+ * Prints a PDF. In the browser, its own print dialog, from the preview. The desktop webview cannot print
+ * a PDF: the file opens in the computer's PDF program (Preview on the Mac), which has its print command.
+ */
+export async function printPdf(pdf: Blob, name: string, frame: HTMLIFrameElement | null) {
+  if (isDesktop()) {
+    const { invoke } = await import("@tauri-apps/api/core");
+    await invoke("open_pdf", { name, bytes: Array.from(new Uint8Array(await pdf.arrayBuffer())) });
+    return;
+  }
+  frame?.contentWindow?.focus();
+  frame?.contentWindow?.print();
+}
+
 export { openUrl };

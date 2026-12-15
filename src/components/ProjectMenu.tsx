@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BookOpen, Clapperboard, ChevronDown, FileDown, FilePlus2, FolderOpen, History, Save, NotebookPen } from "lucide-react";
+import { BookOpen, Clapperboard, ChevronDown, FileDown, FileInput, FilePlus2, FolderOpen, History, LayoutTemplate, PenTool, Save, NotebookPen } from "lucide-react";
 import type { ProjectKind } from "../project/format";
+import { kindKey, scriptKinds, type ScriptFormat, type ScriptKind } from "../screenplay/formats";
 import { canUseFolders } from "../project/format";
 import { Menu } from "./Menu";
 
@@ -12,23 +13,29 @@ interface Props {
   isSample: boolean;
   kind: ProjectKind;
   onExport: () => void;
+  /** Starts a project from a template, or keeps this one as a template. */
+  onTemplates: (mode: "new" | "save") => void;
+  onTools: () => void;
   reopenName?: string;
   onRename: (title: string) => void;
   actions: {
     saveAs: (title: string) => Promise<void>;
-    create: (title: string, kind: ProjectKind) => Promise<void>;
-    sample: (kind: ProjectKind) => void;
+    create: (title: string, kind: ProjectKind, script?: ScriptKind) => Promise<void>;
+    sample: (kind: ProjectKind, script?: ScriptFormat) => void;
     open: () => Promise<void>;
     reopen: () => Promise<void>;
+    /** Reads a Scrivener project (.scriv or its zip) into a new `.non` project. */
+    fromScrivener: () => Promise<void>;
   };
   notAProject: (e: unknown) => boolean;
 }
 
 /** The project title in the header: click it to rename, create, open or save a `.non` project. */
-export function ProjectMenu({ title, isSample, kind, onExport, reopenName, onRename, actions, notAProject }: Props) {
+export function ProjectMenu({ title, isSample, kind, onExport, onTemplates, onTools, reopenName, onRename, actions, notAProject }: Props) {
   const { t } = useTranslation();
   const [newTitle, setNewTitle] = useState("");
   const [newKind, setNewKind] = useState<ProjectKind>("novel");
+  const [script, setScript] = useState<ScriptKind>(scriptKinds[0]);
   const [error, setError] = useState<string | null>(null);
   const supported = canUseFolders();
 
@@ -62,7 +69,7 @@ export function ProjectMenu({ title, isSample, kind, onExport, reopenName, onRen
       }
     >
       {(close) => (
-        <div className="w-80">
+        <div className="-m-1.5 max-h-[calc(100vh-4rem)] w-[21rem] overflow-y-auto p-1.5 whitespace-normal">
           <label className="block px-2 pt-1 text-[12px] font-semibold text-graphite" htmlFor="project-title">
             {t("project.title")}
           </label>
@@ -71,20 +78,20 @@ export function ProjectMenu({ title, isSample, kind, onExport, reopenName, onRen
             role="menuitem"
             value={title}
             onChange={(e) => onRename(e.target.value)}
-            className="mx-2 mt-1 mb-2 w-[calc(100%-1rem)] rounded-md border border-rule bg-transparent px-2 py-1 font-display text-[15px] focus:border-pencil-blue focus:outline-none"
+            className="mx-2 mt-1 mb-2 w-[calc(100%-1rem)] rounded-md border border-rule bg-transparent px-2 py-1 text-[15px] focus:border-pencil-blue focus:outline-none"
           />
 
           {!supported && <p className="mx-2 mb-2 rounded-md bg-red-wash px-2 py-1.5 text-[12.5px]">{t("project.unsupported")}</p>}
 
           {reopenName && (
             <button type="button" role="menuitem" disabled={!supported} onClick={run(actions.reopen, close)} className={`${item} font-medium`}>
-              <History size={15} className="text-pencil-blue" aria-hidden />
+              <History size={15} className="shrink-0 text-pencil-blue" aria-hidden />
               {t("project.reopen", { name: reopenName })}
             </button>
           )}
           {isSample && (
             <button type="button" role="menuitem" disabled={!supported} onClick={run(() => actions.saveAs(title), close)} className={item}>
-              <Save size={15} className="text-graphite" aria-hidden />
+              <Save size={15} className="shrink-0 text-graphite" aria-hidden />
               <span>
                 {t("project.saveSample")}
                 <span className="block text-[12px] text-graphite">{t("project.saveSampleHint", { name: `${title}.non` })}</span>
@@ -92,8 +99,15 @@ export function ProjectMenu({ title, isSample, kind, onExport, reopenName, onRen
             </button>
           )}
           <button type="button" role="menuitem" disabled={!supported} onClick={run(actions.open, close)} className={item}>
-            <FolderOpen size={15} className="text-graphite" aria-hidden />
+            <FolderOpen size={15} className="shrink-0 text-graphite" aria-hidden />
             {t("project.open")}
+          </button>
+          <button type="button" role="menuitem" onClick={run(actions.fromScrivener, close)} className={item}>
+            <FileInput size={15} className="shrink-0 text-graphite" aria-hidden />
+            <span>
+              {t("project.fromScrivener")}
+              <span className="block text-[12px] text-graphite">{t("project.fromScrivenerHint")}</span>
+            </span>
           </button>
           <button
             type="button"
@@ -104,10 +118,32 @@ export function ProjectMenu({ title, isSample, kind, onExport, reopenName, onRen
             }}
             className={item}
           >
-            <FileDown size={15} className="text-graphite" aria-hidden />
+            <FileDown size={15} className="shrink-0 text-graphite" aria-hidden />
             {t("export.menu")}
             <kbd className="ml-auto font-sans text-[12px] text-graphite">⌘E</kbd>
           </button>
+          {(
+            [
+              ["writingTools.title", PenTool, onTools, false],
+              ["templates.menuNew", LayoutTemplate, () => onTemplates("new"), !supported],
+              ["templates.menuSave", LayoutTemplate, () => onTemplates("save"), false],
+            ] as const
+          ).map(([label, Icon, go, off]) => (
+            <button
+              key={label}
+              type="button"
+              role="menuitem"
+              disabled={off}
+              onClick={() => {
+                close();
+                go();
+              }}
+              className={item}
+            >
+              <Icon size={15} className="shrink-0 text-graphite" aria-hidden />
+              {t(label)}
+            </button>
+          ))}
 
           <div className="mt-1.5 border-t border-rule px-2 pt-2 pb-1">
             <p className="mb-1 flex items-center gap-1.5 text-[12px] font-semibold text-graphite">
@@ -131,10 +167,29 @@ export function ProjectMenu({ title, isSample, kind, onExport, reopenName, onRen
                 </button>
               ))}
             </div>
+            {newKind === "screenplay" && (
+              <div role="radiogroup" aria-label={t("screenplay.format")} className="mb-2 grid grid-cols-2 gap-1">
+                {scriptKinds.map((k) => (
+                  <button
+                    key={kindKey(k)}
+                    type="button"
+                    role="radio"
+                    aria-checked={kindKey(k) === kindKey(script)}
+                    onClick={() => setScript(k)}
+                    className={`rounded-md px-2 py-1.5 text-left ${
+                      kindKey(k) === kindKey(script) ? "bg-desk-deep shadow-[0_0_0_1px_var(--color-ink)]" : "shadow-[0_0_0_1px_var(--color-rule)] hover:bg-desk-deep"
+                    }`}
+                  >
+                    <span className="block text-[13px] font-medium">{t(`screenplay.kindsOf.${kindKey(k)}.name`)}</span>
+                    <span className="block text-[11.5px] leading-snug text-graphite">{t(`screenplay.kindsOf.${kindKey(k)}.hint`)}</span>
+                  </button>
+                ))}
+              </div>
+            )}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                void run(() => actions.create(newTitle.trim() || t("project.untitled"), newKind), close)();
+                void run(() => actions.create(newTitle.trim() || t("project.untitled"), newKind, newKind === "screenplay" ? script : undefined), close)();
               }}
               className="flex gap-1.5"
             >
@@ -153,20 +208,27 @@ export function ProjectMenu({ title, isSample, kind, onExport, reopenName, onRen
           </div>
           <div className="mt-1.5 border-t border-rule px-2 pt-2 pb-1">
             <p className="mb-1 text-[12px] font-semibold text-graphite">{t("project.samples")}</p>
-            <div className="flex gap-1.5">
-              {(["novel", "screenplay"] as const).map((k) => (
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  ["novel", undefined, t("project.kinds.novel")],
+                  ["screenplay", "film", t("screenplay.kindsOf.film.name")],
+                  ["screenplay", "stage", t("screenplay.kindsOf.stage.name")],
+                  ["screenplay", "monologue", t("screenplay.kindsOf.monologueComic.name")],
+                  ["screenplay", "comic", t("screenplay.kindsOf.comic.name")],
+                ] as const
+              ).map(([k, f, name]) => (
                 <button
-                  key={k}
+                  key={f ?? k}
                   type="button"
                   role="menuitem"
                   onClick={() => {
-                    actions.sample(k);
+                    actions.sample(k, f);
                     close();
                   }}
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1 text-[13px] shadow-[0_0_0_1px_var(--color-rule)] hover:bg-desk-deep"
+                  className="rounded-md px-2 py-1 text-[13px] shadow-[0_0_0_1px_var(--color-rule)] hover:bg-desk-deep"
                 >
-                  {k === "novel" ? <BookOpen size={14} aria-hidden /> : <Clapperboard size={14} aria-hidden />}
-                  {t(`project.kinds.${k}`)}
+                  {name}
                 </button>
               ))}
             </div>

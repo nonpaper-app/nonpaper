@@ -96,7 +96,7 @@ export function textIndex(doc: PmNode) {
     if (node.isText) {
       runs.push({ at: text.length, pos, len: node.text!.length });
       text += node.text;
-    }
+    } else if (node.type.name === "tab") text += "\t";
     return true;
   });
   const posAt = (offset: number, end = false) => {

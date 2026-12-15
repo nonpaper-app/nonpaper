@@ -63,7 +63,7 @@ function Card({ id, data, selected }: NodeProps<CardNode>) {
     >
       {handles}
       {item && Icon ? (
-        <div className="flex items-center gap-2 font-book text-[15px] font-medium">
+        <div className="flex items-center gap-2 text-[15px] font-medium">
           <Icon size={14} className="shrink-0 text-graphite" aria-hidden />
           {item.title}
         </div>
@@ -73,7 +73,7 @@ function Card({ id, data, selected }: NodeProps<CardNode>) {
           aria-label={t("concept.ideaLabel")}
           defaultValue={data.label}
           rows={2}
-          className="nodrag w-48 resize-none bg-transparent font-book text-[15px] leading-snug focus:outline-none"
+          className="nodrag w-48 resize-none bg-transparent text-[15px] leading-snug focus:outline-none"
           onBlur={(e) => {
             const label = e.target.value.trim() || t("concept.newIdea");
             setNodes((ns) => ns.map((n) => (n.id === id ? { ...n, data: { ...n.data, label } } : n)));
@@ -84,7 +84,7 @@ function Card({ id, data, selected }: NodeProps<CardNode>) {
           }}
         />
       ) : (
-        <p className="font-book text-[15px] leading-snug">{data.label}</p>
+        <p className="text-[15px] leading-snug">{data.label}</p>
       )}
     </div>
   );
@@ -126,10 +126,10 @@ function Thread({
               defaultValue={data.label}
               onBlur={(e) => save(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-              className="w-44 rounded-[3px] border border-pencil-blue bg-paper px-2 py-0.5 text-center font-book text-[13.5px] italic focus:outline-none"
+              className="w-44 rounded-[3px] border border-pencil-blue bg-paper px-2 py-0.5 text-center text-[13.5px] italic focus:outline-none"
             />
           ) : data?.label ? (
-            <span className="rounded-[3px] bg-desk/90 px-1.5 py-0.5 font-book text-[13.5px] text-ink italic">
+            <span className="rounded-[3px] bg-desk/90 px-1.5 py-0.5 text-[13.5px] text-ink italic">
               {data.label}
             </span>
           ) : (
@@ -243,7 +243,7 @@ function Canvas({ id, title, map, linkable, onChange, onOpen }: Props) {
     <MapContext.Provider value={{ items, onOpen }}>
       <div className="flex h-full flex-col px-6 pt-5 pb-6">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3">
-          <h1 className="font-display text-[24px] font-medium">{title}</h1>
+          <h1 className="text-[24px] font-medium">{title}</h1>
           <p className="max-w-[60ch] text-[12.5px] text-graphite">{t("concept.hint")}</p>
         </div>
         <div className="mb-3 flex gap-2">

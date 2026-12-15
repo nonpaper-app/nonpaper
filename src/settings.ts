@@ -1,10 +1,15 @@
+import type { OwnScript } from "./screenplay/own";
+import type { HouseStyle } from "./text/houseStyle";
 import { agents } from "./data/sample";
+import type { DayWords, Goals } from "./project/goals";
 import type { LocalTask } from "./ai/ollama";
 import type { EpubLayout, PrintLayout } from "./export/layout";
+import type { TypeStyle } from "./editor/styles";
 import type { ArtProvider } from "./ai/coverArt";
 import type { CoverDesign } from "./cover/design";
 import type { PublishInfo } from "./publish/package";
 import type { Production } from "./screenplay/production";
+import type { ScriptFormat, ScriptTone } from "./screenplay/formats";
 import type { CitedWork } from "./project/format";
 import type { MapArea } from "./maps/area";
 import { zoteroDefault, type ZoteroSettings } from "./integrations/zotero";
@@ -14,6 +19,22 @@ export type TextSize = "s" | "m" | "l";
 
 export interface Settings {
   textSize: TextSize;
+  /** The project's typographic styles (see editor/styles.ts); none saved means the defaults. */
+  styles?: TypeStyle[];
+  /** The project's own statuses; none saved means the four every project starts with. */
+  statuses?: { id: string; name: string; color: string }[];
+  /** Targets for the manuscript, and the words of each day (see project/goals.ts). */
+  goals?: Goals;
+  /** The house style of the publication the text is for (see text/houseStyle.ts). */
+  house?: HouseStyle;
+  history?: DayWords[];
+  /** The outline's columns, saved with the project. */
+  outline?: string[];
+  /** The writer's own fields for the items (see project/lists.tsx). */
+  fields?: { id: string; name: string; type: "text" | "date" | "check" }[];
+  /** Labels and keywords for binder items, saved in the project. */
+  labels?: { id: string; name: string; color: string }[];
+  keywords?: { id: string; name: string; color: string }[];
   manuscriptLanguage: "it" | "en";
   dailyGoal: number;
   storyYear: number;
@@ -54,6 +75,12 @@ export interface Settings {
   /** Store details (description, keywords, ISBN), saved with the project. */
   publish?: PublishInfo;
   production?: Production;
+  /** What kind of script the project is (absent: film), saved with it. */
+  scriptFormat?: ScriptFormat;
+  scriptTone?: ScriptTone;
+  /** The writer's own script formats, and the one in use; scriptFormat is then the one it starts from (see screenplay/own.ts). */
+  ownScripts?: OwnScript[];
+  ownScript?: string;
   references?: Record<string, CitedWork>;
   mapArea?: MapArea;
   /** Which image model makes cover pictures; OpenAI and Gemini use the research keys, FLUX its own ("bfl"). */

@@ -18,6 +18,7 @@ I progetti restano sul tuo computer, nella cartella che scegli. Le impostazioni 
 - **Mappe**: le mappe arrivano da OpenStreetMap, OpenHistoricalMap e Protomaps; la ricerca dei luoghi passa da Nominatim (OpenStreetMap), che riceve quello che cerchi.
 - **Cielo e meteo**: per il meteo di una data passata, Open-Meteo riceve coordinate e data.
 - **Aggiornamenti**: una volta al giorno l'app desktop chiede a GitHub qual è l'ultima versione.
+- **Dizionario**: quando lo chiedi, la parola cercata si apre su Treccani o Wiktionary nel browser. I sinonimi restano sul tuo computer.
 - **Zotero, blog e social**: solo se li colleghi tu, e solo quando pubblichi.
 - **Google Drive e Google Docs**: vedi sotto.
 

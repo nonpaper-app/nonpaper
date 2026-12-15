@@ -17,6 +17,29 @@ export interface Match {
 export interface SearchOptions {
   caseSensitive?: boolean;
   wholeWord?: boolean;
+  /** The query is a regular expression; a replacement may use $1…$9 and $&. */
+  regex?: boolean;
+  /** Only text that looks like this; with an empty query, every stretch of it. */
+  format?: TextFormat;
+}
+
+/** A look to search for: a mark, or a style ("style:quote", "cstyle:thought"). */
+export type TextFormat = (typeof textFormats)[number] | `style:${string}` | `cstyle:${string}`;
+export const textFormats = ["bold", "italic", "underline", "strike", "highlight", "superscript", "subscript", "link", "font", "size", "color", "comment", "annotation", "revision"] as const;
+const LOOK: Record<(typeof textFormats)[number], string> = {
+  bold: "strong, b", italic: "em, i", underline: "u", strike: "s, del, strike", highlight: "mark", superscript: "sup:not([data-note])", subscript: "sub", link: "a[href]",
+  font: 'span[style*="font-family"]', size: 'span[style*="font-size"]', color: 'span[style^="color"], span[style*=" color"], span[style*=";color"]',
+  comment: "span[data-comment]", annotation: "span[data-annotation]", revision: "span[data-rev]",
+};
+const quoted = (s: string) => `"${s.replace(/["\\]/g, "\\$&")}"`;
+/** The elements that give text that look. Styles are in the text as the editor writes them (see editor/styles.ts). */
+function selectorOf(f: TextFormat): string {
+  if (f.startsWith("cstyle:")) return `span[data-cstyle=${quoted(f.slice(7))}]`;
+  if (f.startsWith("style:")) {
+    const id = f.slice(6);
+    return { h1: "h2", h2: "h3", h3: "h4", quote: "blockquote" }[id] ?? `p[data-style=${quoted(id)}]`;
+  }
+  return LOOK[f as (typeof textFormats)[number]];
 }
 
 const CONTEXT = 40;
@@ -81,25 +104,79 @@ function escapeRegExp(s: string): string {
 }
 
 function queryRegExp(query: string, opts: SearchOptions): RegExp {
-  const body = escapeRegExp(query);
+  const body = opts.regex ? `(?:${query})` : escapeRegExp(query);
   const w = String.raw`[\p{L}\p{M}\p{N}_]`;
   const source = opts.wholeWord ? `(?<!${w})${body}(?!${w})` : body;
   return new RegExp(source, opts.caseSensitive ? "gu" : "giu");
 }
 
-/** Every match of the query in the body's text, as [segment, start, end], in document order. */
-function* matches(body: HTMLElement, query: string, opts: SearchOptions): Generator<[Segment, number, number]> {
-  const re = queryRegExp(query, opts);
+/** What is wrong with a regular expression, in the engine's words; null if it can be used. */
+export function queryError(query: string, opts: SearchOptions): string | null {
+  if (!opts.regex || !query) return null;
+  try {
+    new RegExp(query, "u"); // on its own first: "a)(b" would pass inside the group
+    queryRegExp(query, opts);
+    return null;
+  } catch (e) {
+    return e instanceof Error ? e.message : String(e);
+  }
+}
+
+/** Matches in a plain text (a title, a synopsis, a note), with their context. */
+export function findInText(text: string, query: string, opts: SearchOptions = {}): Pick<Match, "before" | "match" | "after">[] {
+  if (!query) return [];
+  return [...text.matchAll(queryRegExp(query, opts))]
+    .filter((m) => m[0])
+    .map((m) => ({
+      before: text.slice(Math.max(0, m.index - CONTEXT), m.index),
+      match: m[0],
+      after: text.slice(m.index + m[0].length, m.index + m[0].length + CONTEXT),
+    }));
+}
+
+/** The texts of the writer's comments in a scene, in order. */
+export function commentTexts(html: string): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const el of parse(html).querySelectorAll("[data-comment]")) {
+    // A comment over several formats is several spans with the same id.
+    const id = el.getAttribute("data-comment") ?? "";
+    const text = el.getAttribute("data-comment-text") ?? "";
+    if (text && !seen.has(id)) out.push(text);
+    seen.add(id);
+  }
+  return out;
+}
+
+/** Every match of the query in the body's text, as [segment, start, end, groups], in document order. */
+function* matches(body: HTMLElement, query: string, opts: SearchOptions): Generator<[Segment, number, number, RegExpMatchArray]> {
+  const look = opts.format && selectorOf(opts.format);
+  const re = query ? queryRegExp(query, opts) : null;
   for (const seg of segments(body)) {
+    // The stretches of the block that have the look, joined where the markup only cuts them.
+    const parts: [number, number][] = [];
+    if (look)
+      seg.nodes.forEach((n, i) => {
+        if (!n.data || !n.parentElement?.closest(look)) return;
+        const end = seg.starts[i] + n.data.length;
+        const last = parts.at(-1);
+        if (last && last[1] === seg.starts[i]) last[1] = end;
+        else parts.push([seg.starts[i], end]);
+      });
+    if (!re) {
+      for (const [a, b] of parts) if (seg.text.slice(a, b).trim()) yield [seg, a, b, [seg.text.slice(a, b)] as unknown as RegExpMatchArray];
+      continue;
+    }
     for (const m of seg.text.matchAll(re)) {
-      if (m[0].length > 0) yield [seg, m.index, m.index + m[0].length];
+      const end = m.index + m[0].length;
+      if (m[0].length > 0 && (!look || parts.some(([a, b]) => a <= m.index && end <= b))) yield [seg, m.index, end, m];
     }
   }
 }
 
-/** Searches the text content of each HTML document. Empty query: no matches. */
+/** Searches the text content of each HTML document. Empty query and no format: no matches. */
 export function findInDocs(docs: Record<string, string>, query: string, opts: SearchOptions = {}): Match[] {
-  if (!query) return [];
+  if (!query && !opts.format) return [];
   const out: Match[] = [];
   for (const [docId, html] of Object.entries(docs)) {
     let index = 0;
@@ -124,7 +201,7 @@ function nodeAt(seg: Segment, offset: number, end: boolean): number {
 }
 
 /**
- * Replaces matches of `query` with the literal `replacement` in the text nodes of `html`
+ * Replaces matches of `query` with `replacement` (literal, or with $1 and $& for a regular expression) in the text nodes of `html`
  * and returns the body's serialised HTML. `only` limits it to those match indexes (as in
  * findInDocs). A match spanning several nodes is written into the first one.
  */
@@ -137,25 +214,26 @@ export function replaceInHtml(
   if (!query) return { html, count: 0 };
   const body = parse(html);
   const only = opts.only ? new Set(opts.only) : null;
-  const chosen: [Segment, number, number][] = [];
+  const chosen: [Segment, number, number, RegExpMatchArray][] = [];
   let index = 0;
   for (const m of matches(body, query, opts)) if (!only || only.has(index++)) chosen.push(m);
   if (chosen.length === 0) return { html, count: 0 };
 
   // Edit from the last match backwards so earlier offsets stay valid.
   const touched = new Set<Text>();
-  for (const [seg, start, end] of chosen.reverse()) {
+  for (const [seg, start, end, m] of chosen.reverse()) {
+    const text = opts.regex ? replacement.replace(/\$([$&1-9])/g, (_, c: string) => (c === "$" ? "$" : c === "&" ? m[0] : (m[Number(c)] ?? ""))) : replacement;
     const a = nodeAt(seg, start, false);
     const b = nodeAt(seg, end, true);
     const first = seg.nodes[a];
     const startOff = start - seg.starts[a];
     const endOff = end - seg.starts[b];
     if (a === b) {
-      first.data = first.data.slice(0, startOff) + replacement + first.data.slice(endOff);
+      first.data = first.data.slice(0, startOff) + text + first.data.slice(endOff);
     } else {
       seg.nodes[b].data = seg.nodes[b].data.slice(endOff);
       for (let i = a + 1; i < b; i++) seg.nodes[i].data = "";
-      first.data = first.data.slice(0, startOff) + replacement;
+      first.data = first.data.slice(0, startOff) + text;
       for (let i = a; i <= b; i++) touched.add(seg.nodes[i]);
     }
   }

@@ -55,7 +55,7 @@ export function VersionsPanel({ title, versions, current, toText, onSnapshot, on
       </form>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        {versions.length === 0 && <p className="p-4 font-book text-[15px] text-graphite italic">{t("versions.none")}</p>}
+        {versions.length === 0 && <p className="p-4 text-[15px] text-graphite italic">{t("versions.none")}</p>}
         <ol>
           {[...versions].reverse().map((v) => (
             <li key={v.id} className={`border-b border-rule px-4 py-2.5 ${open === v.id ? "bg-desk-deep/60" : ""}`}>
@@ -68,7 +68,7 @@ export function VersionsPanel({ title, versions, current, toText, onSnapshot, on
                   <p className="mt-2 text-[12px] text-graphite">
                     {stats.added + stats.removed === 0 ? t("versions.same") : t("versions.stats", stats)}
                   </p>
-                  <div className="mt-2 max-h-[45vh] overflow-y-auto rounded-md border border-rule bg-paper p-3 font-book text-[14.5px] leading-relaxed whitespace-pre-wrap">
+                  <div className="mt-2 max-h-[45vh] overflow-y-auto rounded-md border border-rule bg-paper p-3 text-[14.5px] leading-relaxed whitespace-pre-wrap">
                     {parts.map((p, i) =>
                       p.op === "same" ? (
                         <span key={i}>{p.text}</span>

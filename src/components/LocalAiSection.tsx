@@ -258,7 +258,7 @@ function TryProof({ url, model }: { url: string; model: string }) {
             <p className="text-[13px] text-pencil-red">{state.error}</p>
           ) : (
             <>
-              <p className="whitespace-pre-wrap font-book text-[14px] leading-snug">{state.out}</p>
+              <p className="whitespace-pre-wrap text-[14px] leading-snug">{state.out}</p>
               <p className="mt-2 text-[11.5px] text-graphite">
                 {t("localAi.tryTime", { s: ((state.ms ?? 0) / 1000).toFixed(1).replace(".", ",") })}
               </p>

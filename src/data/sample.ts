@@ -2,9 +2,13 @@
 // not interface: that's why they don't go through the i18n catalogs.
 import type { Timeline } from "../timeline/types";
 
-export type SceneStatus = "todo" | "draft" | "revision" | "final";
+/** A status of the project (settings.statuses): "todo", "draft", "revision", "final" to start with, or one the writer added. */
+export type SceneStatus = string;
+/** Pages around the story: the first four come before it, the last two after, wherever they sit in the manuscript. */
+export type Matter = "copyright" | "dedication" | "epigraph" | "preface" | "acknowledgements" | "about";
+export const matters: Matter[] = ["copyright", "dedication", "epigraph", "preface", "acknowledgements", "about"];
 export type NodeKind = "folder" | "scene" | "note" | "character" | "place" | "drawing" | "media" | "map";
-export type SectionId = "manuscript" | "research" | "characters" | "places" | "maps" | "drawings";
+export type SectionId = "manuscript" | "research" | "characters" | "places" | "maps" | "drawings" | "trash";
 
 /** Types that open in the text editor. */
 export const textKinds: NodeKind[] = ["scene", "note", "character", "place"];
@@ -16,9 +20,13 @@ export interface BinderNode {
   status?: SceneStatus;
   synopsis?: string;
   children?: BinderNode[];
-  /** For attached files (photos, PDFs): local URL and type. */
+  /** For attached files (photos, PDFs, videos): local URL and type. */
   src?: string;
   mime?: string;
+  /** For a video on the web (YouTube, Vimeo, Google Drive...): its link; such a media node has no file. */
+  url?: string;
+  /** For a file that stays where it is, outside the project: its name and, on the desktop, its path on the computer that linked it. */
+  outside?: { name: string; path?: string };
   /** For a picture made by an image model: the model, so it is always shown as AI-generated. */
   aiBy?: string;
   /** For places: position on the map (OpenStreetMap). */
@@ -32,6 +40,31 @@ export interface BinderNode {
   placeId?: string;
   /** For characters: date of birth, "YYYY" or "YYYY-MM-DD", to show their age in every scene. */
   born?: string;
+  /** A label of the project's (settings.labels), shown as a colour on cards and in the outline. */
+  label?: string;
+  /** Keywords of the project's (settings.keywords), by id. */
+  keywords?: string[];
+  /** False when the item stays out of the exported book (Scrivener's "Include in Compile"). */
+  compile?: boolean;
+  /** For scenes: a page before or after the story (dedication, copyright...), not a scene of it. */
+  matter?: Matter;
+  /** What it is in the book, when the writer chose (project/sections.ts): "part", "chapter", "scene" or a type of their own. */
+  sectionType?: string;
+  /** Bookmarked: listed in the bookmarks of the project. */
+  bookmarked?: boolean;
+  /** Other documents of the project this one is written with: ids, in order. */
+  related?: string[];
+  /** The writer's own fields (settings.fields), by field id: text, "YYYY-MM-DD" or "yes". */
+  fields?: Record<string, string>;
+  /** An icon of the writer's choice in the binder (see components/nodeIcons.ts). */
+  icon?: string;
+  /** Where the card lies on the free board, in pixels. */
+  pos?: { x: number; y: number };
+  /** Words to reach in this item. */
+  target?: number;
+  /** In the trash: the section and the folder it came from, where it goes back when restored. */
+  trashedFrom?: SectionId;
+  trashedIn?: string;
 }
 
 export interface Section {
@@ -151,8 +184,14 @@ export type PostitColor = "yellow" | "blue" | "pink";
 
 export interface Postit {
   id: string;
+  /** What the note says; for a voice note, its caption or transcript. */
   text: string;
   color: PostitColor;
+  /** A voice note: the recording (a data: URL in memory, a path in media/voice/ on disk) and its length. */
+  audio?: string;
+  seconds?: number;
+  /** A video note: a link on the web, or "media:<id>" for a video file in Materials. */
+  video?: string;
 }
 
 /** The sample timeline: three plotlines and one "what if" from the tobacconist's. */
@@ -249,7 +288,7 @@ export type ProofKind =
   | "echo"
   | "adverb"
   | "tic"
-  | "spelling";
+  | "spelling" | "house";
 
 /**
  * Something marked in the text in Revision mode. With a replacement it is a correction to accept or not;
@@ -336,6 +375,7 @@ export const agents: Agent[] = [
   { id: "deepseek", name: "DeepSeek" },
   { id: "qwen", name: "Qwen" },
   { id: "kimi", name: "Kimi" },
+  { id: "github", name: "GitHub Models" },
   { id: "ollama", name: "Ollama", local: true },
   // Any server with the OpenAI chat API (LM Studio, llama.cpp, vLLM…): the name comes from the interface strings.
   { id: "custom", name: "" },

@@ -114,7 +114,7 @@ export function layoutScreenplay(src: ExportSource, o: Pick<ScreenplayPdfOptions
     const paras: Paragraph[] = scene.paragraphs.filter((p) => plain(p) || p.el === "heading");
     if (paras[0]?.el !== "heading") paras.unshift({ el: "heading", runs: text(scene.title), pid: `h:${scene.id}` });
     for (const p of paras) {
-      const kind: Element = p.el ?? "action";
+      const kind: Element = !p.el || p.el === "panel" ? "action" : p.el;
       const runs = runsOf(p, kind);
       const lines = wrap(runs, col[kind].chars * CH + 0.01, fonts, SIZE);
       const b: Block = { kind, rows: lines.map((line) => [{ line, x: col[kind].x, ...(kind === "transition" && { right: true }) }]), blankBefore: 1, pid: p.pid, runs };

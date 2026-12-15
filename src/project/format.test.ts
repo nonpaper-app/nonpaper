@@ -4,7 +4,7 @@
  * rename, move and delete, all on an in-memory folder that behaves like the File System Access API.
  */
 import { describe, expect, it } from "vitest";
-import { announce, conflictHtml, externalChanges, leave, loadProject, newSaveState, NotAProjectError, othersHere, saveProject, type ProjectData } from "./format";
+import { announce, conflictHtml, htmlToMarkdown, markdownToHtml, externalChanges, leave, loadProject, newSaveState, NotAProjectError, othersHere, saveProject, type ProjectData } from "./format";
 import {
   initialConceptMaps,
   initialDocs,
@@ -17,7 +17,7 @@ import {
   type BinderNode,
   type Section,
 } from "../data/sample";
-import { screenplayAllDocs, screenplaySections } from "../data/sampleScreenplay";
+import { screenplayAllDocs, screenplaySections, scriptSamples } from "../data/sampleScreenplay";
 import { sampleStoryboards } from "../data/sampleStoryboard";
 import { coverDefault } from "../cover/design";
 
@@ -241,6 +241,26 @@ describe("the .non format", () => {
     expect(molo.plotlines).toEqual(["pt-caterina", "pt-bruno"]);
   });
 
+  it("keeps the text of a folder before what it holds, and its file goes when the text does", async () => {
+    const root = new MemDir();
+    const p = novel();
+    const part = p.sections[0].nodes[0];
+    part.icon = "ship";
+    part.fields = { pov: "Caterina" };
+    p.docs[part.id] = "<p>Trieste, 1923.</p>";
+    const state = newSaveState();
+    await saveProject(asRoot(root), p, state);
+    const paths = root.list();
+    expect(paths).toContain("manuscript/01-parte-prima-la-bora/00-text.md");
+    const { data: back } = await loadProject(asRoot(root));
+    expect(back.docs[part.id].trim()).toBe("<p>Trieste, 1923.</p>");
+    expect(back.sections[0].nodes[0]).toMatchObject({ kind: "folder", icon: "ship", fields: { pov: "Caterina" } });
+    expect(back.sections[0].nodes[0].children).toHaveLength(part.children!.length);
+    p.docs[part.id] = "<p></p>";
+    await saveProject(asRoot(root), p, state);
+    expect(root.list()).not.toContain("manuscript/01-parte-prima-la-bora/00-text.md");
+  });
+
   it("writes the same files when a project is opened and saved again", async () => {
     for (const make of [novel, screenplay]) {
       const first = new MemDir();
@@ -263,6 +283,21 @@ describe("the .non format", () => {
     expect(data.sections).toEqual(p.sections);
     expect(data.storyboards).toEqual(p.storyboards);
     for (const id of Object.keys(p.storyboards)) expect(visible(data.docs[id])).toBe(visible(p.docs[id]));
+  });
+
+  it("opens plays, monologues and comics as they were saved, empty panels included", async () => {
+    for (const s of Object.values(scriptSamples)) {
+      const p: ProjectData = { ...novel(), title: s.title, kind: "screenplay", settings: { ...novel().settings, ...s.settings }, sections: clone(s.sections), docs: { ...s.docs } };
+      if (s.settings.scriptFormat === "comic") p.docs["cx-2"] += '<p data-sp="panel"></p><p data-sp="panel">Ultima.</p>';
+      const dir = new MemDir();
+      await saveProject(asRoot(dir), p, newSaveState());
+      const { data } = await loadProject(asRoot(dir));
+      expect(data.settings).toMatchObject(s.settings);
+      for (const id of Object.keys(s.docs)) {
+        expect(visible(data.docs[id])).toBe(visible(p.docs[id]));
+        expect([...data.docs[id].matchAll(/data-sp="(\w+)"/g)].map((m) => m[1])).toEqual([...p.docs[id].matchAll(/data-sp="(\w+)"/g)].map((m) => m[1]));
+      }
+    }
   });
 
   it("keeps an essay's footnotes, citations and cited works through save and open", async () => {
@@ -554,5 +589,165 @@ describe("the .non format", () => {
       await leave(asRoot(dir), "pc");
       expect(await othersHere(asRoot(dir), "mac")).toEqual([]);
     });
+  });
+});
+
+describe("formatting in Markdown", () => {
+  it("keeps strikethrough and underline when a scene is saved and opened again", () => {
+    const html = "<p>Non <s>era</s> <u>mai</u> stato <em>così</em> <strong>solo</strong>.</p>";
+    const md = htmlToMarkdown(html);
+    expect(md).toBe("Non ~~era~~ <u>mai</u> stato *così* **solo**.\n");
+    expect(markdownToHtml(md).trim()).toBe("<p>Non <del>era</del> <u>mai</u> stato <em>così</em> <strong>solo</strong>.</p>");
+  });
+});
+
+describe("a full editor's text in the .non format", () => {
+  // A 1×1 PNG.
+  const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+  const html = [
+    '<p style="text-align: center">* <em>Trieste</em>, 1923 *</p>',
+    '<p>Una parola <mark>evidenziata</mark> e un <a href="https://it.wikipedia.org/wiki/Trieste">link</a>.</p>',
+    "<ul><li><p>primo</p></li><li><p>secondo</p></li></ul>",
+    "<ol><li><p>uno</p></li></ol>",
+    "<blockquote><p>Una citazione.</p></blockquote>",
+    `<p><img src="${png}" alt="Il molo"></p>`,
+    "<table><tbody><tr><th><p>Nome</p></th><th><p>Età</p></th></tr><tr><td><p>Caterina</p></td><td><p>27</p></td></tr></tbody></table>",
+  ].join("");
+
+  it("keeps lists, tables, pictures, highlights, links and alignment, with pictures as files", async () => {
+    const p = novel();
+    p.docs["sc-molo"] = html;
+    const dir = new MemDir();
+    await saveProject(asRoot(dir), p, newSaveState());
+    const md = await dir.read("manuscript/01-parte-prima-la-bora/01-capitolo-1/01-il-molo.md");
+    expect(md).toMatch(/!\[Il molo\]\(\.\.\/\.\.\/\.\.\/media\/inline\/[0-9a-z]+\.png\)/);
+    expect(md).toContain("- primo");
+    expect(md).toContain("<mark>evidenziata</mark>");
+    expect(md).not.toContain("base64");
+    const { data } = await loadProject(asRoot(dir));
+    const back = new DOMParser().parseFromString(data.docs["sc-molo"], "text/html").body;
+    expect(back.querySelector('p[style*="center"] em')?.textContent).toBe("Trieste");
+    expect(back.querySelector("mark")?.textContent).toBe("evidenziata");
+    expect(back.querySelector("a")?.getAttribute("href")).toBe("https://it.wikipedia.org/wiki/Trieste");
+    expect(back.querySelectorAll("ul li")).toHaveLength(2);
+    expect(back.querySelectorAll("ol li")).toHaveLength(1);
+    expect(back.querySelector("blockquote")?.textContent?.trim()).toBe("Una citazione.");
+    expect(back.querySelector("img")?.getAttribute("src")).toBe(png);
+    expect(back.querySelector("img")?.getAttribute("alt")).toBe("Il molo");
+    expect([...back.querySelectorAll("td")].map((c) => c.textContent)).toEqual(["Caterina", "27"]);
+  });
+
+  it("keeps typographic styles, fonts, sizes, colours, spacing and superscripts", async () => {
+    const p = novel();
+    p.settings.styles = [{ id: "letter", name: "Lettera", kind: "paragraph", italic: true, inset: 1.6 }];
+    p.docs["sc-molo"] = [
+      '<p data-style="letter">Cara Caterina, <span data-cstyle="smallcaps">Trieste</span>.</p>',
+      '<p style="line-height: 1.5; margin-bottom: 1em">Il 1<sup>o</sup> maggio, H<sub>2</sub>O.</p>',
+      '<p>Una <span style="font-family: &quot;EB Garamond&quot;; font-size: 14pt; color: #9b1c1c">parola</span> e <mark data-color="#c9f0c4" style="background-color: #c9f0c4">verde</mark>.</p>',
+      "<h4>Terzo livello</h4>",
+    ].join("");
+    const dir = new MemDir();
+    await saveProject(asRoot(dir), p, newSaveState());
+    const md = await dir.read("manuscript/01-parte-prima-la-bora/01-capitolo-1/01-il-molo.md");
+    expect(md).toContain('<p data-style="letter">');
+    expect(md).toContain("#### Terzo livello");
+    const { data } = await loadProject(asRoot(dir));
+    expect(data.settings.styles?.[0]).toMatchObject({ id: "letter", italic: true, inset: 1.6 });
+    const back = new DOMParser().parseFromString(data.docs["sc-molo"], "text/html").body;
+    expect(back.querySelector('p[data-style="letter"]')?.textContent).toBe("Cara Caterina, Trieste.");
+    expect(back.querySelector('span[data-cstyle="smallcaps"]')?.textContent).toBe("Trieste");
+    expect(back.querySelector('p[style*="line-height"]')?.getAttribute("style")).toContain("margin-bottom: 1em");
+    expect(back.querySelector("sup")?.textContent).toBe("o");
+    expect(back.querySelector("sub")?.textContent).toBe("2");
+    const span = back.querySelector("span[style]") as HTMLElement;
+    expect(span.style.fontSize).toBe("14pt");
+    expect(span.style.color).toBeTruthy();
+    expect(back.querySelector("mark")?.getAttribute("data-color")).toBe("#c9f0c4");
+    expect(back.querySelector("h4")?.textContent).toBe("Terzo livello");
+  });
+
+  it("keeps voice notes as audio files and removes them with their note", async () => {
+    const p = novel();
+    const audio = "data:audio/webm;base64,GkXfo0AgQoaBAUL3gQFC8oEEQvOBCEKCQAR3ZWJtQoeBAkKFgQIYU4BnAQ==";
+    p.postits = { "ch-1": [{ id: "pi-v", text: "Il vento", color: "yellow", audio, seconds: 4 }] };
+    const dir = new MemDir();
+    const state = newSaveState();
+    await saveProject(asRoot(dir), p, state);
+    const boards = JSON.parse(await dir.read("boards.json"));
+    expect(boards["ch-1"][0].audio).toBe("media/voice/pi-v.webm");
+    expect(await dir.read("media/voice/pi-v.webm")).toBeTruthy();
+    const { data, state: loaded } = await loadProject(asRoot(dir));
+    expect(data.postits["ch-1"][0]).toMatchObject({ text: "Il vento", seconds: 4 });
+    expect(data.postits["ch-1"][0].audio).toMatch(/^data:audio\/webm;base64,/);
+    data.postits["ch-1"] = [];
+    await saveProject(asRoot(dir), data, loaded);
+    expect(dir.list()).not.toContain("media/voice/pi-v.webm");
+  });
+
+  it("keeps the trash, labels and what stays out of the book", async () => {
+    const p = novel();
+    p.settings.labels = [{ id: "label-1", name: "Flashback", color: "#d9534f" }];
+    const molo = p.sections[0].nodes[0].children![0].children![0];
+    molo.label = "label-1";
+    molo.compile = false;
+    p.sections.push({ id: "trash", nodes: [{ id: "sc-old", kind: "scene", title: "Vecchia", trashedFrom: "manuscript", trashedIn: "ch-1" }] });
+    p.docs["sc-old"] = "<p>Tolta ma non persa.</p>";
+    const dir = new MemDir();
+    await saveProject(asRoot(dir), p, newSaveState());
+    expect(dir.list().some((f) => f.startsWith("trash/"))).toBe(true);
+    const { data } = await loadProject(asRoot(dir));
+    expect(data.settings.labels?.[0].name).toBe("Flashback");
+    const back = data.sections[0].nodes[0].children![0].children![0];
+    expect(back).toMatchObject({ label: "label-1", compile: false });
+    const trash = data.sections.find((s) => s.id === "trash")!;
+    expect(trash.nodes[0]).toMatchObject({ title: "Vecchia", trashedFrom: "manuscript", trashedIn: "ch-1" });
+    expect(data.docs["sc-old"]).toContain("Tolta ma non persa.");
+  });
+
+  it("keeps comments and annotations with the text", async () => {
+    const p = novel();
+    p.docs["sc-molo"] =
+      '<p><span data-comment="cm-1" data-comment-text="Troppo &quot;presto&quot;?" data-color="#f2c94c">La bora</span> arrivò <span data-annotation="" data-color="#c0392b">controllare la data</span>.</p>';
+    const dir = new MemDir();
+    await saveProject(asRoot(dir), p, newSaveState());
+    const { data } = await loadProject(asRoot(dir));
+    const back = new DOMParser().parseFromString(data.docs["sc-molo"], "text/html").body;
+    const c = back.querySelector('span[data-comment="cm-1"]');
+    expect(c?.textContent).toBe("La bora");
+    expect(c?.getAttribute("data-comment-text")).toBe('Troppo "presto"?');
+    expect(back.querySelector("span[data-annotation]")?.textContent).toBe("controllare la data");
+  });
+
+  it("keeps the marker chosen for a list", async () => {
+    const p = novel();
+    p.docs["sc-molo"] = [
+      '<ol type="a" data-suffix=")"><li><p>Primo <em>punto</em></p></li><li><p>Secondo</p></li></ol>',
+      '<ul data-marker="check"><li><p>Fatto</p></li></ul>',
+      "<ol><li><p>Semplice</p></li></ol>",
+    ].join("");
+    const dir = new MemDir();
+    await saveProject(asRoot(dir), p, newSaveState());
+    const md = await dir.read("manuscript/01-parte-prima-la-bora/01-capitolo-1/01-il-molo.md");
+    expect(md).toContain("1. Semplice");
+    const { data } = await loadProject(asRoot(dir));
+    const back = new DOMParser().parseFromString(data.docs["sc-molo"], "text/html").body;
+    const ol = back.querySelector('ol[type="a"]');
+    expect(ol?.getAttribute("data-suffix")).toBe(")");
+    expect(ol?.querySelectorAll("li")).toHaveLength(2);
+    expect(ol?.querySelector("em")?.textContent).toBe("punto");
+    expect(back.querySelector('ul[data-marker="check"] li')?.textContent).toBe("Fatto");
+  });
+
+  it("removes a picture's file when no text uses it any more", async () => {
+    const p = novel();
+    p.docs["sc-molo"] = html;
+    const dir = new MemDir();
+    const state = newSaveState();
+    await saveProject(asRoot(dir), p, state);
+    const file = [...state.written].find((f) => f.startsWith("media/inline/"))!;
+    expect(await dir.read(file)).toBeDefined();
+    p.docs["sc-molo"] = "<p>Senza figure.</p>";
+    await saveProject(asRoot(dir), p, state);
+    expect(state.written.has(file)).toBe(false);
   });
 });

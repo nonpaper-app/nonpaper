@@ -22,7 +22,8 @@ export const Footnote = Node.create({
   },
 
   parseHTML() {
-    return [{ tag: "sup[data-note]" }];
+    // Above the superscript and text-style marks, which also read <sup> and <span>.
+    return [{ tag: "sup[data-note]", priority: 100 }];
   },
 
   renderHTML({ HTMLAttributes }) {
@@ -41,7 +42,7 @@ export const Citation = Mark.create({
     return { cite: { default: null, parseHTML: (el) => el.getAttribute("data-cite"), renderHTML: (a) => ({ "data-cite": a.cite }) } };
   },
   parseHTML() {
-    return [{ tag: "span[data-cite]" }];
+    return [{ tag: "span[data-cite]", priority: 100 }];
   },
   renderHTML({ HTMLAttributes }) {
     return ["span", mergeAttributes(HTMLAttributes, { class: "cite" }), 0];

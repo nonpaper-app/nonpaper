@@ -16,7 +16,7 @@
   --mute: #8b867c;
   --line: #ebe8e1;
   --grey: #f3f2ee;
-  --blue: #2e4c9e;   /* the AI's pencil, as in the app */
+  --blue: var(--ink); /* no invented blue: the accent is the ink, as in the app */
   --red: #c8402f;    /* the proofreader's pencil, as in the app */
   --hl: #ffe76a;
   --font: "Instrument", system-ui, -apple-system, sans-serif;
@@ -32,7 +32,7 @@ body { margin: 0; overflow-x: clip; background: var(--bg); color: var(--ink); fo
 a { color: inherit; }
 h1, h2, h3, p, figure { margin: 0; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
-.wrap, .bar, .story, .row, .facts, .final, .foot { width: 100%; max-width: calc(var(--wrap) + 2 * var(--gut)); margin-inline: auto; padding-inline: var(--gut); }
+.wrap, .bar, .story, .row, .bring, .index, .facts, .final, .foot { width: 100%; max-width: calc(var(--wrap) + 2 * var(--gut)); margin-inline: auto; padding-inline: var(--gut); }
 
 h1, h2 { font-weight: 650; letter-spacing: -0.035em; }
 h2 { font-size: clamp(30px, 3.2vw, 42px); line-height: 1.08; }
@@ -430,6 +430,31 @@ h2 { font-size: clamp(30px, 3.2vw, 42px); line-height: 1.08; }
 /* ---------- Files ---------- */
 .files pre { margin: 0; padding: 32px; background: #fff; border-radius: 16px; font: 14px/1.8 "Quattro", ui-monospace, monospace; color: var(--mute); overflow-x: auto; box-shadow: 0 0 0 1px var(--line), 0 30px 60px -40px rgb(40 30 20 / 0.35); }
 .files pre .d { color: var(--ink); }
+
+/* ---------- What can be brought in: the file endings are the headline ---------- */
+.bring { padding-block: var(--section); }
+.bring-head { display: grid; grid-template-columns: 1fr 1fr; gap: 12px clamp(24px, 4vw, 64px); align-items: end; }
+.bring h2, .index h2 { font-size: clamp(26px, 2.4vw, 32px); }
+.bring-head p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--text); max-width: 32em; }
+.bring dl { margin: 48px 0 0; }
+.bring dl > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px clamp(24px, 4vw, 64px); align-items: baseline; padding-block: 20px; border-top: 1px solid var(--line); }
+.bring dt { display: flex; flex-wrap: wrap; gap: 0 0.5em; font-family: "Quattro", monospace; font-size: clamp(22px, 2.6vw, 34px); line-height: 1.25; color: var(--ink); }
+.bring dd { margin: 0; font-size: 16px; line-height: 1.6; color: var(--text); max-width: 34em; }
+.bring-note { margin: 20px 0 0; font-size: 13px; color: var(--text); }
+
+/* ---------- Everything inside: set like a book's index ---------- */
+.index-band { background: var(--tint); }
+.index { padding-block: var(--section); }
+.index-cols { margin: 44px 0 40px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px clamp(24px, 3vw, 48px); }
+.index h3 { margin: 0 0 12px; font-size: 16px; font-weight: 600; color: var(--ink); }
+.index ul { margin: 0; padding: 0; list-style: none; }
+.index li { padding-left: 1em; text-indent: -1em; font-size: 15px; line-height: 1.5; margin-bottom: 8px; color: var(--text); }
+@media (max-width: 900px) {
+  .index-cols { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .bring-head, .bring dl > div, .index-cols { grid-template-columns: 1fr; }
+}
 
 /* ---------- The basics: eight small facts with the app's icons ---------- */
 .facts { position: relative; isolation: isolate; padding-block: var(--section); }

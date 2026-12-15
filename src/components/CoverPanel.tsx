@@ -158,7 +158,7 @@ export function CoverPanel({ title, author, cover, onCover, settings, bookPages,
 
   return (
     <section>
-      <h2 className="font-display text-[26px] leading-tight font-medium">{t("cover.title")}</h2>
+      <h2 className="text-[26px] leading-tight font-medium">{t("cover.title")}</h2>
       <p className="mt-2 mb-6 max-w-[62ch] text-[14px] text-graphite">{t("cover.intro")}</p>
 
       <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_17rem]">
@@ -290,7 +290,7 @@ export function CoverPanel({ title, author, cover, onCover, settings, bookPages,
                   aria-label={t("cover.swatch", { bg, ink })}
                   aria-pressed={d.background === bg && d.ink === ink}
                   onClick={() => set({ background: bg, ink })}
-                  className="grid h-7 w-7 place-items-center rounded-full font-display text-[13px] shadow-[0_0_0_1px_var(--color-rule)] aria-pressed:shadow-[0_0_0_2px_var(--color-pencil-blue)]"
+                  className="grid h-7 w-7 place-items-center rounded-full text-[13px] shadow-[0_0_0_1px_var(--color-rule)] aria-pressed:shadow-[0_0_0_2px_var(--color-pencil-blue)]"
                   style={{ background: bg, color: ink }}
                 >
                   A
@@ -316,7 +316,7 @@ export function CoverPanel({ title, author, cover, onCover, settings, bookPages,
               rows={5}
               aria-label={t("cover.back")}
               placeholder={t("cover.backPlaceholder")}
-              className="w-full rounded-md border border-rule bg-paper px-2.5 py-1.5 font-book text-[14px] focus:border-pencil-blue focus:outline-none"
+              className="w-full rounded-md border border-rule bg-paper px-2.5 py-1.5 text-[14px] focus:border-pencil-blue focus:outline-none"
             />
           </div>
 

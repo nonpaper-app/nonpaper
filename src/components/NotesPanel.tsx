@@ -19,7 +19,7 @@ export function NotesPanel({ title, value, onChange }: Props) {
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={t("notes.placeholder", { title })}
-        className="notebook min-h-0 flex-1 resize-none bg-transparent font-book text-[15px] leading-[26px] focus:outline-none"
+        className="notebook min-h-0 flex-1 resize-none bg-transparent text-[15px] leading-[26px] focus:outline-none"
       />
       <p className="mt-3 text-[12px] text-graphite">{t("notes.hint")}</p>
     </div>

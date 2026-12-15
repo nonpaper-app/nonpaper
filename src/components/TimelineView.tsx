@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Archive, ArchiveRestore, Check, GitBranch, Plus, Trash2, X } from "lucide-react";
-import type { BinderNode, SceneStatus } from "../data/sample";
+import { StatusDot } from "../project/lists";
+import type { BinderNode } from "../data/sample";
 import {
   hasTime,
   parseWhen,
@@ -15,13 +16,6 @@ import {
 
 const SPINE = 28; // px of the column that holds the story's line
 const STOP = 24; // px from the top of a row to its dot, level with the card title
-
-const statusDot: Record<SceneStatus, string> = {
-  todo: "border border-graphite/60",
-  draft: "border border-graphite bg-[linear-gradient(90deg,var(--color-graphite)_50%,transparent_50%)]",
-  revision: "bg-pencil-red",
-  final: "bg-ink",
-};
 
 interface Scene {
   node: BinderNode;
@@ -269,7 +263,7 @@ export function TimelineView({ manuscript, timeline, onTimeline, onScene, onOpen
             type="button"
             data-flip={`${w.id}:q`}
             onClick={() => setSel(isSel ? null : { type: "whatIf", id: w.id })}
-            className={`mt-1.5 -ml-2 flex items-start gap-1.5 rounded-md px-2 py-1 text-left font-book text-[14.5px] leading-snug italic hover:bg-desk-deep ${
+            className={`mt-1.5 -ml-2 flex items-start gap-1.5 rounded-md px-2 py-1 text-left text-[14.5px] leading-snug italic hover:bg-desk-deep ${
               isSel ? "text-pencil-blue" : ""
             } ${w.archived ? "opacity-50" : ""}`}
           >
@@ -302,7 +296,7 @@ export function TimelineView({ manuscript, timeline, onTimeline, onScene, onOpen
             } ${w.archived ? "opacity-50" : ""}`}
           >
             <span className="text-[14px] leading-snug font-medium">{c.title}</span>
-            {c.synopsis && <span className="mt-1 line-clamp-2 font-book text-[13px] leading-snug text-ink/80">{c.synopsis}</span>}
+            {c.synopsis && <span className="mt-1 line-clamp-2 text-[13px] leading-snug text-ink/80">{c.synopsis}</span>}
           </button>
         );
       }
@@ -484,12 +478,10 @@ export function TimelineView({ manuscript, timeline, onTimeline, onScene, onOpen
                             <span className="flex items-baseline gap-2">
                               <span className="text-[11.5px] text-graphite tabular-nums">{s.n}</span>
                               <span className="flex-1 text-[14px] leading-snug font-medium">{s.node.title}</span>
-                              {s.node.status && (
-                                <span aria-hidden="true" className={`size-2 shrink-0 self-center rounded-full ${statusDot[s.node.status]}`} />
-                              )}
+                              <StatusDot id={s.node.status} silent className="self-center" />
                             </span>
                             {s.node.synopsis && (
-                              <span className="mt-1 line-clamp-2 font-book text-[13px] leading-snug text-ink/85">{s.node.synopsis}</span>
+                              <span className="mt-1 line-clamp-2 text-[13px] leading-snug text-ink/85">{s.node.synopsis}</span>
                             )}
                             {own.length > 0 && (
                               <span className="mt-2 flex flex-wrap gap-x-3 gap-y-0.5 text-[11.5px] text-graphite">
@@ -538,7 +530,7 @@ export function TimelineView({ manuscript, timeline, onTimeline, onScene, onOpen
               <div>
                 <p className="text-[12px] text-graphite">{selected.chapter}</p>
                 <h2 className="text-[17px] leading-snug font-semibold">{selected.node.title}</h2>
-                {selected.node.synopsis && <p className="mt-1.5 font-book text-[14px] leading-snug text-ink/85">{selected.node.synopsis}</p>}
+                {selected.node.synopsis && <p className="mt-1.5 text-[14px] leading-snug text-ink/85">{selected.node.synopsis}</p>}
               </div>
               <fieldset>
                 <legend className="mb-1.5 text-[12.5px] font-medium">{t("timeline.when")}</legend>
@@ -773,7 +765,7 @@ function CardPanel({
           rows={5}
           value={card.synopsis}
           onChange={(e) => onChange({ synopsis: e.currentTarget.value })}
-          className="w-full resize-none rounded-md border border-rule bg-paper px-2.5 py-2 font-book text-[14px] leading-snug"
+          className="w-full resize-none rounded-md border border-rule bg-paper px-2.5 py-2 text-[14px] leading-snug"
         />
       </label>
       <button type="button" onClick={onRemove} className="flex items-center gap-1.5 rounded-md px-2 py-1 text-[13px] text-graphite hover:text-pencil-red">

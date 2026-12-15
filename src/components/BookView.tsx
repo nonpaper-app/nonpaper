@@ -134,7 +134,7 @@ export function BookView(props: Props) {
   );
 }
 
-const H = ({ children }: { children: React.ReactNode }) => <h2 className="font-display text-[26px] leading-tight font-medium">{children}</h2>;
+const H = ({ children }: { children: React.ReactNode }) => <h2 className="text-[26px] leading-tight font-medium">{children}</h2>;
 const Intro = ({ children }: { children: React.ReactNode }) => <p className="mt-2 mb-6 max-w-[62ch] text-[14px] text-graphite">{children}</p>;
 
 /* ---------- Rhythm ---------- */
@@ -155,7 +155,7 @@ function Rhythm({ scenes, onOpen }: { scenes: () => BookScene[]; onOpen: (id: st
       <H>{t("book.rhythm.title")}</H>
       <Intro>{t("book.rhythm.intro")}</Intro>
       {rows.length === 0 ? (
-        <p className="font-book text-graphite italic">{t("book.noScenes")}</p>
+        <p className="text-graphite italic">{t("book.noScenes")}</p>
       ) : (
         <>
           <div className="mb-4 flex justify-end">
@@ -339,7 +339,7 @@ function Continuity(p: Props) {
       <H>{t("book.continuity.title")}</H>
       <Intro>{t("book.continuity.intro")}</Intro>
       <JobBar {...job} label={t("book.continuity.run")} onRun={() => void run()} onCancel={job.cancel} onSetupAi={p.onSetupAi} />
-      {issues && open.length === 0 && <p className="font-book text-[16px] text-graphite italic">{t("book.continuity.none")}</p>}
+      {issues && open.length === 0 && <p className="text-[16px] text-graphite italic">{t("book.continuity.none")}</p>}
       <ul className="space-y-4">
         {open.map((i) => (
           <li key={i.id} className="border-l-2 border-pencil-blue pl-3">
@@ -347,7 +347,7 @@ function Continuity(p: Props) {
               {i.who}
               {i.computed && <span className="font-normal text-graphite"> · {t("book.continuity.computed")}</span>}
             </p>
-            <p className="mt-0.5 font-book text-[15.5px] leading-snug">{i.text}</p>
+            <p className="mt-0.5 text-[15.5px] leading-snug">{i.text}</p>
             <ul className="mt-1.5 space-y-0.5">
               {i.refs.map((r, k) => (
                 <li key={k}>
@@ -409,11 +409,11 @@ function Characters(p: Props) {
       <H>{t("book.characters.title")}</H>
       <Intro>{t("book.characters.intro")}</Intro>
       <JobBar {...job} label={t("book.characters.run")} onRun={() => void run()} onCancel={job.cancel} onSetupAi={p.onSetupAi} />
-      {list && open.length === 0 && <p className="font-book text-[16px] text-graphite italic">{t("book.characters.none")}</p>}
+      {list && open.length === 0 && <p className="text-[16px] text-graphite italic">{t("book.characters.none")}</p>}
       <ul className="grid gap-3 sm:grid-cols-2">
         {open.map((c) => (
           <li key={c.id} className="rounded-md bg-paper p-3 shadow-[0_0_0_1px_var(--color-rule)]">
-            <p className="font-display text-[18px] font-medium">{c.name}</p>
+            <p className="text-[18px] font-medium">{c.name}</p>
             {c.aliases.length > 0 && <p className="text-[12.5px] text-graphite">{t("book.characters.aliases", { names: c.aliases.join(", ") })}</p>}
             <p className="text-[12.5px] text-graphite">
               {t("book.characters.first", { scene: titleOf(c.firstDoc) })} · {t("book.characters.scenes", { count: c.scenes })}
@@ -421,7 +421,7 @@ function Characters(p: Props) {
             {c.quotes.length > 0 && (
               <ul className="mt-2 space-y-1">
                 {c.quotes.map((q, i) => (
-                  <li key={i} className="font-book text-[14.5px] leading-snug">
+                  <li key={i} className="text-[14.5px] leading-snug">
                     «{q.quote}»
                   </li>
                 ))}
@@ -467,7 +467,7 @@ function Log({ log, onCertificate }: { log: AiEvent[]; onCertificate: () => Prom
         ].map((x) => (
           <div key={x.k} className="rounded-md bg-paper p-3 shadow-[0_0_0_1px_var(--color-rule)]">
             <dt className="text-[12px] text-graphite">{t(`book.log.stats.${x.k}`)}</dt>
-            <dd className="font-display text-[26px] tabular-nums">{x.v}</dd>
+            <dd className="text-[26px] tabular-nums">{x.v}</dd>
           </div>
         ))}
       </dl>
@@ -488,7 +488,7 @@ function Log({ log, onCertificate }: { log: AiEvent[]; onCertificate: () => Prom
         {t("book.log.certificate")}
       </button>
       {log.length === 0 ? (
-        <p className="font-book text-[16px] text-graphite italic">{t("book.log.empty")}</p>
+        <p className="text-[16px] text-graphite italic">{t("book.log.empty")}</p>
       ) : (
         <table className="w-full text-[13px]">
           <thead className="text-left text-graphite">
@@ -577,7 +577,7 @@ function Submissions({ list, onChange }: { list: Submission[]; onChange: (s: Sub
         {list.length > 0 && <span className="text-[13px] text-graphite">{t("book.submissions.summary", { count: list.length, waiting })}</span>}
       </div>
       {list.length === 0 ? (
-        <p className="font-book text-[16px] text-graphite italic">{t("book.submissions.empty")}</p>
+        <p className="text-[16px] text-graphite italic">{t("book.submissions.empty")}</p>
       ) : (
         <table className="w-full text-[13px]">
           <thead className="text-left text-graphite">
@@ -656,14 +656,14 @@ function Drawer({ drawer, onDrawer, onGalley }: { drawer?: { since: string; unti
       <Intro>{t("book.drawer.intro")}</Intro>
       {closed ? (
         <div className="space-y-3">
-          <p className="font-book text-[17px]">{t("book.drawer.closedUntil", { date: df.format(new Date(drawer.until)) })}</p>
+          <p className="text-[17px]">{t("book.drawer.closedUntil", { date: df.format(new Date(drawer.until)) })}</p>
           <button type="button" onClick={() => onDrawer(undefined)} className="rounded-md border border-rule px-3 py-1.5 text-[13px] hover:border-graphite">
             {t("book.drawer.openNow")}
           </button>
         </div>
       ) : drawer ? (
         <div className="space-y-3">
-          <p className="font-book text-[17px]">{t("book.drawer.ready", { date: df.format(new Date(drawer.since)) })}</p>
+          <p className="text-[17px]">{t("book.drawer.ready", { date: df.format(new Date(drawer.since)) })}</p>
           <div className="flex gap-2">
             <button type="button" onClick={onGalley} className="rounded-md bg-ink px-3 py-1.5 text-[13.5px] font-medium text-paper hover:bg-ink/85">
               {t("book.drawer.readGalley")}

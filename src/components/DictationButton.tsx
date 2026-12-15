@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LoaderCircle, Mic, Square } from "lucide-react";
 import { isDesktop } from "../desktop/tauriFs";
+import { useCommands, useKeyHint } from "../commands";
 import { startRecording, transcribe, type DictationModel } from "../ai/dictation";
 
 interface Props {
@@ -49,18 +50,8 @@ export function DictationButton({ engine, url, model, language, onText, onOpenSe
     }
   };
 
-  const toggleRef = useRef(toggle);
-  toggleRef.current = toggle;
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === "d") {
-        e.preventDefault();
-        void toggleRef.current();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  useCommands({ dictation: () => void toggle() });
+  const hint = useKeyHint();
 
   return (
     <div className="pointer-events-none sticky bottom-0 z-10 h-0">
@@ -77,7 +68,7 @@ export function DictationButton({ engine, url, model, language, onText, onOpenSe
         type="button"
         onClick={() => void toggle()}
         aria-pressed={state === "rec"}
-        title={`${state === "rec" ? t("dictation.stop") : t("dictation.start")} (⌘⇧D)`}
+        title={`${state === "rec" ? t("dictation.stop") : t("dictation.start")}${hint("dictation")}`}
         aria-label={state === "rec" ? t("dictation.stop") : t("dictation.start")}
         className={`pointer-events-auto relative flex size-11 items-center justify-center rounded-full shadow-[0_0_0_1px_var(--color-rule),0_8px_20px_-10px_rgb(0_0_0/0.5)] ${
           state === "rec" ? "bg-pencil-blue text-paper" : "bg-paper text-graphite hover:text-ink"

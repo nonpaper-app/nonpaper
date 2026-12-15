@@ -114,7 +114,7 @@ export function ImportDialog({ file, onClose, onImport }: Props) {
           <div className="mr-auto">
             <h2
               id="import-title"
-              className="font-display text-[21px] font-medium"
+              className="text-[21px] font-medium"
             >
               {t("import.title", { file: title })}
             </h2>

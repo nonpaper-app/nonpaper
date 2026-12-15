@@ -89,7 +89,7 @@ export async function screenplayDocx(src: ExportSource, o: ScreenplayDocxOptions
     if (paras[0]?.el !== "heading") paras.unshift({ el: "heading", runs: [{ text: scene.title }] });
     for (let i = 0; i < paras.length; i++) {
       const p = paras[i];
-      const kind = p.el ?? "action";
+      const kind = !p.el || p.el === "panel" ? "action" : p.el;
       // Dual dialogue: this speech and the next «dual» one, side by side.
       if (kind === "character") {
         const end = (from: number) => {

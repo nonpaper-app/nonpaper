@@ -1,4 +1,8 @@
+import type { OwnScript } from "../screenplay/own";
+import type { HouseStyle } from "../text/houseStyle";
+import type { DayWords, Goals } from "./goals";
 import TurndownService from "turndown";
+import type { TypeStyle } from "../editor/styles";
 import { marked } from "marked";
 import type { BinderNode, ConceptMap, Postit, Section } from "../data/sample";
 import type { PdfHighlight } from "../components/PdfView";
@@ -10,6 +14,7 @@ import { emptyTimeline, type Timeline } from "../timeline/types";
 import type { AiEvent } from "../ai/log";
 import type { CoverDesign } from "../cover/design";
 import type { Production } from "../screenplay/production";
+import type { ScriptFormat, ScriptTone } from "../screenplay/formats";
 import type { MapArea } from "../maps/area";
 import type { PublishInfo } from "../publish/package";
 
@@ -30,10 +35,12 @@ import type { PublishInfo } from "../publish/package";
  *     maps/<slug>.json                concept maps
  *     atlas/places.pmtiles            the offline map of the places (settings.mapArea describes it)
  *     drawings/<slug>.excalidraw      drawings (opens in excalidraw.com too)
- *     media/<slug>.<ext>              photos and PDFs
+ *     media/<slug>.<ext>              photos, PDFs and videos (a video on the web is only a link in project.json)
  *     media/<slug>.highlights.json    PDF highlights, next to their PDF
  *     media/storyboard/<shot>.<ext>   storyboard photos, referenced by path from the .storyboard.json
  *     media/cover/art.<ext>           the cover picture, referenced by path from project.json (settings.cover)
+ *     media/inline/<hash>.<ext>       pictures inside the text, referenced from the Markdown with a relative path
+ *     media/voice/<note>.<ext>        voice notes on the boards, referenced by path from boards.json
  */
 
 export const FORMAT = "nonpaper";
@@ -59,10 +66,33 @@ export interface ProjectSettings {
   publish?: PublishInfo;
   /** Screenplay production draft: revisions in colour, locked pages and scene numbers. */
   production?: Production;
+  /** What kind of script a "screenplay" project is (absent: film), and a monologue's tone. */
+  scriptFormat?: ScriptFormat;
+  scriptTone?: ScriptTone;
+  /** The writer's own script formats, and the one in use; scriptFormat is then the one it starts from (see screenplay/own.ts). */
+  ownScripts?: OwnScript[];
+  ownScript?: string;
   /** Works cited in notes and in the text (essays), by Zotero key: the bibliography is made from these. */
   references?: Record<string, CitedWork>;
   /** The area of the story's places taken for offline maps; its tiles are in atlas/places.pmtiles. */
   mapArea?: MapArea;
+  /** Typographic styles of the text (see src/editor/styles.ts). */
+  styles?: TypeStyle[];
+  /** The project's own statuses; absent: "todo", "draft", "revision", "final". */
+  statuses?: { id: string; name: string; color: string }[];
+  /** Targets for the manuscript, and the words of each day. */
+  goals?: Goals;
+  /** The house style of the publication the text is for (see text/houseStyle.ts). */
+  house?: HouseStyle;
+  history?: DayWords[];
+  /** Columns shown in the outline. */
+  outline?: string[];
+  /** The writer's own fields for the items (see project/lists.tsx). */
+  fields?: { id: string; name: string; type: "text" | "date" | "check" }[];
+  /** Labels for binder items: a name and a colour ("#rrggbb"). */
+  labels?: { id: string; name: string; color: string }[];
+  /** Keywords for binder items: a name and a colour ("#rrggbb"). */
+  keywords?: { id: string; name: string; color: string }[];
 }
 
 export interface CitedWork {
@@ -156,7 +186,15 @@ const turndown = new TurndownService({
   hr: "* * *",
   bulletListMarker: "-",
   // A footnote has no content, and Turndown drops empty elements unless told otherwise.
-  blankReplacement: (_c, n) => (isFootnote(n) ? footnoteMd(n as HTMLElement) : (n as { isBlock?: boolean }).isBlock ? "\n\n" : ""),
+  blankReplacement: (_c, n) =>
+    isFootnote(n)
+      ? footnoteMd(n as HTMLElement)
+      : // An empty paragraph says something only when it starts a page.
+        n.nodeName === "P" && /break-before/.test((n as HTMLElement).getAttribute("style") ?? "")
+        ? `\n\n<p style="${attr((n as HTMLElement).getAttribute("style")!)}"></p>\n\n`
+        : (n as { isBlock?: boolean }).isBlock
+          ? "\n\n"
+          : "",
 });
 // Rules added later win. Proofreading marks are not part of the text: keep only their content.
 turndown.addRule("proof", { filter: (n) => n.nodeName === "SPAN", replacement: (content) => content });
@@ -166,7 +204,90 @@ turndown.addRule("citation", {
   replacement: (content, n) => `<span data-cite="${attr((n as HTMLElement).getAttribute("data-cite") ?? "")}">${content}</span>`,
 });
 
-export const htmlToMarkdown = (html: string) => turndown.turndown(html).trim() + "\n";
+// Lists as people write them by hand: "- item", "1. item", without Turndown's wide indent and blank lines.
+turndown.addRule("listItem", {
+  filter: "li",
+  replacement: (content, n) => {
+    const parent = n.parentNode as HTMLElement;
+    const index = Array.prototype.indexOf.call(parent.children, n);
+    const prefix = parent.nodeName === "OL" ? `${Number(parent.getAttribute("start") ?? 1) + index}. ` : "- ";
+    const body = content.replace(/^\n+/, "").replace(/\s+$/, "").replace(/\n/g, `\n${" ".repeat(prefix.length)}`);
+    return `${prefix}${body}${n.nextSibling ? "\n" : ""}`;
+  },
+});
+// Highlights stay as <mark>, like underline, with their colour.
+const attrsOf = (el: HTMLElement, names: string[]) =>
+  names.map((n) => (el.hasAttribute(n) ? ` ${n}="${attr(el.getAttribute(n) ?? "")}"` : "")).join("");
+turndown.addRule("highlight", {
+  filter: ["mark"],
+  replacement: (content, n) => (content.trim() ? `<mark${attrsOf(n as HTMLElement, ["data-color", "style"])}>${content}</mark>` : content),
+});
+// A paragraph or heading with a style of the writer's, an alignment or spacing has no Markdown:
+// it stays as an HTML block, its inside as HTML (without proofreading marks, which are not text).
+const keptAttrs = ["data-style", "data-tabs", "style"];
+/** The element inside a new parent, so that `innerWithoutProofs` gives its whole HTML. */
+const wrap = (el: HTMLElement) => {
+  const box = el.ownerDocument.createElement("div");
+  box.append(el.cloneNode(true));
+  return box;
+};
+function innerWithoutProofs(el: HTMLElement) {
+  const c = el.cloneNode(true) as HTMLElement;
+  c.querySelectorAll("span[data-proof-id]").forEach((s) => s.replaceWith(...Array.from(s.childNodes)));
+  return c.innerHTML;
+}
+turndown.addRule("styledBlock", {
+  filter: (n) => /^(P|H[1-6])$/.test(n.nodeName) && keptAttrs.some((a) => (n as HTMLElement).hasAttribute(a)),
+  replacement: (_c, n) => {
+    const el = n as HTMLElement;
+    const tag = el.nodeName.toLowerCase();
+    return `\n\n<${tag}${attrsOf(el, keptAttrs)}>${innerWithoutProofs(el)}</${tag}>\n\n`;
+  },
+});
+// A list with a marker other than the plain bullet or number has no Markdown: it stays as HTML on one line.
+turndown.addRule("markedList", {
+  filter: (n) =>
+    (n.nodeName === "UL" && (n as HTMLElement).hasAttribute("data-marker")) ||
+    (n.nodeName === "OL" && ((n as HTMLElement).hasAttribute("type") || (n as HTMLElement).hasAttribute("data-suffix"))),
+  replacement: (_c, n) => `\n\n${innerWithoutProofs(wrap(n as HTMLElement)).replace(/\s*\n\s*/g, " ")}\n\n`,
+});
+// Tables stay as HTML on one line: Markdown tables cannot hold several paragraphs or notes in a cell.
+turndown.addRule("table", {
+  filter: ["table"],
+  replacement: (_c, n) => `\n\n${(n as HTMLElement).outerHTML.replace(/<colgroup>.*?<\/colgroup>/s, "").replace(/\s*\n\s*/g, " ")}\n\n`,
+});
+// Strikethrough as GFM ~~text~~; underline has no Markdown, so it stays as <u> (marked and Pandoc keep inline HTML).
+turndown.addRule("strike", { filter: (n) => ["S", "DEL", "STRIKE"].includes(n.nodeName), replacement: (content) => (content.trim() ? `~~${content}~~` : content) });
+turndown.addRule("underline", { filter: ["u"], replacement: (content) => (content.trim() ? `<u>${content}</u>` : content) });
+// Font, size, colour and character styles on words stay as a <span>, superscript and subscript as themselves.
+turndown.addRule("styledSpan", {
+  filter: (n) => n.nodeName === "SPAN" && ((n as HTMLElement).hasAttribute("data-cstyle") || ((n as HTMLElement).getAttribute("style") ?? "") !== ""),
+  replacement: (content, n) => (content.trim() ? `<span${attrsOf(n as HTMLElement, ["data-cstyle", "style"])}>${content}</span>` : content),
+});
+// Prose written during a revision keeps its colour (scripts keep theirs beside the .fountain file).
+turndown.addRule("revision", {
+  filter: (n) => n.nodeName === "SPAN" && (n as HTMLElement).hasAttribute("data-rev"),
+  replacement: (content, n) => (content.trim() ? `<span${attrsOf(n as HTMLElement, ["data-rev"])}>${content}</span>` : content),
+});
+// A tab has no Markdown and spaces are gathered: it goes through as a visible sign, and is written as an entity.
+const TAB = /<span data-tab="">[^<]*<\/span>/g;
+const TAB_SIGN = '<span data-tab="">\u21e5</span>';
+turndown.addRule("tab", { filter: (n) => n.nodeName === "SPAN" && (n as HTMLElement).hasAttribute("data-tab"), replacement: () => TAB_SIGN });
+// Comments and annotations are the writer's own remarks: they stay as their <span>, with what they say.
+turndown.addRule("remarks", {
+  filter: (n) => n.nodeName === "SPAN" && ((n as HTMLElement).hasAttribute("data-comment") || (n as HTMLElement).hasAttribute("data-annotation")),
+  replacement: (content, n) => {
+    const el = n as HTMLElement;
+    return content ? `<span${attrsOf(el, ["data-comment", "data-comment-text", "data-annotation", "data-color"])}>${content}</span>` : content;
+  },
+});
+turndown.addRule("supSub", {
+  filter: (n) => (n.nodeName === "SUP" || n.nodeName === "SUB") && !isFootnote(n),
+  replacement: (content, n) => (content.trim() ? `<${n.nodeName.toLowerCase()}>${content}</${n.nodeName.toLowerCase()}>` : content),
+});
+
+export const htmlToMarkdown = (html: string) =>
+  turndown.turndown(html.replace(TAB, TAB_SIGN)).trim().replace(TAB, '<span data-tab="">&#9;</span>') + "\n";
 /** ^[text] (Pandoc inline notes) back to footnotes; notes do not nest. */
 const inlineNotes = (md: string) => md.replace(/\^\[([^\[\]\n]*)\]/g, (_m, note: string) => `<sup data-note="${attr(note)}"></sup>`);
 export const markdownToHtml = (md: string) => marked.parse(inlineNotes(md), { async: false, gfm: true, breaks: false }) as string;
@@ -201,8 +322,18 @@ export function slug(s: string) {
 
 const pad = (i: number) => String(i + 1).padStart(2, "0");
 
-const extFor = (mime?: string) =>
-  mime === "application/pdf" ? "pdf" : mime?.startsWith("image/") ? mime.slice(6).replace("jpeg", "jpg").replace("svg+xml", "svg") : "bin";
+const AUDIO_TYPES: Record<string, string> = { webm: "audio/webm", ogg: "audio/ogg", m4a: "audio/mp4", mp3: "audio/mpeg", wav: "audio/wav" };
+const extFor = (mime?: string) => {
+  const base = mime?.split(";")[0];
+  const audio = Object.entries(AUDIO_TYPES).find(([, t]) => t === base)?.[0];
+  if (audio) return audio;
+  if (base === "audio/x-m4a" || base === "audio/aac") return "m4a";
+  if (base === "video/quicktime") return "mov";
+  if (base?.startsWith("video/")) return base.slice(6).replace(/^x-/, "").replace(/[^a-z0-9]/g, "") || "video";
+  if (base?.startsWith("audio/")) return base.slice(6).replace(/^x-/, "").replace(/[^a-z0-9]/g, "") || "audio";
+  return base === "application/pdf" ? "pdf" : base?.startsWith("image/") ? base.slice(6).replace("jpeg", "jpg").replace("svg+xml", "svg") : "bin";
+};
+const VOICE = "media/voice";
 
 function dataUrlToBlob(url: string): Blob {
   const [head, body] = url.split(",", 2);
@@ -213,6 +344,55 @@ function dataUrlToBlob(url: string): Blob {
   return new Blob([bytes], { type });
 }
 
+/** A short name from the content, so the same picture is one file however often it is used. */
+function fnv(s: string) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16).padStart(8, "0") + s.length.toString(36);
+}
+const INLINE = "media/inline";
+const imgSrcs = (html: string) => [...new Set([...html.matchAll(/<img\b[^>]*?\bsrc="([^"]+)"/g)].map((m) => m[1]))];
+
+/** Pictures in the text: data: URLs in the editor, files in media/inline/ on disk, linked relative to the text file. */
+async function storeInlineImages(root: FileSystemDirectoryHandle, html: string, file: string, state: SaveState, written: Set<string>) {
+  const up = "../".repeat(file.split("/").length - 1);
+  for (const url of imgSrcs(html)) {
+    if (!url.startsWith("data:")) continue;
+    const blob = dataUrlToBlob(url);
+    const path = `${INLINE}/${fnv(url)}.${extFor(blob.type)}`;
+    if (state.mediaOnDisk.get(`inline:${path}`) !== path) {
+      await writeFile(root, path, blob);
+      state.mediaOnDisk.set(`inline:${path}`, path);
+    }
+    written.add(path);
+    html = html.split(`src="${url}"`).join(`src="${up}${path}"`);
+  }
+  return html;
+}
+
+async function loadInlineImages(root: FileSystemDirectoryHandle, html: string, file: string, state: SaveState) {
+  for (const src of imgSrcs(html)) {
+    if (/^(data:|blob:|https?:)/.test(src)) continue;
+    const parts = file.split("/").slice(0, -1);
+    for (const seg of src.split("/")) {
+      if (seg === "..") parts.pop();
+      else if (seg && seg !== ".") parts.push(seg);
+    }
+    const path = parts.join("/");
+    const f = await readFile(root, path);
+    if (!f) continue;
+    const ext = path.split(".").pop() ?? "";
+    const typed = f.type ? f : new Blob([f], { type: ext === "svg" ? "image/svg+xml" : `image/${ext.replace("jpg", "jpeg")}` });
+    state.written.add(path);
+    state.mediaOnDisk.set(`inline:${path}`, path);
+    html = html.split(`src="${src}"`).join(`src="${await blobToDataUrl(typed)}"`);
+  }
+  return html;
+}
+
 const blobToDataUrl = (b: Blob) =>
   new Promise<string>((resolve, reject) => {
     const r = new FileReader();
@@ -221,8 +401,11 @@ const blobToDataUrl = (b: Blob) =>
     r.readAsDataURL(b);
   });
 
+/** Whether a document holds anything: words, a picture, a table. */
+export const hasWords = (html?: string) => !!html && (/<(img|table|hr)\b/.test(html) || !!html.replace(/<[^>]*>/g, "").trim());
+
 /** Gives every node a human-readable path, following the binder order. */
-function assignFiles(nodes: BinderNode[], dir: string, sectionId: Section["id"], kind: ProjectKind): { stored: StoredNode[]; files: Map<string, BinderNode> } {
+function assignFiles(nodes: BinderNode[], dir: string, sectionId: Section["id"], kind: ProjectKind, docs: Record<string, string>): { stored: StoredNode[]; files: Map<string, BinderNode> } {
   const files = new Map<string, BinderNode>();
   const walk = (list: BinderNode[], base: string): StoredNode[] =>
     list.map((n, i) => {
@@ -230,14 +413,17 @@ function assignFiles(nodes: BinderNode[], dir: string, sectionId: Section["id"],
       const { src: _src, children, ...meta } = n;
       void _src;
       if (n.kind === "folder") {
-        return { ...meta, children: walk(children ?? [], `${base}/${name}`) };
+        // A folder's own text comes before what it holds: 00, its children start at 01.
+        const own = hasWords(docs[n.id]) ? `${base}/${name}/00-text.md` : undefined;
+        if (own) files.set(own, n);
+        return { ...meta, ...(own && { file: own }), children: walk(children ?? [], `${base}/${name}`) };
       }
       let file: string | undefined;
       if (TEXT_KINDS.has(n.kind))
         file = `${base}/${name}.${kind === "screenplay" && n.kind === "scene" ? "fountain" : "md"}`;
       else if (n.kind === "map") file = `maps/${name}.json`;
       else if (n.kind === "drawing") file = `drawings/${name}.excalidraw`;
-      else if (n.kind === "media") file = `media/${name}.${extFor(n.mime)}`;
+      else if (n.kind === "media" && !n.url && !n.outside) file = `media/${name}.${extFor(n.mime)}`;
       if (file) files.set(file, n);
       return { ...meta, file };
     });
@@ -359,11 +545,11 @@ export async function saveProject(root: FileSystemDirectoryHandle, p: ProjectDat
   const sections: ProjectJson["sections"] = [];
 
   for (const s of p.sections) {
-    const { stored, files } = assignFiles(s.nodes, s.id, s.id, p.kind);
+    const { stored, files } = assignFiles(s.nodes, s.id, s.id, p.kind, p.docs);
     sections.push({ id: s.id, nodes: stored });
     for (const [path, node] of files) {
       if (path.endsWith(".fountain")) {
-        await put(path, htmlToFountain(p.docs[node.id] ?? ""), node.id);
+        await put(path, htmlToFountain(p.docs[node.id] ?? "", p.settings.scriptFormat), node.id);
         // Paragraph ids and revision colours, which Fountain has no place for.
         const marks = scriptMarks(p.docs[node.id] ?? "");
         if (marks) {
@@ -394,8 +580,9 @@ export async function saveProject(root: FileSystemDirectoryHandle, p: ProjectDat
           await put(sbPath, JSON.stringify({ shots: stored }, null, 1));
           written.add(sbPath);
         }
-      } else if (TEXT_KINDS.has(node.kind)) {
-        await put(path, frontMatter(node) + htmlToMarkdown(p.docs[node.id] ?? ""), node.id);
+      } else if (TEXT_KINDS.has(node.kind) || node.kind === "folder") {
+        const html = await storeInlineImages(root, p.docs[node.id] ?? "", path, state, written);
+        await put(path, frontMatter(node) + htmlToMarkdown(html), node.id);
       } else if (node.kind === "map") {
         await put(path, JSON.stringify(p.conceptMaps[node.id] ?? { nodes: [], edges: [] }, null, 2));
       } else if (node.kind === "drawing") {
@@ -424,7 +611,7 @@ export async function saveProject(root: FileSystemDirectoryHandle, p: ProjectDat
     const scenes: BinderNode[] = [];
     const walk = (list: BinderNode[]) => list.forEach((n) => (n.kind === "scene" ? scenes.push(n) : walk(n.children ?? [])));
     walk(p.sections.find((s) => s.id === "manuscript")?.nodes ?? []);
-    const body = scenes.map((n) => htmlToFountain(p.docs[n.id] ?? "")).join("\n");
+    const body = scenes.map((n) => htmlToFountain(p.docs[n.id] ?? "", p.settings.scriptFormat)).join("\n");
     await put("script.fountain", `Title: ${p.title}\n\n${body}`);
     written.add("script.fountain");
   }
@@ -457,7 +644,27 @@ export async function saveProject(root: FileSystemDirectoryHandle, p: ProjectDat
   const json: ProjectJson = { format: FORMAT, version: FORMAT_VERSION, title: p.title, kind: p.kind, settings, sections };
   await put("project.json", JSON.stringify(json, null, 2) + "\n");
   await put("notebook.json", JSON.stringify(p.notes, null, 2) + "\n");
-  await put("boards.json", JSON.stringify(p.postits, null, 2) + "\n");
+  // Voice notes on the boards are audio files in media/voice/, boards.json keeps only the path.
+  const boards: Record<string, Postit[]> = {};
+  for (const [folder, list] of Object.entries(p.postits)) {
+    boards[folder] = [];
+    for (const note of list) {
+      if (!note.audio?.startsWith("data:")) {
+        boards[folder].push(note);
+        continue;
+      }
+      const blob = dataUrlToBlob(note.audio);
+      const audioPath = `${VOICE}/${note.id}.${extFor(blob.type)}`;
+      const mark = `${note.audio.length}:${note.audio.slice(-48)}`;
+      if (state.mediaOnDisk.get(`voice:${audioPath}`) !== mark) {
+        await writeFile(root, audioPath, blob);
+        state.mediaOnDisk.set(`voice:${audioPath}`, mark);
+      }
+      written.add(audioPath);
+      boards[folder].push({ ...note, audio: audioPath });
+    }
+  }
+  await put("boards.json", JSON.stringify(boards, null, 2) + "\n");
   await put("timeline.json", JSON.stringify(p.timeline, null, 2) + "\n");
   // Versions are kept as Markdown, like the scenes themselves: readable without Nonpaper.
   const versions = Object.fromEntries(
@@ -498,8 +705,8 @@ export async function externalChanges(root: FileSystemDirectoryHandle, state: Sa
 }
 
 /** The text of a conflicting file, as the editor shows it. */
-export const conflictHtml = (c: Conflict) =>
-  c.path.endsWith(".fountain") ? fountainToHtml(c.theirs) : markdownToHtml(stripFrontMatter(c.theirs));
+export const conflictHtml = (c: Conflict, script?: ScriptFormat) =>
+  c.path.endsWith(".fountain") ? fountainToHtml(c.theirs, script) : markdownToHtml(stripFrontMatter(c.theirs));
 
 /** A device with the project open: each one writes only its own file, so shared folders never clash over it. */
 export interface Presence {
@@ -566,6 +773,22 @@ export async function loadProject(root: FileSystemDirectoryHandle): Promise<{ da
   const json = JSON.parse(await text(pj, "project.json")) as ProjectJson;
   if (json.format !== FORMAT) throw new NotAProjectError();
 
+  const readBoards = async () => {
+    const boards: Record<string, Postit[]> = await readJson("boards.json", "{}");
+    for (const list of Object.values(boards))
+      for (const note of list) {
+        if (!note.audio || note.audio.startsWith("data:")) continue;
+        const path = note.audio;
+        const file = await readFile(root, path);
+        const ext = path.split(".").pop() ?? "";
+        const typed = file && !file.type ? new Blob([file], { type: AUDIO_TYPES[ext] ?? `audio/${ext}` }) : file;
+        note.audio = typed ? await blobToDataUrl(typed) : undefined;
+        if (!note.audio) continue;
+        state.written.add(path);
+        state.mediaOnDisk.set(`voice:${path}`, `${note.audio.length}:${note.audio.slice(-48)}`);
+      }
+    return boards;
+  };
   const data: ProjectData = {
     title: json.title,
     kind: json.kind ?? "novel",
@@ -573,7 +796,7 @@ export async function loadProject(root: FileSystemDirectoryHandle): Promise<{ da
     sections: [],
     docs: {},
     notes: (await readJson("notebook.json", "{}")),
-    postits: (await readJson("boards.json", "{}")),
+    postits: await readBoards(),
     drawings: {},
     conceptMaps: {},
     highlights: {},
@@ -599,7 +822,7 @@ export async function loadProject(root: FileSystemDirectoryHandle): Promise<{ da
         const f = await readFile(root, file);
         if (!f) return node;
         if (file.endsWith(".fountain")) {
-          data.docs[node.id] = fountainToHtml(await text(f, file));
+          data.docs[node.id] = fountainToHtml(await text(f, file), json.settings?.scriptFormat);
           const marksPath = file.replace(/\.fountain$/, ".marks.json");
           const marks = await readFile(root, marksPath);
           if (marks) {
@@ -625,7 +848,7 @@ export async function loadProject(root: FileSystemDirectoryHandle): Promise<{ da
             state.written.add(sbPath);
           }
         }
-        else if (TEXT_KINDS.has(node.kind)) data.docs[node.id] = markdownToHtml(stripFrontMatter(await text(f, file)));
+        else if (TEXT_KINDS.has(node.kind) || node.kind === "folder") data.docs[node.id] = await loadInlineImages(root, markdownToHtml(stripFrontMatter(await text(f, file))), file, state);
         else if (node.kind === "map") data.conceptMaps[node.id] = JSON.parse(await text(f, file));
         else if (node.kind === "drawing") data.drawings[node.id] = JSON.parse(await text(f, file)).elements ?? [];
         else if (node.kind === "media") {
@@ -716,6 +939,17 @@ function idb<T>(run: (store: IDBObjectStore) => IDBRequest<T>, mode: IDBTransact
 
 // In the desktop app a folder is just a path, kept in localStorage.
 const LAST = "nonpaper:lastProject";
+
+/** A number for a project folder in the browser, the same every time: two folders may have the same name. */
+export async function handleKey(h: FileSystemDirectoryHandle): Promise<number> {
+  for (let n = 0; ; n++) {
+    const key = `backup:${h.name}:${n}`;
+    const known = await idb<FileSystemDirectoryHandle | undefined>((s) => s.get(key) as IDBRequest<FileSystemDirectoryHandle | undefined>);
+    if (known && !(await known.isSameEntry(h))) continue;
+    if (!known) await idb((s) => s.put(h, key), "readwrite");
+    return n;
+  }
+}
 
 export const rememberProject = async (h: FileSystemDirectoryHandle) => {
   if (isDesktop()) return localStorage.setItem(LAST, pathOf(h));

@@ -1,3 +1,5 @@
+import type { TabStop } from "../editor/paragraphFormat";
+import { TAB_CM } from "./source";
 import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import courierRegular from "@fontsource/courier-prime/files/courier-prime-latin-400-normal.woff?url";
@@ -32,6 +34,8 @@ export interface Fonts {
   italic: PDFFont;
   bold: PDFFont;
   boldItalic: PDFFont;
+  /** Other typefaces the text uses, by the name written on its runs. */
+  others?: Record<string, Fonts>;
 }
 
 export const fontFiles: Record<FontId, readonly [string, string, string, string]> = {
@@ -59,8 +63,10 @@ export async function loadFonts(doc: PDFDocument, family: FontId): Promise<Fonts
   return { regular, italic, bold, boldItalic };
 }
 
-export const fontOf = (f: Fonts, r: { italic?: boolean; bold?: boolean }) =>
-  r.bold ? (r.italic ? f.boldItalic : f.bold) : r.italic ? f.italic : f.regular;
+export const fontOf = (base: Fonts, r: { italic?: boolean; bold?: boolean; font?: string }) => {
+  const f = (r.font && base.others?.[r.font]) || base;
+  return r.bold ? (r.italic ? f.boldItalic : f.bold) : r.italic ? f.italic : f.regular;
+};
 
 /** Glyphs the embedded latin subset lacks become their closest plain form. */
 export const safe = (s: string) =>
@@ -75,9 +81,16 @@ export const safe = (s: string) =>
 
 export type Line = Run[];
 
-/** A note's number: smaller, and raised above the line. */
-const runSize = (r: Run, size: number) => (r.sup ? size * 0.62 : size);
-const rise = (r: Run, size: number) => (r.sup ? size * 0.36 : 0);
+/** The size a run is set in: its own or the line's; a note's number is smaller and raised, small capitals are low capitals. */
+const runSize = (r: Run, size: number) => (r.size ?? size) * (r.sup || r.sub ? 0.62 : 1) * (r.caps === "small" ? 0.8 : 1);
+const rise = (r: Run, size: number) => (r.sup ? 0.36 : r.sub ? -0.14 : 0) * (r.size ?? size);
+/** The tallest type on a line, for its leading. */
+export const tallest = (line: Run[], size: number) => Math.max(size, ...line.map((r) => r.size ?? 0));
+const ofRun = (r: Run) => {
+  if (!r.color) return undefined;
+  const n = parseInt(r.color.slice(1), 16);
+  return rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
+};
 
 /** Soft hyphen: where hyphenation may break a word. */
 export const SHY = String.fromCharCode(173);
@@ -86,13 +99,16 @@ const unshy = (t: string) => t.split(SHY).join("");
 /**
  * Greedy word wrap that keeps italics and bold. Measures every word with its own font.
  * With soft hyphens in the text (see `hyphenateRuns`), a word that does not fit is broken
- * at the last point that leaves the line full, and gets a hyphen.
+ * at the last point that leaves the line full, and gets a hyphen. Tabs go to the stops in `tabs`, measured
+ * from the edge of the text (`edge` is where these lines start), then every 1.25 cm.
  */
-export function wrap(runs: Run[], width: number, fonts: Fonts, size: number, firstIndent = 0): Line[] {
+export function wrap(runs: Run[], width: number, fonts: Fonts, size: number, firstIndent = 0, tabs?: TabStop[], edge = 0): Line[] {
   const words: Run[] = [];
   for (const r of runs)
-    for (const part of safe(r.text).split(/(\s+)/))
-      if (part) words.push({ ...r, text: /^\s+$/.test(part) ? " " : part });
+    for (const [i, piece] of (r.caps ? r.text.toUpperCase() : r.text).split("\t").entries()) {
+      if (i) words.push({ text: "", gap: 0 });
+      for (const part of safe(piece).split(/(\s+)/)) if (part) words.push({ ...r, text: /^\s+$/.test(part) ? " " : part });
+    }
   const w = (r: Run) => fontOf(fonts, r).widthOfTextAtSize(unshy(r.text), runSize(r, size));
 
   const lines: Line[] = [];
@@ -106,7 +122,27 @@ export function wrap(runs: Run[], width: number, fonts: Fonts, size: number, fir
     used = 0;
     max = width;
   };
-  for (let word of words) {
+  const CM = 72 / 2.54;
+  for (let [i, word] of words.entries()) {
+    if (word.gap !== undefined) {
+      const at = () => edge + (lines.length ? 0 : firstIndent) + used;
+      const gapTo = (x: number) => {
+        const next = tabs?.find((s) => s.at * CM > x + 0.5) ?? { at: (Math.floor((x + 0.5) / CM / TAB_CM) + 1) * TAB_CM, kind: "left" as const };
+        if (next.kind === "left") return next.at * CM - x;
+        // The words up to the next tab end at the stop, or sit around it.
+        const end = words.findIndex((z, k) => k > i && z.gap !== undefined);
+        const after = words.slice(i + 1, end < 0 ? undefined : end).reduce((n, z) => n + w(z), 0);
+        return Math.max(size * 0.25, next.at * CM - x - (next.kind === "right" ? after : after / 2));
+      };
+      let gap = gapTo(at());
+      if (used + gap > max && line.length) {
+        push();
+        gap = gapTo(at());
+      }
+      line.push({ text: "", gap });
+      used += gap;
+      continue;
+    }
     if (word.text === " " && !line.length) continue;
     let ww = w(word);
     while (used + ww > max && line.length) {
@@ -145,14 +181,47 @@ function merge(line: Run[]): Run[] {
   const out: Run[] = [];
   for (const r of line) {
     const last = out[out.length - 1];
-    if (last && !!last.italic === !!r.italic && !!last.bold === !!r.bold && last.rev === r.rev && !last.sup && !r.sup) last.text += r.text;
+    if (
+      last &&
+      last.gap === undefined &&
+      r.gap === undefined &&
+      !!last.italic === !!r.italic &&
+      !!last.bold === !!r.bold &&
+      !!last.underline === !!r.underline &&
+      !!last.strike === !!r.strike &&
+      !!last.highlight === !!r.highlight &&
+      last.href === r.href &&
+      last.rev === r.rev &&
+      last.font === r.font &&
+      last.size === r.size &&
+      last.color === r.color &&
+      last.caps === r.caps &&
+      !last.sub &&
+      !r.sub &&
+      !last.sup &&
+      !r.sup
+    )
+      last.text += r.text;
     else out.push({ ...r });
   }
   return out;
 }
 
 export const lineWidth = (line: Line, fonts: Fonts, size: number) =>
-  line.reduce((n, r) => n + fontOf(fonts, r).widthOfTextAtSize(r.text, runSize(r, size)), 0);
+  line.reduce((n, r) => n + (r.gap ?? 0) + fontOf(fonts, r).widthOfTextAtSize(r.text, runSize(r, size)), 0);
+
+const highlightYellow = rgb(0.97, 0.89, 0.48);
+
+/** Highlight behind a piece of text, drawn before it. */
+function underlay(page: PDFPage, r: Run, x: number, y: number, w: number, size: number) {
+  if (r.highlight) page.drawRectangle({ x, y: y - size * 0.22, width: w, height: size * 1.08, color: highlightYellow });
+}
+/** Underline (also for links) and strikethrough, drawn over the text. */
+function overlay(page: PDFPage, r: Run, x: number, y: number, w: number, size: number, color: ReturnType<typeof rgb>) {
+  const t = Math.max(0.4, size * 0.05);
+  if (r.underline || r.href) page.drawLine({ start: { x, y: y - size * 0.12 }, end: { x: x + w, y: y - size * 0.12 }, thickness: t, color });
+  if (r.strike) page.drawLine({ start: { x, y: y + size * 0.28 }, end: { x: x + w, y: y + size * 0.28 }, thickness: t, color });
+}
 
 /** Draws a line; with `justify` the spaces stretch so the line fills `width`. */
 export function drawLine(
@@ -164,12 +233,21 @@ export function drawLine(
   size: number,
   opts: { justify?: number; color?: ReturnType<typeof rgb> } = {},
 ) {
-  const color = opts.color ?? ink;
-  if (!opts.justify) {
+  const lineColor = opts.color ?? ink;
+  // A line with a tab keeps its places: stretching its spaces would move them.
+  if (!opts.justify || line.some((r) => r.gap !== undefined)) {
     for (const r of line) {
+      if (r.gap !== undefined) {
+        x += r.gap;
+        continue;
+      }
+      const color = ofRun(r) ?? lineColor;
       const font = fontOf(fonts, r);
+      const w = font.widthOfTextAtSize(r.text, runSize(r, size));
+      underlay(page, r, x, y, w, r.size ?? size);
       page.drawText(r.text, { x, y: y + rise(r, size), size: runSize(r, size), font, color });
-      x += font.widthOfTextAtSize(r.text, runSize(r, size));
+      overlay(page, r, x, y, w, r.size ?? size, color);
+      x += w;
     }
     return;
   }
@@ -177,14 +255,21 @@ export function drawLine(
   const extra = spaces ? (opts.justify - lineWidth(line, fonts, size)) / spaces : 0;
   for (const r of line) {
     const font = fontOf(fonts, r);
+    const color = ofRun(r) ?? lineColor;
     for (const part of r.text.split(/( )/)) {
       if (!part) continue;
       if (part === " ") {
-        x += font.widthOfTextAtSize(" ", size) + extra;
+        const w = font.widthOfTextAtSize(" ", runSize(r, size)) + extra;
+        underlay(page, r, x, y, w, r.size ?? size);
+        overlay(page, r, x, y, w, r.size ?? size, color);
+        x += w;
         continue;
       }
+      const w = font.widthOfTextAtSize(part, runSize(r, size));
+      underlay(page, r, x, y, w, r.size ?? size);
       page.drawText(part, { x, y: y + rise(r, size), size: runSize(r, size), font, color });
-      x += font.widthOfTextAtSize(part, runSize(r, size));
+      overlay(page, r, x, y, w, r.size ?? size, color);
+      x += w;
     }
   }
 }
