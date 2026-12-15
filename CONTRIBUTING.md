@@ -20,12 +20,14 @@ Allowed, under three rules:
   feat(export): mirrored margins in DOCX
 
   Signed-off-by: Ada Lovelace <ada@example.org>
-  Assisted-by: Claude Code
+  Assisted-by: Codex
   ```
+
+  With more than one tool, add one line for each. Nonpaper itself is developed with the help of two, `Assisted-by: Claude Code` and `Assisted-by: Codex`.
 
 - **Same bar as any other code.** It must build, pass the type check and follow `AGENTS.md`.
 
-For Claude Code, `.claude/settings.json` in this repository already writes the `Assisted-by` trailer instead of a co-author.
+For Claude Code, `.claude/settings.json` in this repository already writes the `Assisted-by` trailer instead of a co-author. Codex and other agents find the same rule in `AGENTS.md`.
 
 ## Non-negotiable principle
 The AI in Nonpaper **never writes into the author's text**: it only produces research, comments and suggestions that the author accepts or rejects.
