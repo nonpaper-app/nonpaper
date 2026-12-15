@@ -122,7 +122,10 @@ Contributions are welcome: code, translations, bug reports, ideas. Every commit 
 
 ### AI assistance
 
-- **Codex** helped fix manuscript import for short PDFs with selectable text.
+Nonpaper is written by its author with the help of AI tools, named in the commits they helped with:
+
+- `Assisted-by: Claude Code`
+- `Assisted-by: Codex`
 
 ## License
 
