@@ -20,7 +20,7 @@ All'apertura trovi un progetto di esempio, *Il guardiano del faro*: puoi toccare
 
 Per cominciare il tuo: menu **Progetto** (in alto a sinistra, sul titolo) → **Nuovo progetto**. Scegli il titolo, il tipo (romanzo, sceneggiatura o saggio) e la cartella che lo conterrà, per esempio Documenti. Nonpaper crea «Titolo.non» e da lì **salva da solo** a ogni modifica: non c'è un pulsante Salva. Lo stato è in basso a destra.
 
-**Hai già un testo?** Il **+** accanto a «Manoscritto» → **Importa un manoscritto** accetta Word (.docx), LibreOffice (.odt) e PDF. Capitoli e scene vengono dai titoli del documento, oppure da righe come «Capitolo 3» e dai separatori `* * *`. Corsivi e note a piè di pagina restano. Prima di importare vedi l'anteprima, e niente entra nel progetto finché non confermi. Da Pages e Google Docs scarica il testo in formato Word.
+**Hai già un testo?** Il **+** accanto a «Manoscritto» → **Importa un manoscritto** accetta Word (.docx), LibreOffice (.odt) e PDF. Capitoli e scene vengono dai titoli del documento, oppure da righe come «Capitolo 3» e dai separatori `* * *`. Corsivi e note a piè di pagina restano. Prima di importare vedi l'anteprima, e niente entra nel progetto finché non confermi. Da Pages esporta il testo in formato Word. Per **Google Docs** scegli **Importa da Google Docs…** nello stesso menu: accedi a Google e scegli il documento.
 
 **Da un modello**: **Progetto → Nuovo da un modello** prepara parti, schede e materiali per un romanzo in tre atti, un giallo, un racconto, un saggio, un articolo, un film. Le schede fanno solo domande: il testo lo scrivi tu. Con **Salva come modello** tieni la struttura di un tuo progetto per il prossimo.
 
@@ -175,6 +175,8 @@ Dalla stessa finestra esci anche voce per voce: un file per ogni testo, la scale
 **Segnaposto**: scrivi `<$title>`, `<$author>`, `<$wordcount>` o `<$chapter>` nel testo e nel file esce il valore giusto. L'elenco è nella finestra di esportazione.
 
 **Schede e Schema** si stampano con l'icona della stampante sulla bacheca.
+
+Per condividere il testo e farlo commentare, scegli il formato Word e premi **Apri in Google Docs**: crea una copia nel tuo Google Drive.
 
 **Il libro** prepara l'edizione: impaginazione per la stampa, copertina con dorso e codice a barre ISBN, e i file per Amazon KDP, IngramSpark, Lulu e gli store di ebook. Puoi mandare l'EPUB al Kindle, aggiungerlo a Calibre, o pubblicare un estratto sul tuo blog (WordPress, Ghost) e sui social (Mastodon, Bluesky).
 

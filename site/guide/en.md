@@ -20,7 +20,7 @@ The app opens on a sample project, *The Lighthouse Keeper*: touch anything, chan
 
 To start your own: the **Project** menu (top left, on the title) → **New project**. Choose the title, the kind (novel, screenplay or essay) and the folder to keep it in, Documents for example. Nonpaper creates "Title.non" and from then on **saves by itself** after every change: there is no Save button. The status is at the bottom right.
 
-**Already have a text?** The **+** next to Manuscript → **Import a manuscript** takes Word (.docx), LibreOffice (.odt) and PDF. Chapters and scenes come from the document's headings, or from lines such as "Chapter 3" and breaks such as `* * *`. Italics and footnotes are kept. You see a preview first, and nothing enters the project until you confirm. From Pages and Google Docs, download the text as Word.
+**Already have a text?** The **+** next to Manuscript → **Import a manuscript** takes Word (.docx), LibreOffice (.odt) and PDF. Chapters and scenes come from the document's headings, or from lines such as "Chapter 3" and breaks such as `* * *`. Italics and footnotes are kept. You see a preview first, and nothing enters the project until you confirm. From Pages, export the text as Word. From **Google Docs**, use **Import from Google Docs…** in the same menu: you sign in to Google and choose the document.
 
 **From a template**: **Project → New from a template** sets up parts, cards and materials for a three-act novel, a mystery, a short story, an essay, an article, a film. The cards only ask questions: you write the text. **Save as a template** keeps the structure of a project of yours for the next one.
 
@@ -175,6 +175,8 @@ The same window also exports item by item: one file for each text, the outline a
 **Placeholders**: write `<$title>`, `<$author>`, `<$wordcount>` or `<$chapter>` in the text and the file gets the right value. The list is in the export window.
 
 **Cards and Outline** print with the printer icon on the board.
+
+To share the text and get comments, choose the Word format and press **Open in Google Docs**: it makes a copy in your Google Drive.
 
 **The book** prepares the edition: layout for print, a cover with spine and ISBN barcode, and the files for Amazon KDP, IngramSpark, Lulu and the ebook stores. You can send the EPUB to your Kindle, add it to Calibre, or post an excerpt to your blog (WordPress, Ghost) and social accounts (Mastodon, Bluesky).
 

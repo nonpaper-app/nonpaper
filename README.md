@@ -2,9 +2,9 @@
 
 *Paper, without the paper.* (In Italian: *Scrivi su carta. Senza carta.*)
 
-Nonpaper is a free, open source program for writing **novels and screenplays**, with your research next to the page.
-It is for people who write "old style": they collect notes, photos, maps and documents, plan scenes on index cards,
-and then write the book themselves.
+Nonpaper is a free, open source writing environment for **novels, essays, articles and scripts**: film, stage, radio and comics.
+Your research stays beside the page, from PDFs and photos to voice notes, videos and maps, and the same project takes you from the first note to a book ready to publish.
+Your files stay on your computer, and the words stay yours: the AI is optional and never writes for you.
 
 **Try it now in your browser:** [nonpaper-app.github.io/nonpaper](https://nonpaper-app.github.io/nonpaper/). A sample novel is already open: nothing to install, no account.
 
@@ -16,14 +16,18 @@ and then write the book themselves.
 
 ## What it is
 
-- **A place to write, scene by scene.** Each scene is its own page. The binder on the left holds the manuscript in parts and chapters, plus research, characters, places, maps and drawings.
-- **Your story seen from above.** A corkboard with index cards and sticky notes; a timeline with the date of each scene, and "What if…?" branches to try another path; maps of who knows whom; the story's places on a real map.
-- **Scripts too.** Film and series, stage plays, monologues, radio and comics. Industry format as you type (scene headings, action, character, dialogue), a storyboard for each scene, and an animatic that plays the shots.
-- **Research next to the page.** PDFs with highlights, photos, notes, drawings and floor plans (made with Excalidraw).
-- **Real files on your computer.** A project is an ordinary folder of Markdown, JSON, PDFs and images. You can open it with any editor, back it up with any cloud folder and keep it under git.
-- **Proper exports.** PDF and Word laid out the way you choose (manuscript, book, pocket…), EPUB 3 for ebooks, Markdown. For screenplays: standard-format PDF, Final Draft (.fdx) and Fountain. The storyboard as a PDF.
-- **Four looks**: Minimal, Editorial, Desk and Night (Night can switch on by itself in the evening).
-- **In Italian and English.**
+- **A place to write, scene by scene.** The binder on the left holds the manuscript in parts and chapters, plus research, characters, places, maps and drawings. Open two documents side by side, keep versions of a scene, set a daily goal, or fill the screen with only the page.
+- **Your story seen from above.** A board with index cards, an outline, a timeline with "What if…?" branches to try another path, and maps of who knows whom.
+- **Research beside the page.** PDFs whose highlights become notes with the page number, photos, drawings, voice notes, and videos from a file, YouTube, Vimeo or Google Drive.
+- **Real places, in their own time.** Put a place on the map and compare it with the map of the year your story is set in. A scene with a date and a place shows sunrise, sunset and the moon, and the weather from 1940 on.
+- **Scripts too.** Film and series, stage plays, monologues, radio and comics, formatted as you type. For film and series, a storyboard for each scene and an animatic that plays the shots.
+- **Essays and articles.** Footnotes, citations from Zotero with the bibliography made for you, and the house style of the publication you write for.
+- **Tools that need no AI.** Offline spelling and synonyms, repeated words, names for characters and timed sessions.
+- **Dictation.** Your system's own, or a speech model that runs on your computer.
+- **Bring your work with you.** Import whole Scrivener projects, with a report of what did not come over, and manuscripts from Word, OpenDocument, PDF and Google Docs.
+- **From manuscript to book.** Export to PDF, Word, OpenDocument, EPUB, Markdown, LaTeX, Fountain and Final Draft. Prepare the cover, with spine and ISBN barcode, and the files for Amazon KDP, IngramSpark, Lulu and the ebook stores.
+- **Real files on your computer.** A project is an ordinary folder of Markdown, JSON, PDFs and images. Open it with any editor, back it up with any cloud folder, keep it under git.
+- **Four looks**: Minimal, Editorial, Desk and Night (Night can switch on by itself in the evening). **In Italian and English.**
 
 ## What it is not
 
@@ -36,8 +40,8 @@ and then write the book themselves.
 
   There is no "continue writing", no "rewrite in the style of…", no "generate a scene", and there will not be.
 - **Not a cloud service.** No account, no subscription, no server holding your work. Your projects stay on your computer.
-- **Not finished.** It is young (see *Status* above). Word (`.docx`), OpenDocument (`.odt`) and PDF manuscripts can be imported, and whole Scrivener projects (`.scriv`), with a report of what did not come over.
-- **Not a word processor for everything.** It is made for long fiction and scripts, not for letters, invoices or CVs.
+- **Not finished.** It is young (see *Status* above).
+- **Not a word processor for everything.** It is made for books, essays, articles and scripts, not for letters, invoices or CVs.
 
 ---
 
@@ -46,7 +50,7 @@ and then write the book themselves.
 ### Option 1: in the browser
 
 1. Open [nonpaper-app.github.io/nonpaper](https://nonpaper-app.github.io/nonpaper/) and click **Try it in the browser**.
-2. The sample novel *The Lighthouse Keeper* opens. Look around: click the scenes on the left and the views at the top (Page, Corkboard, Timeline…).
+2. The sample novel *The Lighthouse Keeper* opens. Look around: click the scenes on the left and the views at the top (Page, Board, Timeline…).
 3. To start your own book, click the title at the top left → **New project**, and choose an empty folder on your computer. From then on Nonpaper saves into that folder by itself, about a second after every change.
 
 The browser version needs **Chrome, Edge or Arc**. Safari and Firefox cannot save to a folder on your computer, so use the app instead.
