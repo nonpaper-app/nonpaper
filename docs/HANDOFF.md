@@ -2,7 +2,9 @@
 
 State of the work for the next agent session (Claude Code, OpenCode or others). Read `AGENTS.md` first: its rules are not repeated here. Update this file at the end of every session; delete the sections that are done.
 
-Last updated: 15 December 2026.
+Last updated: 16 December 2026.
+
+- OpenRouter is available as a Research agent with price-sorted provider routing, prompt/output rate ceilings and a short output cap. Prompt caching is automatic only where the chosen model/provider supports it. The model ID is editable because availability and pricing change.
 
 ## Where things stand
 

@@ -259,6 +259,7 @@ export function SettingsDialog({ open, startSection, onClose, theme, onTheme, ni
                 {agents.map((a) => {
                   const on = settings.enabledAgents.includes(a.id);
                   const name = a.id === "manuscript" ? t("research.manuscript") : a.id === "custom" ? t("research.custom") : a.name;
+                  const keyId = a.id === "custom" ? "custom" : a.id;
                   return (
                     <li key={a.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
                       <Switch
@@ -273,22 +274,26 @@ export function SettingsDialog({ open, startSection, onClose, theme, onTheme, ni
                         }
                       />
                       <span className="w-24 text-[14px] font-medium">{name}</span>
-                      {a.id === "custom" ? (
+                      {a.id === "custom" || a.id === "openrouter" ? (
                         <span className="flex min-w-0 flex-1 flex-wrap gap-2">
-                          <input
-                            aria-label={t("settings.customUrl")}
-                            title={t("settings.customUrl")}
-                            value={settings.customAgentUrl}
-                            onChange={(e) => onChange({ customAgentUrl: e.target.value })}
-                            className="min-w-0 flex-1 rounded-md border border-rule bg-transparent px-2.5 py-1 font-mono text-[12.5px] focus:border-pencil-blue focus:outline-none"
-                          />
+                          {a.id === "custom" ? (
+                            <input
+                              aria-label={t("settings.customUrl")}
+                              title={t("settings.customUrl")}
+                              value={settings.customAgentUrl}
+                              onChange={(e) => onChange({ customAgentUrl: e.target.value })}
+                              className="min-w-0 flex-1 rounded-md border border-rule bg-transparent px-2.5 py-1 font-mono text-[12.5px] focus:border-pencil-blue focus:outline-none"
+                            />
+                          ) : (
+                            <span className="flex min-w-0 flex-1 items-center px-2.5 text-[12px] text-graphite">openrouter.ai/api/v1</span>
+                          )}
                           <input
                             type="password"
                             autoComplete="off"
                             aria-label={t("settings.apiKey", { agent: name })}
-                            placeholder={t("settings.customKey")}
-                            value={settings.apiKeys.custom ?? ""}
-                            onChange={(e) => onChange({ apiKeys: { ...settings.apiKeys, custom: e.target.value } })}
+                            placeholder={t(a.id === "custom" ? "settings.customKey" : "settings.apiKeyPlaceholder")}
+                            value={settings.apiKeys[keyId] ?? ""}
+                            onChange={(e) => onChange({ apiKeys: { ...settings.apiKeys, [keyId]: e.target.value } })}
                             className="w-32 rounded-md border border-rule bg-transparent px-2.5 py-1 font-mono text-[12.5px] focus:border-pencil-blue focus:outline-none"
                           />
                         </span>
@@ -326,6 +331,10 @@ export function SettingsDialog({ open, startSection, onClose, theme, onTheme, ni
                   );
                 })}
               </ul>
+              <div className="mt-4 rounded-md border border-rule px-3 py-2.5">
+                <p className="text-[13px] font-medium">{t("settings.openrouter.title")}</p>
+                <p className="mt-1 max-w-[62ch] text-[12.5px] text-graphite">{t("settings.openrouter.hint")}</p>
+              </div>
               <div className="mt-4 rounded-md border border-rule px-3 py-2.5">
                 <p className="text-[13px] font-medium">{t("settings.github.title")}</p>
                 <p className="mt-1 max-w-[62ch] text-[12.5px] text-graphite">{t("settings.github.hint")}</p>

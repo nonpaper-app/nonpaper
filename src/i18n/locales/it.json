@@ -470,6 +470,10 @@
       "desktopOnly": "Funziona solo nell'app desktop: GitHub non accetta domande da una pagina web.",
       "hint": "Gratis con un account GitHub, con limiti giornalieri (più alti con un piano Copilot). Su github.com: Settings › Developer settings › Fine-grained tokens, dagli il permesso «Models: read» e incollalo qui. Non può cercare sul web: le sue risposte non hanno fonti e sono segnate come da verificare. Il modello si cambia nel campo accanto al token, con il nome del catalogo di GitHub (github.com/marketplace/models)."
     },
+    "openrouter": {
+      "title": "OpenRouter, instradamento al costo più basso",
+      "hint": "Usa una chiave OpenRouter e il nome di un modello dal suo catalogo. Nonpaper ordina i provider per prezzo, impone un tetto di 0,25 $/M token in ingresso e 0,50 $/M in uscita, e limita la risposta a 512 token. Il caching dipende dal modello e dal provider e viene applicato automaticamente quando supportato. Le risposte non hanno ricerca web e sono da verificare. Controlla i termini di privacy del modello scelto: alcune offerte Contributor consentono l'uso dei prompt per addestramento."
+    },
     "gemini": {
       "title": "Gemini, piano gratuito",
       "privacy": "Con il piano gratuito Google può usare ciò che invii per migliorare i suoi prodotti, e delle persone possono leggerlo. Va bene per le ricerche; per il manoscritto usa l'AI locale o un piano a pagamento. Il piano gratuito ha anche pochi accessi: circa 20 domande al giorno su Flash.",

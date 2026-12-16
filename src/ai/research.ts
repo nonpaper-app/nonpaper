@@ -34,6 +34,7 @@ export const defaultAgentModels: Record<string, string> = {
   qwen: "qwen-plus",
   kimi: "kimi-latest",
   github: "openai/gpt-4.1",
+  openrouter: "qwen/qwen3.5-9b",
   custom: "",
 };
 
@@ -239,6 +240,7 @@ async function askCompatible(agent: string, question: string, key: string, model
  * cannot call it: the desktop app sends the request from its own process.
  */
 export const GITHUB_MODELS_URL = "https://models.github.ai/inference";
+export const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const githubHeaders = { accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28" };
 
 /** Any server that speaks the OpenAI chat API: LM Studio, llama.cpp, vLLM, a provider not listed here. No web search. */
@@ -276,6 +278,29 @@ export interface AskOptions {
   signal?: AbortSignal;
 }
 
+async function askOpenRouter(question: string, key: string, model: string, lang: string, signal?: AbortSignal): Promise<ResearchAnswer> {
+  const data = await postJson(
+    OPENROUTER_URL,
+    {
+      model,
+      messages: [
+        { role: "system", content: `${researchSystem(lang)}\nYou cannot browse the web: say so when the answer needs checking.` },
+        { role: "user", content: question },
+      ],
+      max_tokens: 512,
+      provider: { sort: "price", max_price: { prompt: 0.25, completion: 0.5 } },
+    },
+    { authorization: `Bearer ${key}`, "http-referer": "https://nonpaper-app.github.io/nonpaper/", "x-openrouter-title": "Nonpaper" },
+    signal,
+  );
+  return {
+    text: String(data.choices?.[0]?.message?.content ?? "").trim(),
+    sources: [],
+    by: data.model ?? model,
+    unverified: true,
+  };
+}
+
 export async function askAgent(agent: string, question: string, o: AskOptions): Promise<ResearchAnswer> {
   if (agent === "ollama") {
     if (!o.localModel) throw new MissingKeyError();
@@ -295,6 +320,7 @@ export async function askAgent(agent: string, question: string, o: AskOptions): 
   if (agent === "gemini") return askGeminiChain(question, key, model, o);
   if (agent === "gpt") return askOpenAi(question, key, model, o.lang, o.signal);
   if (agent === "github") return askCustom(question, GITHUB_MODELS_URL, key, model, o.lang, o.signal, { headers: githubHeaders, send: netFetch });
+  if (agent === "openrouter") return askOpenRouter(question, key, model, o.lang, o.signal);
   if (agent in openAiCompatible) return askCompatible(agent, question, key, model, o.lang, o.signal);
   throw new Error(`unknown agent ${agent}`);
 }

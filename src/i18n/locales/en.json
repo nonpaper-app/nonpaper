@@ -470,6 +470,10 @@
       "desktopOnly": "Works only in the desktop app: GitHub does not take questions from a web page.",
       "hint": "Free with a GitHub account, with daily limits (higher with a Copilot plan). On github.com: Settings › Developer settings › Fine-grained tokens, give it the “Models: read” permission and paste it here. It cannot search the web: its answers have no sources and are marked as to be checked. The model can be changed in the field next to the token, with its name from GitHub's catalog (github.com/marketplace/models)."
     },
+    "openrouter": {
+      "title": "OpenRouter, lowest-cost routing",
+      "hint": "Use an OpenRouter key and a model ID from its catalog. Nonpaper sorts providers by price, caps rates at $0.25/M input tokens and $0.50/M output tokens, and limits replies to 512 tokens. Caching depends on the selected model and provider and is applied automatically when supported. Answers have no web search and need checking. Review the chosen model's privacy terms: some Contributor offers allow prompts to be used for training."
+    },
     "gemini": {
       "title": "Gemini, free tier",
       "privacy": "On the free tier Google may use what you send to improve its products, and people may read it. Fine for research; for the manuscript use the local AI or a paid plan. The free tier also allows few requests: about 20 questions a day on Flash.",
