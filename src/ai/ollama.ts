@@ -19,8 +19,8 @@ export interface CatalogEntry {
   light?: boolean;
 }
 
-export type LocalTask = "proof" | "advisor" | "pdf" | "ocr" | "storyboard";
-export const localTasks: LocalTask[] = ["proof", "advisor", "pdf", "ocr", "storyboard"];
+export type LocalTask = "proof" | "advisor" | "pdf" | "storyboard";
+export const localTasks: LocalTask[] = ["proof", "advisor", "pdf", "storyboard"];
 
 /**
  * Recommended models. To be verified on Italian before release:
@@ -28,7 +28,6 @@ export const localTasks: LocalTask[] = ["proof", "advisor", "pdf", "ocr", "story
  */
 export const catalog: CatalogEntry[] = [
   { name: "gemma4:12b", label: "writer", hint: "writerHint", approxGb: 7.7, tasks: ["proof", "advisor", "pdf", "storyboard"] },
-  { name: "qwen3-vl:8b", label: "ocr", hint: "ocrHint", approxGb: 6.1, tasks: ["ocr"] },
   { name: "gemma4:e4b", label: "light", hint: "lightHint", approxGb: 3.3, tasks: ["proof", "advisor", "pdf", "storyboard"], light: true },
 ];
 
@@ -60,7 +59,7 @@ export async function ollamaGenerate(
   prompt: string,
   signal?: AbortSignal,
   /** `format`: a JSON schema the answer must follow (Ollama structured outputs). */
-  opts: { format?: object; temperature?: number; numCtx?: number } = {},
+  opts: { format?: object; temperature?: number; numCtx?: number; numPredict?: number } = {},
 ) {
   const r = await fetch(`${trim(url)}/api/generate`, {
     method: "POST",
@@ -70,7 +69,11 @@ export async function ollamaGenerate(
       stream: false,
       think: false,
       ...(opts.format ? { format: opts.format } : {}),
-      options: { temperature: opts.temperature ?? 0.1, ...(opts.numCtx ? { num_ctx: opts.numCtx } : {}) },
+      options: {
+        temperature: opts.temperature ?? 0.1,
+        ...(opts.numCtx ? { num_ctx: opts.numCtx } : {}),
+        ...(opts.numPredict ? { num_predict: opts.numPredict } : {}),
+      },
     }),
     signal,
   });

@@ -85,13 +85,13 @@ export function StoryboardView({ heading, sceneHtml, shots, onChange, ai, onAiOu
   const keep = (list: Shot[]) => {
     if (proposals?.state !== "ready") return;
     onChange([...shots, ...list]);
-    onAiOutcome?.(list.length, "kept", proposals.by);
+    if (proposals.by !== "sample") onAiOutcome?.(list.length, "kept", proposals.by);
     const left = proposals.shots.filter((p) => !list.includes(p));
     setProposals(left.length ? { ...proposals, shots: left } : null);
   };
   const discard = (p: Shot) => {
     if (proposals?.state !== "ready") return;
-    onAiOutcome?.(1, "discarded", proposals.by);
+    if (proposals.by !== "sample") onAiOutcome?.(1, "discarded", proposals.by);
     const left = proposals.shots.filter((x) => x !== p);
     setProposals(left.length ? { ...proposals, shots: left } : null);
   };
@@ -154,7 +154,7 @@ export function StoryboardView({ heading, sceneHtml, shots, onChange, ai, onAiOu
           onKeep={keep}
           onDiscard={discard}
           onDiscardAll={() => {
-            if (proposals.state === "ready") onAiOutcome?.(proposals.shots.length, "discarded", proposals.by);
+            if (proposals.state === "ready" && proposals.by !== "sample") onAiOutcome?.(proposals.shots.length, "discarded", proposals.by);
             setProposals(null);
           }}
           onRetry={propose}
@@ -287,8 +287,8 @@ function ShotCard({
         </span>
         <span className="mr-auto pl-1.5">
           {shot.by && (
-            <span title={t("storyboard.ai.badgeTitle", { by: shot.by === "sample" ? "Nonpaper" : shot.by.replace(/^ollama:/, "") })} className="rounded bg-desk-deep px-1.5 py-0.5 text-[11px] text-graphite">
-              {t("storyboard.ai.badge")}
+            <span title={shot.by === "sample" ? undefined : t("storyboard.ai.badgeTitle", { by: shot.by.replace(/^ollama:/, "") })} className="rounded bg-desk-deep px-1.5 py-0.5 text-[11px] text-graphite">
+              {t(shot.by === "sample" ? "storyboard.ai.rulesBadge" : "storyboard.ai.badge")}
             </span>
           )}
         </span>

@@ -4,7 +4,7 @@ import { ImagePlus, LoaderCircle, Sparkles, Trash2 } from "lucide-react";
 import { Segmented } from "./SettingsDialog";
 import { isbnValid } from "../publish/package";
 import { coverDefault, swatches, type CoverDesign } from "../cover/design";
-import { coverGeometry, type CoverGeometry } from "../cover/spec";
+import { coverGeometry, validIngramSpine, type CoverGeometry } from "../cover/spec";
 import { drawSpread, ebookCoverBlob, loadImage, printCoverPdf, printDpi } from "../cover/render";
 import { artProviders, makeArt, type ArtProvider } from "../ai/coverArt";
 import { errorKind } from "../ai/research";
@@ -45,6 +45,8 @@ const Label = ({ children }: { children: React.ReactNode }) => <p className="mb-
 export function CoverPanel({ title, author, cover, onCover, settings, bookPages, isbn, onLog, onSetup }: Props) {
   const { t } = useTranslation();
   const d = cover ?? coverDefault;
+  const needsIngramSpine = d.platform === "ingram" && !validIngramSpine(d.ingramSpine);
+  const [spineInput, setSpineInput] = useState<string | null>(null);
   const set = (patch: Partial<CoverDesign>) => onCover({ ...d, ...patch });
   const printIsbn = isbn && isbnValid(isbn) ? isbn : undefined;
   const text = useMemo(() => ({ title, author, isbn: printIsbn }), [title, author, printIsbn]);
@@ -149,7 +151,7 @@ export function CoverPanel({ title, author, cover, onCover, settings, bookPages,
 
   const saveEbook = async () => download(await ebookCoverBlob(d, text), fileName(`${title} – ${t("cover.ebookFile")}`, "jpg"));
   const savePrint = async () => {
-    if (!geometry) return;
+    if (!geometry || needsIngramSpine) return;
     const bytes = await printCoverPdf(d, text, geometry, { cmyk: d.platform === "ingram" });
     await download(new Blob([bytes as BlobPart], { type: "application/pdf" }), fileName(`${title} – ${t("cover.printFile")}`, "pdf"));
   };
@@ -334,11 +336,14 @@ export function CoverPanel({ title, author, cover, onCover, settings, bookPages,
                 {t("cover.ingramSpine")}
                 <input
                   inputMode="decimal"
-                  value={d.ingramSpine ?? ""}
+                  value={spineInput ?? d.ingramSpine ?? ""}
                   onChange={(e) => {
-                    const n = Number(e.target.value.replace(",", "."));
-                    set({ ingramSpine: e.target.value && Number.isFinite(n) ? n : undefined });
+                    const input = e.target.value;
+                    setSpineInput(input);
+                    const width = Number(input.replace(",", "."));
+                    set({ ingramSpine: validIngramSpine(width) ? width : undefined });
                   }}
+                  onBlur={() => setSpineInput(null)}
                   className="w-20 rounded-md border border-rule bg-paper px-2 py-0.5 text-right tabular-nums focus:border-pencil-blue focus:outline-none"
                 />
                 mm
@@ -394,10 +399,10 @@ export function CoverPanel({ title, author, cover, onCover, settings, bookPages,
             <button type="button" onClick={saveEbook} className="rounded-md bg-ink px-3 py-1.5 text-[13.5px] font-medium text-paper">
               {t("cover.saveEbook")}
             </button>
-            <button type="button" disabled={!geometry} onClick={savePrint} className="rounded-md px-3 py-1.5 text-[13.5px] shadow-[0_0_0_1px_var(--color-rule)] hover:bg-desk-deep disabled:opacity-40">
+            <button type="button" disabled={!geometry || needsIngramSpine} onClick={savePrint} className="rounded-md px-3 py-1.5 text-[13.5px] shadow-[0_0_0_1px_var(--color-rule)] hover:bg-desk-deep disabled:opacity-40">
               {t("cover.savePrint")}
             </button>
-            <p className="text-[12px] leading-snug text-graphite">{t(d.platform === "ingram" ? "cover.printNoteCmyk" : "cover.printNote")}</p>
+            <p className="text-[12px] leading-snug text-graphite">{t(needsIngramSpine ? "cover.ingramPreview" : d.platform === "ingram" ? "cover.printNoteCmyk" : "cover.printNote")}</p>
           </div>
         </div>
       </div>

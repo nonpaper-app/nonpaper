@@ -521,7 +521,8 @@
       "wordpressHint": "In WordPress: Utenti › Profilo › Password per applicazioni. Dal browser WordPress spesso blocca la chiamata: funziona nell'app desktop.",
       "ghostHint": "In Ghost: Impostazioni › Integrazioni › Aggiungi integrazione personalizzata, poi copia la Admin API key. Funziona nell'app desktop.",
       "mastodonHint": "Sul tuo server Mastodon: Preferenze › Sviluppo › Nuova applicazione, con il permesso write:statuses; copia il token di accesso.",
-      "blueskyHint": "In Bluesky: Impostazioni › Privacy e sicurezza › Password per app. Non usare la password del tuo account."
+      "blueskyHint": "In Bluesky: Impostazioni › Privacy e sicurezza › Password per app. Non usare la password del tuo account.",
+      "manualHint": "Trovi Medium e Substack in Il libro › Pubblica. Puoi copiare il testo e aprire il sito senza configurare un account in Nonpaper."
     },
     "sync": {
       "intro": "Sincronizzazione: metti il progetto .non in una cartella condivisa (iCloud Drive, Dropbox, Syncthing…) e aprilo da ogni dispositivo. Nonpaper legge le modifiche arrivate dagli altri e, se lo stesso testo cambia in due posti, tiene entrambe le versioni.",
@@ -545,12 +546,13 @@
     "zoomOut": "Rimpicciolisci",
     "citation": "{{title}}, p. {{page}}",
     "ask": "Chiedi al PDF",
-    "askIntro": "Un agent legge «{{title}}» e risponde citando le pagine. Non scrive nel tuo testo.",
+    "askIntro": "Nonpaper cerca passaggi pertinenti in «{{title}}». Il modello locale risponde a partire dagli estratti e indica le pagine.",
     "askPlaceholder": "Es. Quando passava l'ultimo tram?",
     "askButton": "Chiedi",
-    "askNone": "Non ho trovato passaggi vicini alla domanda.",
+    "askNone": "Non ho trovato una risposta nei passaggi selezionati.",
     "goToPage": "Vai a pagina {{page}}",
-    "askSimulated": "Prototipo: qui il passaggio è trovato con la ricerca locale. Nella versione vera risponde l'agent che scegli, con la tua chiave API o con Ollama sul tuo computer."
+    "askNoText": "Nel PDF non c’è testo selezionabile.",
+    "askError": "Il modello locale non ha restituito una risposta leggibile. Riprova o scegli un altro modello in Impostazioni."
   },
   "aiPlan": {
     "badge": "Con AI"
@@ -579,13 +581,11 @@
     "more_one": "…e un altro paragrafo",
     "more_other": "…e altri {{count}} paragrafi",
     "attach": "Allega il PDF originale ai Materiali",
-    "ai": "Ricostruzione con AI",
-    "aiHint": "Un agent AI rilegge l'impaginazione e corregge titoli, dialoghi e note. Usa la tua chiave API (Impostazioni › Agent AI) o Ollama in locale.",
     "cancel": "Annulla",
     "confirm_one": "Importa {{count}} scena",
     "confirm_other": "Importa {{count}} scene",
     "scanned": "Questo PDF sembra una scansione: le pagine sono immagini e non contengono testo da importare.",
-    "ocr": "Per riconoscere il testo delle scansioni (OCR) serve un agent AI: aggiungi la tua chiave in Impostazioni › Agent AI, oppure usa Ollama in locale.",
+    "ocr": "Prima di importarlo come manoscritto, usa uno strumento OCR per creare un PDF con testo selezionabile.",
     "documentError": "Non riesco a leggere questo file. Se è un vecchio .doc, aprilo in Word e salvalo come .docx; da Pages usa File › Esporta › Word.",
     "doc": {
       "styled": "Capitoli e scene presi dai titoli del documento.",
@@ -613,8 +613,6 @@
     "catalog": {
       "writer": "Correttore e consulente",
       "writerHint": "Bozze, consigli e domande sui PDF. Consigliato con 16 GB di memoria o più",
-      "ocr": "Lettore di scansioni",
-      "ocrHint": "Riconosce il testo dei PDF scansionati e delle foto di pagine",
       "light": "Versione leggera",
       "lightHint": "Per computer con 8 GB: più veloce, meno preciso"
     },
@@ -631,7 +629,6 @@
       "proof": "Correttore di bozze",
       "advisor": "Consulente",
       "pdf": "Chiedi al PDF",
-      "ocr": "Scansioni (OCR)",
       "storyboard": "Storyboard"
     },
     "none": "Nessun modello",
@@ -900,7 +897,8 @@
       "badge": "Proposta AI",
       "badgeTitle": "Proposta da {{by}}, poi tenuta da te",
       "logged_one": "{{count}} inquadratura",
-      "logged_other": "{{count}} inquadrature"
+      "logged_other": "{{count}} inquadrature",
+      "rulesBadge": "Da regole di inquadratura"
     }
   },
   "export": {
@@ -1616,7 +1614,7 @@
       "color": "A colori"
     },
     "ingramSpine": "Dorso dal calcolatore di IngramSpark",
-    "ingramHint": "IngramSpark non pubblica lo spessore della carta: copia la larghezza del dorso dal suo calcolatore. Senza, usiamo quella di KDP.",
+    "ingramHint": "Inserisci lo spessore del dorso in millimetri dal calcolatore di IngramSpark.",
     "measures": "{{pages}} pagine nel formato {{trim}} mm (Esporta › PDF): dorso {{spine}} mm, copertina intera {{size}} mm con 3,2 mm di abbondanza.",
     "noSpineText": "Troppo poche pagine per scrivere sul dorso.",
     "measuring": "Conto le pagine del libro…",
@@ -1653,7 +1651,8 @@
     },
     "barcodeNeedsIsbn": "Per disegnarlo serve l'ISBN del cartaceo, in Il libro › Pubblica.",
     "barcodeKdp": "Su KDP, al caricamento, indica che la copertina ha già il codice a barre.",
-    "printNoteCmyk": "Per IngramSpark il PDF è un PDF/X-1a in CMYK (inchiostro totale entro il 240%), con abbondanza e misure esatte. I colori sono convertiti senza profilo ICC: per i colori esatti ordina una copia di prova."
+    "printNoteCmyk": "Per IngramSpark il PDF è un PDF/X-1a in CMYK (inchiostro totale entro il 240%), con abbondanza e misure esatte. I colori sono convertiti senza profilo ICC: per i colori esatti ordina una copia di prova.",
+    "ingramPreview": "L’anteprima usa un dorso stimato. Per salvare il PDF inserisci la misura di IngramSpark."
   },
   "publish": {
     "title": "Pubblica",
@@ -1695,7 +1694,8 @@
       "isbn": "L'ISBN {{isbn}} non è valido: controlla le cifre.",
       "manuscriptLayout": "Gli interni sono impaginati come manoscritto (A4 o Letter). Per un libro scegli un formato da libro in Esporta › PDF, per esempio 14 × 21.",
       "ingramIsbn": "IngramSpark vuole un ISBN tuo per il cartaceo.",
-      "noCover": "Non hai ancora fatto la copertina: verrà usata una copertina solo testo."
+      "noCover": "Non hai ancora fatto la copertina: verrà usata una copertina solo testo.",
+      "ingramSpine": "Inserisci la misura del dorso di IngramSpark in Il libro › Copertina per preparare il pacchetto."
     },
     "makeCover": "Fai la copertina",
     "package": "Prepara il pacchetto",
@@ -1776,7 +1776,6 @@
   },
   "share": {
     "title": "Condividi un estratto o un annuncio",
-    "none": "Collega il tuo blog o un account social per condividere da qui un estratto o un annuncio.",
     "setup": "Impostazioni › Collegamenti",
     "heading": "Titolo del post",
     "text": "Testo da condividere",
@@ -1790,7 +1789,14 @@
     "drafted": "Bozza creata su {{name}}.",
     "posted": "Pubblicato su {{name}}.",
     "open": "Apri",
-    "missing": "Manca qualcosa nelle impostazioni di questo account (Impostazioni › Collegamenti)."
+    "missing": "Manca qualcosa nelle impostazioni di questo account (Impostazioni › Collegamenti).",
+    "mediumHint": "Incolla il titolo e il testo nell’editor di Medium, poi pubblica dal sito.",
+    "substackHint": "Su Substack apri il pannello della tua pubblicazione e scegli Crea › Articolo. Incolla il titolo e il testo nell’editor.",
+    "copied": "Titolo e testo copiati.",
+    "copy": "Copia titolo e testo",
+    "openPlatform": "Apri {{name}}",
+    "copyFailed": "Non riesco a copiare negli appunti. Puoi selezionare e copiare il testo a mano.",
+    "openFailed": "Non riesco ad aprire il collegamento."
   },
   "sync": {
     "updated": "Aggiornato con le modifiche fatte su un altro dispositivo.",

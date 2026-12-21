@@ -229,12 +229,21 @@ async function viaBrowser(action: BridgeAction, lang: string): Promise<BridgeRes
   const { listen } = await import("@tauri-apps/api/event");
   const { openUrl } = await import("@tauri-apps/plugin-opener");
   const state = crypto.randomUUID();
-  const reply = new Promise<string>((resolve) => {
-    void listen<string>("bridge-reply", (e) => resolve(e.payload)).then((un) => reply.finally(un));
-  });
-  const port = await invoke<number>("bridge_listen");
-  await openUrl(bridgeUrl(action, port, state, lang));
-  return readBridgeReply(await reply, state);
+  let unlisten: (() => void) | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    let resolveReply!: (value: string) => void;
+    let rejectReply!: (reason: Error) => void;
+    const reply = new Promise<string>((resolve, reject) => { resolveReply = resolve; rejectReply = reject; });
+    unlisten = await listen<string>("bridge-reply", (e) => resolveReply(e.payload));
+    timer = setTimeout(() => rejectReply(new Error("Google sign-in timed out. Try again.")), 10 * 60_000);
+    const port = await invoke<number>("bridge_listen");
+    await openUrl(bridgeUrl(action, port, state, lang));
+    return readBridgeReply(await reply, state);
+  } finally {
+    if (timer) clearTimeout(timer);
+    unlisten?.();
+  }
 }
 
 /** A document picked in Google Drive, ready for the import dialog. Null if the writer gave up. */

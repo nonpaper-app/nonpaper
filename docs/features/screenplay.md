@@ -43,7 +43,7 @@ Many writers cannot draw. The AI helps with the picture, never with the words, a
 2. **Editable sketches.** For each shot (done: a small set of marks, figure, bust, line, rect, circle and arrow in the 160 × 90 frame, `src/storyboard/sketch.ts`, turned into ordinary pencil strokes) and, still to do, for drawings in novels ("the floor plan of the tobacconist's with the counter and the back room"), the AI answers with Excalidraw elements: boxes, lines, stick figures, arrows for movement, labels. The result is a rough board the writer moves, fixes and draws over, not a finished picture. A language model is enough, so it also works locally with Ollama.
 3. **Reference images** (done 12 December 2026, Research › Reference picture, `src/components/ReferencePanel.tsx`). For mood, light and place, the image model chosen in Settings › Images (the same as for covers: OpenAI, Gemini, FLUX or Draw Things on the computer) makes a landscape picture from the writer's description, with no lettering. It is a proposal: kept, it goes to Research as a picture marked "made by <model> as a reference, not the author's work" (`aiBy` on the binder node, saved with the project), never into the text or a board. Logged as the sketch artist's work.
 
-Every proposal is logged like the other AI roles (what, which agent, kept or not).
+Model proposals are logged like the other AI roles (what, which agent, kept or not). Shots made by the built-in framing rules keep their own badge in the storyboard and stay out of the AI log.
 
 ## Bridges to other creative tools (planned)
 

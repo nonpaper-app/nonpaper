@@ -120,7 +120,7 @@ import { isbnValid } from "./publish/package";
 import { ZoteroPanel } from "./components/ZoteroPanel";
 import { ReferencePanel } from "./components/ReferencePanel";
 import type { ZoteroItem } from "./integrations/zotero";
-import type { FileKind } from "./publish/package";
+import type { FileKind, Store } from "./publish/package";
 import type { Shot } from "./storyboard/types";
 import {
   announce,
@@ -2162,7 +2162,7 @@ export default function App() {
     return { pages, trim: { width: layout.page.width, height: layout.page.height } };
   };
   /** The files a store asks for, built from the latest text, the saved layouts and the cover. */
-  const bookFile = async (kind: FileKind): Promise<Uint8Array> => {
+  const bookFile = async (kind: FileKind, store?: Store): Promise<Uint8Array> => {
     const src = exportSource();
     const lng = src.language;
     const nf = new Intl.NumberFormat(lng);
@@ -2189,10 +2189,12 @@ export default function App() {
     }
     if (kind === "coverPdf") {
       const { printCoverPdf } = await import("./cover/render");
-      const { coverGeometry } = await import("./cover/spec");
+      const { coverGeometry, validIngramSpine } = await import("./cover/spec");
+      const platform = store && store !== "ebook" ? store : design.platform;
+      if (platform === "ingram" && !validIngramSpine(design.ingramSpine)) throw new Error("An IngramSpark cover needs a measured spine width");
       const book = await bookPages();
-      return printCoverPdf(design, text, coverGeometry({ platform: design.platform, trim: book.trim, pages: book.pages, paper: design.paper, ingramSpine: design.ingramSpine }), {
-        cmyk: design.platform === "ingram",
+      return printCoverPdf({ ...design, platform }, text, coverGeometry({ platform, trim: book.trim, pages: book.pages, paper: design.paper, ingramSpine: design.ingramSpine }), {
+        cmyk: platform === "ingram",
       });
     }
     const layout = settings.printLayout ?? presets[settings.manuscriptLanguage === "it" ? "cartella" : "shunn"];
@@ -2740,6 +2742,10 @@ export default function App() {
               node={node}
               highlights={highlights[node.id] ?? []}
               onHighlight={(h) => addHighlight(node, h)}
+              ollamaUrl={settings.ollamaUrl}
+              model={settings.localModels.pdf}
+              onSetupAi={() => { setSettingsSection("local"); setSettingsOpen(true); }}
+              onAnswer={(question, by) => logAi({ role: "researcher", by, about: node.id, what: question.slice(0, 80), outcome: "proposed" })}
             />
           )}
           {view === "media" && node && node.mime !== "application/pdf" && (

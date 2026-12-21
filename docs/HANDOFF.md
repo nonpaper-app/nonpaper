@@ -2,7 +2,7 @@
 
 State of the work for the next agent session (Claude Code, OpenCode or others). Read `AGENTS.md` first: its rules are not repeated here. Update this file at the end of every session; delete the sections that are done.
 
-Last updated: 16 December 2026.
+Last updated: 21 December 2026.
 
 - OpenRouter is available as a Research agent with price-sorted provider routing, prompt/output rate ceilings and a short output cap. Prompt caching is automatic only where the chosen model/provider supports it. The model ID is editable because availability and pricing change.
 
@@ -71,6 +71,21 @@ Why the desktop app needs a bridge: Google signs in only from web origins regist
 
 - `pnpm typecheck` passes; the 3 connector tests pass; `cargo check` passes; `node site/build.mjs` builds the four legal pages.
 - In the browser (`pnpm dev`, localhost:5199): the menu item appears, clicking it opens Google's sign-in popup ("Apro Google Drive…" in the status bar). **The sign-in itself was not finished**: it needs the owner's click on Google's consent screen.
+
+### Follow-up on 21 December 2026
+
+- The Google desktop bridge now times out after ten minutes and removes its event listener if the browser reply never arrives. Use the registered `http://localhost:5199/` origin for the next OAuth check. The owner previously verified import on the web. Export and the desktop round trip still need a real account check.
+- WordPress sharing now retries through `?rest_route=/wp/v2/posts` when `/wp-json/` returns 404 on a site using plain permalinks. The route was checked against a temporary local WordPress instance; Ghost 6 accepted a draft through the Admin API using the app's `v5.0` request header. Hosted WordPress and Ghost accounts remain unchecked.
+- The desktop opener allowlist includes Medium and Substack. The site guide and home feature list mention both manual destinations.
+- `pnpm typecheck` passes; `pnpm test` passes (353 tests); `node site/build.mjs` builds the bilingual site.
+
+### Interface follow-up
+
+- Ask the PDF sends relevant excerpts to the assigned Ollama model and links to the original pages. Answers without valid excerpt references are withheld. The scan dialog explains how to prepare a PDF with OCR before importing it. The unused OCR assignment and AI reconstruction label were removed.
+- Manual sharing for Medium and Substack is available in Book › Publish without filling in a dummy profile. The Copy and Open buttons are separate.
+- The selected store controls the full cover in the ZIP. IngramSpark needs the measured spine width before the package or standalone print cover can be saved.
+- Storyboard suggestions made with built-in framing rules display their own badge. Older entries made by those rules are also left out of the displayed AI log and authorship statement.
+- The PDF answer path was exercised with the installed `gemma4:12b` model on synthetic page text. It answered in Italian and cited page 3 after a blank first page. Typecheck and all 354 tests pass.
 
 ### To do, in order
 

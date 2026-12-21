@@ -55,19 +55,20 @@ Book › Publish (`src/publish/`, `src/components/PublishPanel.tsx`).
 | Store | Files |
 |---|---|
 | Amazon KDP | EPUB, ebook cover JPG, interior PDF, full cover PDF |
-| IngramSpark | the same; it asks for PDF/X in CMYK, which we do not make yet: the README says so |
+| IngramSpark | EPUB, ebook cover JPG, plain interior PDF with embedded fonts, full cover PDF/X-1a in CMYK |
 | Lulu | interior PDF, full cover PDF |
 | Other ebook stores (Draft2Digital, StreetLib, Kobo, Google Play, Apple) | EPUB, ebook cover JPG |
 
-Before packing, the panel checks what a store would refuse: missing author or description, more than 7 keywords on KDP, an ISBN with a wrong check digit, an interior still laid out as a manuscript (A4/Letter), IngramSpark without the writer's own ISBN, no cover yet. Store details are saved with the project (`settings.publish`). The description is the writer's; if empty, the back-cover text.
+Before packing, the panel checks the author and description, the KDP keyword limit, the ISBN, the interior layout and the cover. The store selected in Publish sets the full cover's geometry and color mode. IngramSpark requires the measured spine width before the package or standalone print cover can be saved. The cover preview uses an estimate until the user enters the measurement. Store details are saved with the project (`settings.publish`). The description comes from the writer or, when left empty, from the back cover.
 
 **Blogs and social** (done 12 December 2026, `src/integrations/posting.ts`, Book › Publish › Share). The writer's own text (an excerpt, an announcement; it starts from the store description or the back cover, never from the AI):
 - **WordPress**: a *draft* through the REST API (`/wp-json/wp/v2/posts`), with an application password.
 - **Ghost**: a *draft* through the Admin API, with a custom integration's Admin API key signed into a 5-minute HS256 token (`aud: /admin/`, `Accept-Version: v5.0`).
+- **Medium and Substack**: Book › Publish offers separate buttons to copy the title and text and open the platform. The writer pastes, reviews and publishes there. These options work without account details in Nonpaper.
 - **Mastodon**: a public post (`/api/v1/statuses`, token with `write:statuses`), 500 characters.
 - **Bluesky**: a post through the AT Protocol (`createSession` with an app password, then `createRecord`), 300 graphemes, links marked as facets in UTF-8 bytes.
 
-Blogs only get drafts, published by the writer from their site; social posts go out at once, so the button asks to confirm. WordPress and Ghost often refuse browser calls (CORS): they work in the desktop app, whose HTTP plugin may now reach any https address, since blogs and Mastodon servers are the writer's own. Tested against the documented request shapes (the Ghost token is checked with Node's HMAC); not yet against live accounts. Substack, Medium, Instagram and X are closed, paid or deprecated.
+WordPress and Ghost only get drafts, published by the writer from their site; social posts go out at once, so the button asks to confirm. WordPress and Ghost often refuse browser calls (CORS): they work in the desktop app, whose HTTP plugin may now reach any https address, since blogs and Mastodon servers are the writer's own. WordPress supports both pretty `/wp-json/` URLs and the `rest_route` fallback used when permalinks are plain. The API calls have been exercised against local WordPress and Ghost instances; live hosted accounts still need a check. Medium and Substack use the manual handoff above. Instagram and X are closed, paid or deprecated.
 
 ## Connections: Kindle, Calibre, Zotero (12 December 2026)
 

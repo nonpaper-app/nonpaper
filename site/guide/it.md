@@ -114,6 +114,7 @@ Le viste in alto:
 - **Note vocali.** Apri la Bacheca di un capitolo e scegli **Schede**. Sotto le scene premi **Registra o importa una nota vocale**, poi **Ferma e tieni**, oppure scegli **Importa un file audio**. Puoi riascoltare l’audio e aggiungere un appunto. Se hai configurato **Qwen3-ASR sul computer** in **Impostazioni → Dettatura**, puoi scegliere **Trascrivi** sulle note vocali che non hanno ancora testo.
 - **Video.** Sulla stessa bacheca, scegli **Aggiungi un video** e seleziona un file o incolla un link da YouTube, Vimeo o Google Drive. Su Drive, il file deve essere condiviso con chi ha il link. Puoi aggiungere file video anche ai Materiali e tenerli a vista mentre scrivi.
 - **Evidenziazioni nei PDF.** Apri un PDF nei Materiali, seleziona un brano e scegli **Evidenzia e cita**. La citazione e il suo numero di pagina compaiono in una nuova nota sotto il PDF.
+- **Chiedi al PDF.** Con Ollama avviato, fai una domanda su un PDF con testo selezionabile. Nonpaper passa i brani pertinenti al modello locale e collega la risposta alle pagine citate. Scegli il modello in **Impostazioni → AI locale**.
 
 ## Luoghi e mappe
 
@@ -178,7 +179,7 @@ Dalla stessa finestra esci anche voce per voce: un file per ogni testo, la scale
 
 Per condividere il testo e farlo commentare, scegli il formato Word e premi **Apri in Google Docs**: crea una copia nel tuo Google Drive.
 
-**Il libro** prepara l'edizione: impaginazione per la stampa, copertina con dorso e codice a barre ISBN, e i file per Amazon KDP, IngramSpark, Lulu e gli store di ebook. Puoi mandare l'EPUB al Kindle, aggiungerlo a Calibre, o pubblicare un estratto sul tuo blog (WordPress, Ghost) e sui social (Mastodon, Bluesky).
+**Il libro** prepara l'edizione: impaginazione per la stampa, copertina con dorso e codice a barre ISBN, e i file per Amazon KDP, IngramSpark, Lulu e gli store di ebook. Puoi mandare l'EPUB al Kindle, aggiungerlo a Calibre, o condividere un estratto su WordPress, Ghost, Mastodon e Bluesky. Per Medium e Substack usa i pulsanti per copiare titolo e testo e aprire il sito. Su Substack crea un articolo dal pannello della tua pubblicazione. Incolla e pubblica dal sito.
 
 ## Su più computer
 

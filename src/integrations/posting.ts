@@ -9,6 +9,7 @@ import { HttpError } from "../ai/research";
  */
 
 export type Destination = "wordpress" | "ghost" | "mastodon" | "bluesky";
+export const manualLinks = { medium: "https://medium.com/new-story", substack: "https://substack.com/home" } as const;
 
 export interface PostingSettings {
   /** https://example.com — the site's address. */
@@ -63,12 +64,20 @@ export class MissingSetup extends Error {}
 async function toWordPress(p: Post, s: PostingSettings, secret: string): Promise<Posted> {
   if (!s.wordpressSite.trim() || !s.wordpressUser.trim() || !secret) throw new MissingSetup();
   const auth = btoa(unescape(encodeURIComponent(`${s.wordpressUser.trim()}:${secret.replace(/\s+/g, "")}`)));
-  const data = await send(`${site(s.wordpressSite)}/wp-json/wp/v2/posts`, {
+  const init: RequestInit = {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Basic ${auth}` },
     credentials: "omit",
     body: JSON.stringify({ title: p.title, content: toHtml(p.text), status: "draft" }),
-  });
+  };
+  let data: any;
+  try {
+    data = await send(`${site(s.wordpressSite)}/wp-json/wp/v2/posts`, init);
+  } catch (e) {
+    // WordPress sites using plain permalinks expose the REST API through rest_route instead.
+    if (!(e instanceof HttpError) || e.status !== 404) throw e;
+    data = await send(`${site(s.wordpressSite)}/?rest_route=${encodeURIComponent("/wp/v2/posts")}`, init);
+  }
   return { draft: true, url: data.id ? `${site(s.wordpressSite)}/wp-admin/post.php?post=${data.id}&action=edit` : data.link };
 }
 

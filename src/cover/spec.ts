@@ -51,6 +51,8 @@ const kdpCaliper: Record<PaperStock, number> = { white: 0.002252, cream: 0.0025,
 /** Printers count sheets in pairs: an odd page count is rounded up. */
 export const evenPages = (pages: number) => Math.max(2, Math.ceil(pages / 2) * 2);
 
+export const validIngramSpine = (width?: number): width is number => width !== undefined && Number.isFinite(width) && width > 0;
+
 /**
  * Spine width in millimetres. IngramSpark publishes no per-page thickness: the writer copies the
  * width from IngramSpark's spine calculator (`ingramSpine`); without it, KDP's figure is a placeholder.
@@ -58,7 +60,7 @@ export const evenPages = (pages: number) => Math.max(2, Math.ceil(pages / 2) * 2
 export function spineWidth(platform: Platform, pages: number, paper: PaperStock, ingramSpine?: number): number {
   const n = evenPages(pages);
   if (platform === "lulu") return (n / 444 + 0.06) * IN;
-  if (platform === "ingram" && ingramSpine && ingramSpine > 0) return ingramSpine;
+  if (platform === "ingram" && validIngramSpine(ingramSpine)) return ingramSpine;
   return n * kdpCaliper[paper] * IN;
 }
 

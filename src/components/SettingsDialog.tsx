@@ -623,7 +623,7 @@ function LinksSection({ settings, onChange }: { settings: Settings; onChange: (p
 /** Blog and social accounts, for sharing excerpts from Book › Publish. */
 function PostingFields({ settings, onChange, input }: { settings: Settings; onChange: (patch: Partial<Settings>) => void; input: string }) {
   const { t } = useTranslation();
-  const p = settings.posting ?? postingDefault;
+  const p = { ...postingDefault, ...settings.posting };
   const set = (patch: Partial<typeof p>) => onChange({ posting: { ...p, ...patch } });
   const secret = (id: string, label: string) => (
     <input
@@ -667,6 +667,7 @@ function PostingFields({ settings, onChange, input }: { settings: Settings; onCh
           {secret("bluesky", t("settings.posting.appPassword"))}
         </div>
       </Field>
+      <p className="mt-3 max-w-[60ch] text-[12.5px] text-graphite">{t("settings.posting.manualHint")}</p>
     </>
   );
 }

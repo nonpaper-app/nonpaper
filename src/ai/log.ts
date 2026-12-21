@@ -40,10 +40,14 @@ export interface AiSummary {
   last?: string;
 }
 
+/** Older projects may have logged storyboard suggestions made with the built-in rules. */
+export const isModelEvent = (e: AiEvent) => e.role !== "sketch" || e.by !== "sample";
+
 /** Counts the log for the authorship statement. An event that changed outcome later counts once, with its last outcome. */
 export function summarize(log: AiEvent[]): AiSummary {
   const s: AiSummary = { total: 0, byRole: {}, corrections: { proposed: 0, accepted: 0, rejected: 0, chars: 0 }, by: {} };
   for (const e of log) {
+    if (!isModelEvent(e)) continue;
     s.total++;
     s.byRole[e.role] = (s.byRole[e.role] ?? 0) + 1;
     s.by[e.by] = (s.by[e.by] ?? 0) + 1;

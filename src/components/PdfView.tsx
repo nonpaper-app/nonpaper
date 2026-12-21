@@ -6,6 +6,8 @@ import type { BinderNode } from "../data/sample";
 import { fold, loadPdf, pageTexts } from "../pdf/pdfjs";
 import { Menu } from "./Menu";
 import { AiPlanBadge } from "./AiPlanBadge";
+import { askPdf } from "../ai/pdf";
+import { NoLocalModelError } from "../ai/local";
 
 export interface Rect {
   x: number;
@@ -26,10 +28,14 @@ interface Props {
   node: BinderNode;
   highlights: PdfHighlight[];
   onHighlight: (h: Omit<PdfHighlight, "id">) => void;
+  ollamaUrl: string;
+  model?: string;
+  onSetupAi: () => void;
+  onAnswer: (question: string, model: string) => void;
 }
 
 /** A research PDF: read it, highlight it (each highlight becomes a note with its page), search it. */
-export function PdfView({ node, highlights, onHighlight }: Props) {
+export function PdfView({ node, highlights, onHighlight, ollamaUrl, model, onSetupAi, onAnswer }: Props) {
   const { t } = useTranslation();
   const scroller = useRef<HTMLDivElement>(null);
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
@@ -48,6 +54,7 @@ export function PdfView({ node, highlights, onHighlight }: Props) {
   useEffect(() => {
     let alive = true;
     setPdf(null);
+    setTexts([]);
     setError(false);
     loadPdf(node.src!)
       .then(async (doc) => {
@@ -59,7 +66,8 @@ export function PdfView({ node, highlights, onHighlight }: Props) {
         if (!alive) return;
         setSizes(s);
         setPdf(doc);
-        setTexts(await pageTexts(doc));
+        const pages = await pageTexts(doc);
+        if (alive) setTexts(pages);
       })
       .catch(() => alive && setError(true));
     return () => {
@@ -211,7 +219,7 @@ export function PdfView({ node, highlights, onHighlight }: Props) {
           }
         </Menu>
 
-        <AskPdf texts={texts} title={node.title} onGo={goTo} />
+        <AskPdf key={node.src} texts={texts} title={node.title} onGo={goTo} ollamaUrl={ollamaUrl} model={model} onSetupAi={onSetupAi} onAnswer={onAnswer} />
 
         <div className="flex items-center rounded-md bg-desk-deep p-0.5">
           <button type="button" onClick={() => setZoom((z) => Math.max(0.5, z - 0.15))} aria-label={t("pdf.zoomOut")} className="rounded p-1 hover:bg-paper">
@@ -361,33 +369,42 @@ function PdfPage({
   );
 }
 
-/** «Ask the PDF»: an agent (user's key or Ollama) reads the whole document and answers citing pages. */
-function AskPdf({ texts, title, onGo }: { texts: string[]; title: string; onGo: (page: number) => void }) {
-  const { t } = useTranslation();
+/** Ask a local model about excerpts selected from this PDF. */
+function AskPdf({ texts, title, onGo, ollamaUrl, model, onSetupAi, onAnswer }: {
+  texts: string[];
+  title: string;
+  onGo: (page: number) => void;
+  ollamaUrl: string;
+  model?: string;
+  onSetupAi: () => void;
+  onAnswer: (question: string, model: string) => void;
+}) {
+  const { t, i18n } = useTranslation();
   const [q, setQ] = useState("");
-  const [answer, setAnswer] = useState<{ page: number; excerpt: string } | null | "none">(null);
-  const [busy, setBusy] = useState(false);
+  const [state, setState] = useState<Awaited<ReturnType<typeof askPdf>> | "idle" | "busy" | "missing" | "error">("idle");
+  const request = useRef<AbortController | null>(null);
+  const hasText = useMemo(() => texts.some((page) => page.trim()), [texts]);
+  useEffect(() => () => request.current?.abort(), []);
 
-  // Prototype: we find the closest passage with a local keyword search.
-  const ask = () => {
-    const words = fold(q)
-      .split(/[^\p{L}\p{N}]+/u)
-      .filter((w) => w.length > 3);
-    if (!words.length) return;
-    setBusy(true);
-    setAnswer(null);
-    window.setTimeout(() => {
-      let best: { page: number; excerpt: string; score: number } | null = null;
-      texts.forEach((tx, i) => {
-        for (const sentence of tx.replace(/-\n/g, "").replace(/\n/g, " ").split(/(?<=[.!?»])\s+/)) {
-          const f = fold(sentence);
-          const score = words.filter((w) => f.includes(w)).length;
-          if (score && (!best || score > best.score)) best = { page: i + 1, excerpt: sentence.trim(), score };
-        }
-      });
-      setAnswer(best ?? "none");
-      setBusy(false);
-    }, 900);
+  const ask = async () => {
+    const question = q.trim();
+    if (!question || !hasText || request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setState("busy");
+    const timeout = window.setTimeout(() => controller.abort(new DOMException("PDF question timed out", "TimeoutError")), 180_000);
+    try {
+      const answer = await askPdf(question, texts, { lang: i18n.language, ollamaUrl, model, signal: controller.signal });
+      controller.signal.throwIfAborted();
+      setState(answer);
+      if (answer) onAnswer(question, answer.by);
+    } catch (e) {
+      if (controller.signal.aborted && controller.signal.reason?.name !== "TimeoutError") return;
+      setState(e instanceof NoLocalModelError ? "missing" : "error");
+    } finally {
+      window.clearTimeout(timeout);
+      request.current = null;
+    }
   };
 
   return (
@@ -403,16 +420,18 @@ function AskPdf({ texts, title, onGo }: { texts: string[]; title: string; onGo: 
       }
     >
       {() => (
-        <div className="w-80 p-1.5">
+        <div className="max-h-[55vh] w-80 overflow-y-auto p-1.5">
           <p className="mb-2 text-[12.5px] text-graphite">{t("pdf.askIntro", { title })}</p>
           <textarea
             role="menuitem"
             value={q}
+            maxLength={1000}
+            disabled={state === "busy"}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
-                ask();
+                void ask();
               }
             }}
             rows={2}
@@ -421,20 +440,39 @@ function AskPdf({ texts, title, onGo }: { texts: string[]; title: string; onGo: 
           />
           <button
             type="button"
-            onClick={ask}
-            disabled={busy || !q.trim()}
+            onClick={() => void ask()}
+            disabled={state === "busy" || !hasText || !q.trim()}
             className="mt-1.5 w-full rounded-md bg-pencil-blue px-3 py-1 text-[13px] font-medium text-paper disabled:opacity-40"
           >
-            {busy ? t("research.asking") : t("pdf.askButton")}
+            {state === "busy" ? t("research.asking") : t("pdf.askButton")}
           </button>
-          {answer === "none" && <p className="mt-2 text-[13px] text-graphite">{t("pdf.askNone")}</p>}
-          {answer && answer !== "none" && (
-            <div className="arrive mt-2.5 border-t border-rule pt-2">
-              <p className="text-[14px] leading-snug">{/^[«“"]/.test(answer.excerpt) ? answer.excerpt : `«${answer.excerpt}»`}</p>
-              <button type="button" onClick={() => onGo(answer.page)} className="mt-1 text-[12.5px] text-pencil-blue hover:underline">
-                {t("pdf.goToPage", { page: answer.page })}
-              </button>
-              <p className="mt-2 text-[11.5px] text-graphite">{t("pdf.askSimulated")}</p>
+          {state === "busy" && (
+            <button type="button" className="mt-1.5 w-full rounded-md px-3 py-1 text-[13px] hover:bg-desk-deep" onClick={() => {
+              request.current?.abort();
+              setState("idle");
+            }}>
+              {t("import.cancel")}
+            </button>
+          )}
+          {texts.length > 0 && !hasText && <p className="mt-2 text-[13px] text-graphite">{t("pdf.askNoText")}</p>}
+          {state === null && <p className="mt-2 text-[13px] text-graphite" role="status">{t("pdf.askNone")}</p>}
+          {state === "missing" && <p className="mt-2 text-[13px] text-graphite" role="status">
+            {t("research.noLocal")}{" "}<button type="button" onClick={onSetupAi} className="underline underline-offset-2">{t("research.setup")}</button>
+          </p>}
+          {state === "error" && <p className="mt-2 text-[13px] text-pencil-red" role="status">{t("pdf.askError")}</p>}
+          {state && typeof state === "object" && (
+            <div className="arrive mt-2.5 border-t border-rule pt-2" role="status">
+              <p className="text-[14px] leading-snug">{state.text}</p>
+              <ul className="mt-2 space-y-2">
+                {state.sources.map((source) => (
+                  <li key={source.id}>
+                    <button type="button" onClick={() => onGo(source.page)} className="text-[12.5px] text-pencil-blue hover:underline">
+                      {t("pdf.goToPage", { page: source.page })}
+                    </button>
+                    <p className="line-clamp-3 text-[12px] text-graphite">{source.text}</p>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
         </div>

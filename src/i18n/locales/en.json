@@ -521,7 +521,8 @@
       "wordpressHint": "In WordPress: Users › Profile › Application Passwords. WordPress often blocks calls from a browser: it works in the desktop app.",
       "ghostHint": "In Ghost: Settings › Integrations › Add custom integration, then copy the Admin API key. It works in the desktop app.",
       "mastodonHint": "On your Mastodon server: Preferences › Development › New application, with the write:statuses scope; copy the access token.",
-      "blueskyHint": "In Bluesky: Settings › Privacy and security › App passwords. Do not use your account password."
+      "blueskyHint": "In Bluesky: Settings › Privacy and security › App passwords. Do not use your account password.",
+      "manualHint": "Find Medium and Substack in Book › Publish. You can copy the text and open the site without setting up an account in Nonpaper."
     },
     "sync": {
       "intro": "Sync: put the .non project in a shared folder (iCloud Drive, Dropbox, Syncthing…) and open it on each device. Nonpaper reads the changes that arrive from the others and, if the same text changes in two places, keeps both versions.",
@@ -545,12 +546,13 @@
     "zoomOut": "Zoom out",
     "citation": "{{title}}, p. {{page}}",
     "ask": "Ask the PDF",
-    "askIntro": "An agent reads “{{title}}” and answers citing the pages. It never writes in your text.",
+    "askIntro": "Nonpaper finds relevant passages in “{{title}}”. The local model answers from those excerpts and cites the pages.",
     "askPlaceholder": "E.g. When did the last tram run?",
     "askButton": "Ask",
-    "askNone": "I found no passage close to the question.",
+    "askNone": "I found no answer in the selected passages.",
     "goToPage": "Go to page {{page}}",
-    "askSimulated": "Prototype: the passage here is found by local search. In the real version the agent you choose answers, with your own API key or with Ollama on your computer."
+    "askNoText": "This PDF has no selectable text.",
+    "askError": "The local model did not return a readable answer. Try again or choose another model in Settings."
   },
   "aiPlan": {
     "badge": "With AI"
@@ -579,13 +581,11 @@
     "more_one": "…and one more paragraph",
     "more_other": "…and {{count}} more paragraphs",
     "attach": "Attach the original PDF to Materials",
-    "ai": "AI reconstruction",
-    "aiHint": "An AI agent re-reads the layout and fixes headings, dialogue and footnotes. It uses your API key (Settings › AI agents) or Ollama locally.",
     "cancel": "Cancel",
     "confirm_one": "Import {{count}} scene",
     "confirm_other": "Import {{count}} scenes",
     "scanned": "This PDF looks like a scan: its pages are images and contain no text to import.",
-    "ocr": "Recognising the text of scans (OCR) needs an AI agent: add your key in Settings › AI agents, or use Ollama locally.",
+    "ocr": "Before importing it as a manuscript, use an OCR tool to create a PDF with selectable text.",
     "documentError": "I can't read this file. If it is an old .doc, open it in Word and save it as .docx; from Pages, use File › Export To › Word.",
     "doc": {
       "styled": "Chapters and scenes taken from the document's headings.",
@@ -613,8 +613,6 @@
     "catalog": {
       "writer": "Proofreader and advisor",
       "writerHint": "Proofs, advice and questions about PDFs. Recommended with 16 GB of memory or more",
-      "ocr": "Scan reader",
-      "ocrHint": "Recognises the text of scanned PDFs and photos of pages",
       "light": "Light version",
       "lightHint": "For computers with 8 GB: faster, less precise"
     },
@@ -631,7 +629,6 @@
       "proof": "Proofreader",
       "advisor": "Advisor",
       "pdf": "Ask the PDF",
-      "ocr": "Scans (OCR)",
       "storyboard": "Storyboard"
     },
     "none": "No model",
@@ -900,7 +897,8 @@
       "badge": "AI suggestion",
       "badgeTitle": "Suggested by {{by}}, then kept by you",
       "logged_one": "{{count}} shot",
-      "logged_other": "{{count}} shots"
+      "logged_other": "{{count}} shots",
+      "rulesBadge": "From framing rules"
     }
   },
   "export": {
@@ -1616,7 +1614,7 @@
       "color": "Colour"
     },
     "ingramSpine": "Spine from the IngramSpark calculator",
-    "ingramHint": "IngramSpark does not publish its paper thickness: copy the spine width from its calculator. Without it, KDP's is used.",
+    "ingramHint": "Enter the spine width in millimetres from the IngramSpark calculator.",
     "measures": "{{pages}} pages at {{trim}} mm (Export › PDF): spine {{spine}} mm, full cover {{size}} mm with 3.2 mm bleed.",
     "noSpineText": "Too few pages for text on the spine.",
     "measuring": "Counting the pages of the book…",
@@ -1653,7 +1651,8 @@
     },
     "barcodeNeedsIsbn": "To draw it, Nonpaper needs the print ISBN, in Book › Publish.",
     "barcodeKdp": "On KDP, when uploading, say that the cover already has a barcode.",
-    "printNoteCmyk": "For IngramSpark the PDF is a CMYK PDF/X-1a (total ink within 240%), with bleed and the exact size. Colours are converted without an ICC profile: order a proof copy for exact colours."
+    "printNoteCmyk": "For IngramSpark the PDF is a CMYK PDF/X-1a (total ink within 240%), with bleed and the exact size. Colours are converted without an ICC profile: order a proof copy for exact colours.",
+    "ingramPreview": "The preview uses an estimated spine. Enter the IngramSpark measurement to save the PDF."
   },
   "publish": {
     "title": "Publish",
@@ -1695,7 +1694,8 @@
       "isbn": "ISBN {{isbn}} is not valid: check the digits.",
       "manuscriptLayout": "The interior is laid out as a manuscript (A4 or Letter). For a book, choose a book size in Export › PDF, e.g. 6 × 9 in.",
       "ingramIsbn": "IngramSpark wants your own ISBN for print.",
-      "noCover": "You have not made the cover yet: a type-only cover will be used."
+      "noCover": "You have not made the cover yet: a type-only cover will be used.",
+      "ingramSpine": "Enter the IngramSpark spine measurement in Book › Cover to build the package."
     },
     "makeCover": "Make the cover",
     "package": "Prepare the package",
@@ -1776,7 +1776,6 @@
   },
   "share": {
     "title": "Share an excerpt or an announcement",
-    "none": "Connect your blog or a social account to share an excerpt or an announcement from here.",
     "setup": "Settings › Connections",
     "heading": "Post title",
     "text": "Text to share",
@@ -1790,7 +1789,14 @@
     "drafted": "Draft created on {{name}}.",
     "posted": "Posted on {{name}}.",
     "open": "Open",
-    "missing": "Something is missing in this account's settings (Settings › Connections)."
+    "missing": "Something is missing in this account's settings (Settings › Connections).",
+    "mediumHint": "Paste the title and text into the Medium editor, then publish on the site.",
+    "substackHint": "On Substack, open your publication’s dashboard and choose Create › Article. Paste the title and text into the editor.",
+    "copied": "Title and text copied.",
+    "copy": "Copy title and text",
+    "openPlatform": "Open {{name}}",
+    "copyFailed": "Clipboard access failed. You can select and copy the text by hand.",
+    "openFailed": "The link could not be opened."
   },
   "sync": {
     "updated": "Updated with changes made on another device.",

@@ -18,6 +18,19 @@ describe("sharing on blogs and social", () => {
     expect(r).toEqual({ draft: true, url: "https://blog.example/wp-admin/post.php?post=42&action=edit" });
   });
 
+  it("falls back to WordPress's REST route when plain permalinks make /wp-json unavailable", async () => {
+    const fetch = vi.fn()
+      .mockResolvedValueOnce(new Response("not found", { status: 404 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: 43, link: "https://blog.example/?p=43" })));
+    vi.stubGlobal("fetch", fetch);
+    const r = await share("wordpress", post, { ...postingDefault, wordpressSite: "https://blog.example", wordpressUser: "anna" }, "password");
+    expect(calls(fetch).map(([url]) => url)).toEqual([
+      "https://blog.example/wp-json/wp/v2/posts",
+      "https://blog.example/?rest_route=%2Fwp%2Fv2%2Fposts",
+    ]);
+    expect(r.url).toBe("https://blog.example/wp-admin/post.php?post=43&action=edit");
+  });
+
   it("signs Ghost's Admin API token with the hex secret", async () => {
     const secret = "a1b2c3d4e5f6a7b8a1b2c3d4e5f6a7b8a1b2c3d4e5f6a7b8a1b2c3d4e5f6a7b8";
     const token = await ghostToken(`keyid:${secret}`, 1_700_000_000);

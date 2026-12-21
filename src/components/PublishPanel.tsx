@@ -20,6 +20,7 @@ import { addToCalibre, openUrl, sendToKindle, type CalibreOutcome } from "../pub
 import { download, fileName } from "../export/source";
 import { isDesktop } from "../desktop/tauriFs";
 import type { CoverDesign } from "../cover/design";
+import { validIngramSpine } from "../cover/spec";
 import type { PrintLayout } from "../export/layout";
 
 interface Props {
@@ -30,7 +31,7 @@ interface Props {
   onInfo: (i: PublishInfo) => void;
   cover?: CoverDesign;
   printLayout?: PrintLayout;
-  build: (kind: FileKind) => Promise<Uint8Array>;
+  build: (kind: FileKind, store?: Store) => Promise<Uint8Array>;
   onCover: () => void;
   settings: Settings;
   onSetupLinks: () => void;
@@ -58,6 +59,7 @@ export function PublishPanel({ title, author, language, info, onInfo, cover, pri
   const keywords = keywordList(p.keywords);
   const files = storeFiles[store];
   const aiCover = cover?.art?.source === "ai";
+  const needsIngramSpine = store === "ingram" && !validIngramSpine(cover?.ingramSpine);
 
   // What is missing or wrong before uploading: the stores would refuse it, or the reader would see it.
   const checks: string[] = [];
@@ -68,6 +70,7 @@ export function PublishPanel({ title, author, language, info, onInfo, cover, pri
   if (p.isbnPrint && !isbnValid(p.isbnPrint)) checks.push(t("publish.checks.isbn", { isbn: p.isbnPrint }));
   if (files.includes("interior") && isManuscriptPage(printLayout)) checks.push(t("publish.checks.manuscriptLayout"));
   if (store === "ingram" && !p.isbnPrint) checks.push(t("publish.checks.ingramIsbn"));
+  if (needsIngramSpine) checks.push(t("publish.checks.ingramSpine"));
   if (!cover) checks.push(t("publish.checks.noCover"));
 
   const names: Record<FileKind, string> = {
@@ -109,7 +112,7 @@ export function PublishPanel({ title, author, language, info, onInfo, cover, pri
   const makePackage = () =>
     run("package", async () => {
       const built: Partial<Record<FileKind, Uint8Array>> = {};
-      for (const kind of files) built[kind] = await build(kind);
+      for (const kind of files) built[kind] = await build(kind, store);
       const readme = [
         t(`publish.readme.${store}`, { url: storeUrls[store] }),
         aiCover && store === "kdp" ? `\n${t("publish.readme.kdpAi")}` : "",
@@ -188,13 +191,13 @@ export function PublishPanel({ title, author, language, info, onInfo, cover, pri
               ))}
             </ul>
           )}
-          {!cover && (
+          {(!cover || needsIngramSpine) && (
             <button type="button" onClick={onCover} className="mt-2 text-[13px] underline underline-offset-2">
               {t("publish.makeCover")}
             </button>
           )}
           <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" disabled={!!busy} onClick={makePackage} className="inline-flex items-center gap-1.5 rounded-md bg-ink px-3 py-1.5 text-[13.5px] font-medium text-paper disabled:opacity-40">
+            <button type="button" disabled={!!busy || needsIngramSpine} onClick={makePackage} className="inline-flex items-center gap-1.5 rounded-md bg-ink px-3 py-1.5 text-[13.5px] font-medium text-paper disabled:opacity-40">
               {busy === "package" ? <LoaderCircle size={14} className="animate-spin" aria-hidden /> : <Package size={14} aria-hidden />}
               {t("publish.package")}
             </button>

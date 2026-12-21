@@ -200,6 +200,12 @@
           "url": "https://docs.google.com/*"
         },
         {
+          "url": "https://medium.com/*"
+        },
+        {
+          "url": "https://substack.com/*"
+        },
+        {
           "url": "dict://*"
         },
         {

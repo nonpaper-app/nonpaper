@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Archive, BookImage, BookUp, BookUser, Check, ChevronDown, FileBadge, LoaderCircle, Plus, Send, Trash2, Waves, X } from "lucide-react";
 import { CoverPanel } from "./CoverPanel";
 import { PublishPanel } from "./PublishPanel";
-import type { FileKind, PublishInfo } from "../publish/package";
+import type { FileKind, PublishInfo, Store } from "../publish/package";
 import type { PrintLayout } from "../export/layout";
 import type { CoverDesign } from "../cover/design";
 import type { Settings } from "../settings";
@@ -11,7 +11,7 @@ import { sceneStats } from "../text/pacing";
 import { checkContinuity, type Fact, type Issue } from "../ai/continuity";
 import { proposeCharacters, type CharacterProposal } from "../ai/characters";
 import { localModelFor } from "../ai/local";
-import { summarize, type AiEvent, type AiRole } from "../ai/log";
+import { isModelEvent, summarize, type AiEvent, type AiRole } from "../ai/log";
 import type { Submission, SubmissionStatus } from "../project/format";
 import { Menu } from "./Menu";
 
@@ -68,7 +68,7 @@ interface Props {
   publish?: PublishInfo;
   onPublish: (p: PublishInfo) => void;
   printLayout?: PrintLayout;
-  buildFile: (kind: FileKind) => Promise<Uint8Array>;
+  buildFile: (kind: FileKind, store?: Store) => Promise<Uint8Array>;
 }
 
 /** The whole book at once: what can only be seen from above, never by reading one scene. */
@@ -452,6 +452,7 @@ function Characters(p: Props) {
 function Log({ log, onCertificate }: { log: AiEvent[]; onCertificate: () => Promise<void> }) {
   const { t, i18n } = useTranslation();
   const s = summarize(log);
+  const events = log.filter(isModelEvent);
   const [making, setMaking] = useState(false);
   const df = new Intl.DateTimeFormat(i18n.language, { dateStyle: "short", timeStyle: "short" });
   return (
@@ -487,7 +488,7 @@ function Log({ log, onCertificate }: { log: AiEvent[]; onCertificate: () => Prom
         {making ? <LoaderCircle size={14} className="animate-spin" aria-hidden /> : <FileBadge size={14} aria-hidden />}
         {t("book.log.certificate")}
       </button>
-      {log.length === 0 ? (
+      {events.length === 0 ? (
         <p className="text-[16px] text-graphite italic">{t("book.log.empty")}</p>
       ) : (
         <table className="w-full text-[13px]">
@@ -500,7 +501,7 @@ function Log({ log, onCertificate }: { log: AiEvent[]; onCertificate: () => Prom
             </tr>
           </thead>
           <tbody>
-            {[...log].reverse().slice(0, 300).map((e) => (
+            {events.reverse().slice(0, 300).map((e) => (
               <tr key={e.id} className="border-b border-rule/60 align-top">
                 <td className="py-1.5 pr-3 whitespace-nowrap text-graphite tabular-nums">{df.format(new Date(e.at))}</td>
                 <td className="py-1.5 pr-3">

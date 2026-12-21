@@ -114,6 +114,7 @@ The views at the top:
 - **Voice notes.** Open a chapter’s Board and choose **Cards**. Below the scene cards, use **Record or import a voice note**, then **Stop and keep**, or choose **Import an audio file**. Play the recording and add a written note. With **Qwen3-ASR on this computer** set up under **Settings → Dictation**, choose **Transcribe** on a voice note whose text is still empty.
 - **Video.** On the same board, use **Add a video** and choose a file or paste a YouTube, Vimeo or Google Drive link. For Drive, the file must be shared with anyone who has the link. You can also add video files to Research and keep them in view while writing.
 - **PDF highlights.** Open a PDF in Research, select a passage and choose **Highlight and cite**. The quotation and its page number appear in a new note below the PDF.
+- **Ask the PDF.** With Ollama running, ask about a PDF with selectable text. Nonpaper passes relevant excerpts to your local model and links the answer to the pages it cites. Choose the model in **Settings → Local AI**.
 
 ## Places and maps
 
@@ -178,7 +179,7 @@ The same window also exports item by item: one file for each text, the outline a
 
 To share the text and get comments, choose the Word format and press **Open in Google Docs**: it makes a copy in your Google Drive.
 
-**The book** prepares the edition: layout for print, a cover with spine and ISBN barcode, and the files for Amazon KDP, IngramSpark, Lulu and the ebook stores. You can send the EPUB to your Kindle, add it to Calibre, or post an excerpt to your blog (WordPress, Ghost) and social accounts (Mastodon, Bluesky).
+**The book** prepares the edition: layout for print, a cover with spine and ISBN barcode, and the files for Amazon KDP, IngramSpark, Lulu and the ebook stores. You can send the EPUB to your Kindle, add it to Calibre, or share an excerpt on WordPress, Ghost, Mastodon and Bluesky. For Medium and Substack, use the buttons to copy the title and text and open the site. On Substack, start an article from your publication’s dashboard. Paste and publish on the site.
 
 ## On more than one computer
 

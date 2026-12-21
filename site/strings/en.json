@@ -531,6 +531,8 @@
           "Page layout for print",
           "Cover with spine and ISBN",
           "Files for KDP, IngramSpark and Lulu",
+          "Drafts for WordPress and Ghost",
+          "Copy excerpts for Medium and Substack",
           "Front and back matter",
           "Printing",
           "LaTeX, MultiMarkdown, OPML"

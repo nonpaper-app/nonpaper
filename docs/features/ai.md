@@ -6,10 +6,7 @@ The five roles are in [VISION](../VISION.md). This file is how they work. Code: 
 
 Decision (December 2026): **no subscription for now**. AI features use the API keys of the person using Nonpaper (Settings › AI agents) or Ollama locally, for free. A possible subscription will be evaluated later, without removing the option to use one's own keys or Ollama.
 
-Features that require an agent (blue «Con AI» / "With AI" label in the interface):
-- **Ask the PDF**: an agent reads the whole document and answers citing the pages (in the prototype: simulated local search);
-- **OCR of scans** (PDFs without text);
-- **AI reconstruction** of difficult manuscripts (complex layouts, dialogue, notes).
+**Ask the PDF** finds up to eight relevant excerpts in a Materials PDF with selectable text and sends them to the Ollama model assigned in Settings › Local AI. An answer must cite excerpts supplied to the model. The interface shows the original text of each cited excerpt and its page. Answers go into the AI log as research proposals.
 
 The rules still apply: the AI never writes into the text, and anyone using Ollama locally must be able to do everything for free.
 

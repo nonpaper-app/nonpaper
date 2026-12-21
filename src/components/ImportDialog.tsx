@@ -5,14 +5,12 @@ import {
   Folder,
   LoaderCircle,
   ScanText,
-  Sparkles,
   TriangleAlert,
   X,
 } from "lucide-react";
 import { loadPdf } from "../pdf/pdfjs";
 import { importManuscript, type ManuscriptImport } from "../pdf/manuscript";
 import type { DocumentImport } from "../import/structure";
-import { AiPlanBadge } from "./AiPlanBadge";
 
 interface Props {
   file: File | null;
@@ -157,10 +155,7 @@ export function ImportDialog({ file, onClose, onImport }: Props) {
           <div className="flex flex-1 flex-col items-center justify-center gap-3 px-10 text-center">
             <ScanText size={28} className="text-graphite" aria-hidden />
             <p className="max-w-[52ch] text-[15px]">{t("import.scanned")}</p>
-            <p className="flex items-center gap-2 text-[13px] text-pencil-blue">
-              <Sparkles size={14} aria-hidden />
-              {t("import.ocr")} <AiPlanBadge />
-            </p>
+            <p className="max-w-[52ch] text-[13px] text-graphite">{t("import.ocr")}</p>
           </div>
         )}
 
@@ -331,24 +326,15 @@ export function ImportDialog({ file, onClose, onImport }: Props) {
 
         <footer className="flex flex-wrap items-center gap-4 border-t border-rule px-6 py-3">
           {file && !documentFormat(file) && (
-            <>
-              <label className="flex items-center gap-2 text-[13px]">
-                <input
-                  type="checkbox"
-                  checked={attach}
-                  onChange={(e) => setAttach(e.target.checked)}
-                  className="accent-pencil-blue"
-                />
-                {t("import.attach")}
-              </label>
-              <span
-                className="flex items-center gap-1.5 text-[13px] text-graphite"
-                title={t("import.aiHint")}
-              >
-                <Sparkles size={14} className="text-pencil-blue" aria-hidden />
-                {t("import.ai")} <AiPlanBadge />
-              </span>
-            </>
+            <label className="flex items-center gap-2 text-[13px]">
+              <input
+                type="checkbox"
+                checked={attach}
+                onChange={(e) => setAttach(e.target.checked)}
+                className="accent-pencil-blue"
+              />
+              {t("import.attach")}
+            </label>
           )}
           <div className="ml-auto flex gap-2">
             <button
