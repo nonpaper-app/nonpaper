@@ -1959,7 +1959,7 @@
     "spaceBefore": "Spazio prima",
     "spaceAfter": "Spazio dopo",
     "indent": "Rientro prima riga",
-    "indentHint": "0 per nessun rientro. Il primo paragrafo di una scena non è mai rientrato, come nei libri.",
+    "indentHint": "Per il rientro dei romanzi stampati prova 1,5 con spazio dopo 0. Il primo paragrafo di una scena non è mai rientrato.",
     "inset": "Rientro dai margini",
     "builtin": {
       "body": "Testo",

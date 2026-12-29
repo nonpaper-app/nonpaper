@@ -207,12 +207,17 @@ html.theme-shift * {
   min-height: 60vh;
 }
 
+/* As in a word processor: Enter starts a paragraph with a little space and no indent.
+   Book indents are one setting away, in the Body text style (src/editor/styles.ts). */
 .manuscript .ProseMirror p {
-  margin: 0;
-  text-indent: 1.6em;
+  margin: 0 0 0.6em;
+  text-indent: 0;
+}
+.manuscript .ProseMirror :is(li, td, th) p {
+  margin-bottom: 0;
 }
 
-/* The first paragraph of a scene isn't indented, as in printed books. */
+/* With a book indent, the first paragraph of a scene still isn't indented, as in printed books. */
 .manuscript .ProseMirror p:first-child,
 .manuscript .ProseMirror hr + p {
   text-indent: 0;

@@ -1959,7 +1959,7 @@
     "spaceBefore": "Space before",
     "spaceAfter": "Space after",
     "indent": "First-line indent",
-    "indentHint": "0 for none. The first paragraph of a scene is never indented, as in books.",
+    "indentHint": "For the indent of printed novels, try 1.5 with space after 0. The first paragraph of a scene is never indented.",
     "inset": "Indent from margins",
     "builtin": {
       "body": "Body text",

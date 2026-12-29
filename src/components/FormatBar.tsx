@@ -334,6 +334,7 @@ export function FormatBar({ editor, styles, styleName, onEditStyles, onComment }
             <input
               name="size"
               autoFocus
+              onFocus={(e) => e.currentTarget.select()}
               inputMode="decimal"
               defaultValue={size ?? ""}
               aria-label={t("format.size")}

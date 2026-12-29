@@ -37,8 +37,11 @@ export function Menu({ trigger, label, align = "right", above = false, triggerCl
     };
     document.addEventListener("pointerdown", onDown);
     document.addEventListener("keydown", onKey);
-    // Move focus to the first item.
-    root.current?.querySelector<HTMLElement>("[role^=menuitem]")?.focus();
+    // Move focus to the first item, unless a field in the menu took it (a size to type, a search).
+    const active = document.activeElement;
+    if (!(active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement) || !root.current?.contains(active)) {
+      root.current?.querySelector<HTMLElement>("[role^=menuitem]")?.focus();
+    }
     return () => {
       document.removeEventListener("pointerdown", onDown);
       document.removeEventListener("keydown", onKey);
