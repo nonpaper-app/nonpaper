@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
@@ -15,4 +16,6 @@ export default defineConfig({
   },
   clearScreen: false,
   server: { port: 5199, strictPort: true },
+  // The export tests build whole books: on GitHub's Windows machines they take longer than the default 5 s.
+  test: { testTimeout: 30_000 },
 });
