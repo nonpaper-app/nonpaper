@@ -58,6 +58,8 @@ interface Props {
   onEditStyles: (focus?: { id: string } | { from: TypeStyle["kind"] }) => void;
   /** Hangs a comment on the selection and opens the comments beside the page. */
   onComment: () => void;
+  /** Saves the project's styles (the paragraph layout choice changes Body text). */
+  onStyles?: (styles: TypeStyle[]) => void;
 }
 
 /** A picture file as a data: URL, which the project saves into media/inline/. */
@@ -136,7 +138,7 @@ interface Group {
  * colours, alignment and spacing, lists, links, pictures, tables. One line across the top of the
  * writing area; when the window is narrow, the tools that fit least go into a "More" menu.
  */
-export function FormatBar({ editor, styles, styleName, onEditStyles, onComment }: Props) {
+export function FormatBar({ editor, styles, styleName, onEditStyles, onComment, onStyles }: Props) {
   useCommands({
     comment: (e) => {
       if ((e && e !== editor) || editor.state.selection.empty) return false;
@@ -512,8 +514,38 @@ export function FormatBar({ editor, styles, styleName, onEditStyles, onComment }
       {(close) => <div className="max-h-[70vh] w-44 overflow-y-auto py-1">{listItems(close)}</div>}
     </Menu>
   );
+  // How the project's paragraphs part: a little space, as in a word processor, or a book indent.
+  const body = styles.find((s) => s.id === "body");
+  const indented = (body?.indent ?? 0) > 0;
+  const setParagraphs = (indent: boolean) => {
+    if (!onStyles) return;
+    const { indent: _i, spaceAfter: _s, ...rest } = body ?? { id: "body", name: "", kind: "paragraph" as const };
+    const next: TypeStyle = indent ? { ...rest, indent: 1.5, spaceAfter: 0 } : rest;
+    onStyles(body ? styles.map((s) => (s.id === "body" ? next : s)) : [next, ...styles]);
+  };
   const spacingItems = (close: () => void) => (
     <>
+      {onStyles && (
+        <>
+          {head(t("format.paragraphs"))}
+          {([false, true] as const).map((v) => (
+            <button
+              key={String(v)}
+              type="button"
+              role="menuitemradio"
+              aria-checked={indented === v}
+              className={item}
+              onClick={() => {
+                setParagraphs(v);
+                close();
+              }}
+            >
+              <span className="flex-1">{t(v ? "format.paragraphsIndent" : "format.paragraphsSpace")}</span>
+              {indented === v && <Check size={13} aria-hidden />}
+            </button>
+          ))}
+        </>
+      )}
       {head(t("format.leading"))}
       {leadings.map((l) => (
         <button

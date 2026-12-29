@@ -1889,6 +1889,9 @@
     "colorAuto": "Automatico",
     "highlightNone": "Nessuno",
     "leading": "Interlinea",
+    "paragraphs": "Paragrafi del testo",
+    "paragraphsSpace": "Con spazio tra i paragrafi",
+    "paragraphsIndent": "Con rientro, come nei libri",
     "spacing": "Interlinea e spazi",
     "spaceAfter": "Spazio dopo",
     "spaces": {

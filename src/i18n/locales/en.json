@@ -1889,6 +1889,9 @@
     "colorAuto": "Automatic",
     "highlightNone": "None",
     "leading": "Line spacing",
+    "paragraphs": "Paragraphs",
+    "paragraphsSpace": "With space between them",
+    "paragraphsIndent": "With an indent, as in books",
     "spacing": "Line and paragraph spacing",
     "spaceAfter": "Space after",
     "spaces": {

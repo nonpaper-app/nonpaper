@@ -2487,6 +2487,7 @@ export default function App() {
               styles={typeStyles}
               styleName={styleName}
               onEditStyles={(focus) => setStylesOpen({ focus })}
+              onStyles={(styles) => changeSettings({ styles })}
               onComment={() => {
                 const id = `cm-${Date.now().toString(36)}`;
                 const color = COMMENT_COLORS[commentsIn(editor.state.doc).length % COMMENT_COLORS.length];
@@ -2821,6 +2822,7 @@ export default function App() {
                   styles={typeStyles}
                   styleName={styleName}
                   onEditStyles={(focus) => setStylesOpen({ focus })}
+              onStyles={(styles) => changeSettings({ styles })}
                   onComment={() => second.chain().addComment(`cm-${Date.now().toString(36)}`, COMMENT_COLORS[commentsIn(second.state.doc).length % COMMENT_COLORS.length]).run()}
                 />
               )
