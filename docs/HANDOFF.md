@@ -21,6 +21,8 @@ The home pages highlight voice notes, video, PDF highlights and historical maps 
 
 ## After v0.2.0
 
+- **v0.2.1 prepared** on 29 December 2026 (version and release notes); the owner pushes and tags `v0.2.1`. It carries the editor fixes from a writer's report (paragraph indent as a choice, typed sizes, "Use N for all the text"), PDF manuscripts, small screens, OpenRouter and Codex's PDF and publishing fixes.
+
 - Import from Google Docs: the owner tried it with a real account on 15 December 2026 and it works; the picker key is in the repository's secrets.
 - PDF as a manuscript rewritten (`src/pdf/manuscript.ts`): on the website at the next push, on the desktop in the next release. Tried on PDFs made for the purpose, not yet on the owner's.
 - PDF manuscript import now accepts short documents with selectable text. Regression tests cover a one-line manuscript and pages with only a page number.

@@ -62,6 +62,13 @@ jobs:
           releaseBody: |
             Nonpaper for Mac (Apple Silicon and Intel), Windows and Linux.
 
+            **New in 0.2.1**
+
+            - **The page works like a word processor:** Enter no longer indents the new paragraph. Choose "with space between them" or "with an indent, as in books" in the format bar, under Line and paragraph spacing.
+            - **Text size:** a size typed in the box is applied (it gave 8 pt), and "Use 12 for all the text" keeps the size on new lines and in new scenes, as Word's "Set as default".
+            - **PDF manuscripts** come in with their paragraphs, italics and notes, also from books with mirrored margins or two columns.
+            - The app fits small windows and phones. OpenRouter is available as a research agent, and the AI can answer questions on a PDF with your local model.
+
             **New in 0.2**
 
             - **Fixed:** undoing right after opening another scene could replace its text with the previous scene's. Please update.
