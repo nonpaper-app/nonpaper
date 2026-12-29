@@ -310,6 +310,16 @@ export function FormatBar({ editor, styles, styleName, onEditStyles, onComment, 
     </Menu>
   );
 
+  // How the project's paragraphs part: a little space, as in a word processor, or a book indent.
+  const body = styles.find((s) => s.id === "body");
+  const indented = (body?.indent ?? 0) > 0;
+  const setBody = (change: (b: TypeStyle) => TypeStyle) => {
+    if (!onStyles) return;
+    const next = change(body ?? { id: "body", name: "", kind: "paragraph" });
+    onStyles(body ? styles.map((s) => (s.id === "body" ? next : s)) : [next, ...styles]);
+  };
+  const setParagraphs = (indent: boolean) =>
+    setBody(({ indent: _i, spaceAfter: _s, ...rest }) => (indent ? { ...rest, indent: 1.5, spaceAfter: 0 } : rest));
   const sizeMenu = (
     <Menu
       label={t("format.size")}
@@ -323,7 +333,7 @@ export function FormatBar({ editor, styles, styleName, onEditStyles, onComment, 
       }
     >
       {(close) => (
-        <div className="w-28 py-1">
+        <div className="w-36 py-1">
           <form
             className="px-1.5 pb-1"
             onSubmit={(e) => {
@@ -356,7 +366,7 @@ export function FormatBar({ editor, styles, styleName, onEditStyles, onComment, 
                   close();
                 }}
               >
-                {n}
+                {String(n).replace(".", t("format.decimal"))}
               </button>
             ))}
           </div>
@@ -370,6 +380,19 @@ export function FormatBar({ editor, styles, styleName, onEditStyles, onComment, 
           >
             {t("format.sizeFromStyle")}
           </button>
+          {onStyles && size !== undefined && body?.size !== size && (
+            <button
+              type="button"
+              className={`${item} text-graphite`}
+              onClick={() => {
+                // As Word's "Set as default": the project's body text takes this size, new lines and scenes too.
+                setBody((b) => ({ ...b, size }));
+                close();
+              }}
+            >
+              {t("format.sizeForAll", { size: String(size).replace(".", t("format.decimal")) })}
+            </button>
+          )}
         </div>
       )}
     </Menu>
@@ -514,15 +537,6 @@ export function FormatBar({ editor, styles, styleName, onEditStyles, onComment, 
       {(close) => <div className="max-h-[70vh] w-44 overflow-y-auto py-1">{listItems(close)}</div>}
     </Menu>
   );
-  // How the project's paragraphs part: a little space, as in a word processor, or a book indent.
-  const body = styles.find((s) => s.id === "body");
-  const indented = (body?.indent ?? 0) > 0;
-  const setParagraphs = (indent: boolean) => {
-    if (!onStyles) return;
-    const { indent: _i, spaceAfter: _s, ...rest } = body ?? { id: "body", name: "", kind: "paragraph" as const };
-    const next: TypeStyle = indent ? { ...rest, indent: 1.5, spaceAfter: 0 } : rest;
-    onStyles(body ? styles.map((s) => (s.id === "body" ? next : s)) : [next, ...styles]);
-  };
   const spacingItems = (close: () => void) => (
     <>
       {onStyles && (

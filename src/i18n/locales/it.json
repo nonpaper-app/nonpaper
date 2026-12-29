@@ -1884,6 +1884,7 @@
     "fontsAsk": "Mostra tutti i caratteri del computer",
     "fontFromStyle": "Dallo stile",
     "size": "Dimensione",
+    "sizeForAll": "Usa {{size}} per tutto il testo",
     "sizeFromStyle": "Dallo stile",
     "color": "Colore del testo",
     "colorAuto": "Automatico",

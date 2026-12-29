@@ -1884,6 +1884,7 @@
     "fontsAsk": "Show every font on this computer",
     "fontFromStyle": "From the style",
     "size": "Size",
+    "sizeForAll": "Use {{size}} for all the text",
     "sizeFromStyle": "From the style",
     "color": "Text colour",
     "colorAuto": "Automatic",
