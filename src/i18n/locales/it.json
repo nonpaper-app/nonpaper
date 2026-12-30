@@ -1810,7 +1810,10 @@
   "update": {
     "available": "È disponibile Nonpaper {{version}}.",
     "download": "Scarica",
-    "skip": "Salta questa versione"
+    "skip": "Salta questa versione",
+    "install": "Aggiorna e riavvia",
+    "installing": "Scarico Nonpaper {{version}}: l'app si riavvia da sola.",
+    "failed": "Installazione di Nonpaper {{version}} non riuscita."
   },
   "connect": {
     "google": {

@@ -1,9 +1,11 @@
 import { isDesktop } from "./tauriFs";
 
 /**
- * Update notices for the desktop app. Builds are not signed, so the app cannot replace itself:
- * once a day it asks GitHub for the latest release and, when it is newer, the status bar says so
- * with a link to download it. Nothing is sent but the request itself (no id, no version).
+ * Updates for the desktop app. Once a day the app asks for the latest release. Releases carry a
+ * signature made with Nonpaper's own update key (not Apple's or Microsoft's), so the app can
+ * download the new version, check it and restart into it ("Update and restart"). When that is not
+ * possible (an older release without the signature, a .deb or .rpm install), it falls back to
+ * a notice with a link to download it. Nothing is sent but the request itself (no id, no version).
  */
 export const RELEASES = "https://github.com/nonpaper-app/nonpaper/releases/latest";
 const API = "https://api.github.com/repos/nonpaper-app/nonpaper/releases/latest";
@@ -23,22 +25,51 @@ export function isNewer(a: string, b: string): boolean {
 export interface Update {
   version: string;
   url: string;
+  /** Downloads, checks and installs the update, then restarts the app; absent when it can only be downloaded. */
+  install?: () => Promise<void>;
 }
 
-/** The newer release, if there is one and the writer has not set it aside; at most one request a day. */
+/** The newer release, if there is one and the writer has not set it aside; at most one check a day. */
 export async function checkForUpdate(now = Date.now()): Promise<Update | null> {
   if (!isDesktop()) return null;
   const last = Number(localStorage.getItem(LAST_CHECK) ?? 0);
   if (now - last < DAY) return null;
+  localStorage.setItem(LAST_CHECK, String(now));
+  const update = (await signedUpdate()) ?? (await releaseNotice());
+  if (!update || localStorage.getItem(SKIPPED) === update.version) return null;
+  return update;
+}
+
+/** The update the app can install itself, from the release's signed latest.json; undefined when that check fails. */
+async function signedUpdate(): Promise<Update | null | undefined> {
+  try {
+    const { check } = await import("@tauri-apps/plugin-updater");
+    const found = await check();
+    if (!found) return null;
+    return {
+      version: found.version.replace(/^v/, ""),
+      url: RELEASES,
+      install: async () => {
+        await found.downloadAndInstall();
+        const { relaunch } = await import("@tauri-apps/plugin-process");
+        await relaunch();
+      },
+    };
+  } catch {
+    return undefined;
+  }
+}
+
+/** A newer release on GitHub, to download by hand. */
+async function releaseNotice(): Promise<Update | null> {
   const { getVersion } = await import("@tauri-apps/api/app");
   const current = await getVersion();
   const r = await fetch(API, { headers: { accept: "application/vnd.github+json" } });
-  localStorage.setItem(LAST_CHECK, String(now));
   if (!r.ok) return null;
   const rel = (await r.json()) as { tag_name?: string; html_url?: string; draft?: boolean; prerelease?: boolean };
   if (!rel.tag_name || rel.draft || rel.prerelease) return null;
   const version = rel.tag_name.replace(/^v/, "");
-  if (!isNewer(version, current) || localStorage.getItem(SKIPPED) === version) return null;
+  if (!isNewer(version, current)) return null;
   return { version, url: rel.html_url ?? RELEASES };
 }
 

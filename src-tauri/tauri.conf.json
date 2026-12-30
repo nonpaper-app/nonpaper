@@ -59,6 +59,15 @@
           ]
         }
       }
-    ]
+    ],
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEI1MDVGNTc4ODA2RTJDN0UKUldSK0xHNkFlUFVGdGFLWktvSExoOUI2QzUrNGlWd1VSTjFyZ0wxcXpUTWR3ZFR0ZDArZi9TTWgK",
+      "endpoints": [
+        "https://github.com/nonpaper-app/nonpaper/releases/latest/download/latest.json"
+      ]
+    }
   }
 }

@@ -323,6 +323,8 @@ export default function App() {
   const [syncNote, setSyncNote] = useState<string | null>(null);
   /** A newer release on GitHub (desktop only, checked at most once a day). */
   const [update, setUpdate] = useState<Update | null>(null);
+  /** "Update and restart" in progress, or failed (then the notice offers the download instead). */
+  const [installing, setInstalling] = useState<"busy" | "failed" | null>(null);
   useEffect(() => {
     void checkForUpdate().then(setUpdate).catch(() => {});
   }, []);
@@ -1139,8 +1141,9 @@ export default function App() {
     };
   };
 
-  const save = async () => {
-    if (!folder.current) return;
+  /** Saves the open project; false when writing failed. */
+  const save = async (): Promise<boolean> => {
+    if (!folder.current) return true;
     setSaveStatus("saving");
     savingRef.current = true;
     try {
@@ -1158,8 +1161,10 @@ export default function App() {
         setSyncNote(t("sync.conflicts", { count: conflicts.length }));
       }
       setSaveStatus("saved");
+      return true;
     } catch {
       setSaveStatus("error");
+      return false;
     } finally {
       savingRef.current = false;
     }
@@ -3098,10 +3103,27 @@ export default function App() {
         )}
         {update && (
           <span className={othersOpen.length ? "flex items-center gap-2" : "ml-auto flex items-center gap-2"} role="status">
-            {t("update.available", { version: update.version })}
-            <button type="button" onClick={() => void openUrl(update.url)} className="text-pencil-blue underline underline-offset-2">
-              {t("update.download")}
-            </button>
+            {t(installing === "failed" ? "update.failed" : installing ? "update.installing" : "update.available", { version: update.version })}
+            {update.install && installing !== "failed" ? (
+              <button
+                type="button"
+                disabled={installing === "busy"}
+                onClick={() => {
+                  setInstalling("busy");
+                  // The text is saved before the app restarts; if it cannot be, nothing is installed.
+                  void saveRef.current()
+                    .then((saved) => (saved ? update.install!() : Promise.reject(new Error("not saved"))))
+                    .catch(() => setInstalling("failed"));
+                }}
+                className="text-pencil-blue underline underline-offset-2 disabled:no-underline disabled:opacity-60"
+              >
+                {t("update.install")}
+              </button>
+            ) : (
+              <button type="button" onClick={() => void openUrl(update.url)} className="text-pencil-blue underline underline-offset-2">
+                {t("update.download")}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {

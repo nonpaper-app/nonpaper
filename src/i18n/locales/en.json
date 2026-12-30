@@ -1810,7 +1810,10 @@
   "update": {
     "available": "Nonpaper {{version}} is available.",
     "download": "Download",
-    "skip": "Skip this version"
+    "skip": "Skip this version",
+    "install": "Update and restart",
+    "installing": "Downloading Nonpaper {{version}}: the app restarts by itself.",
+    "failed": "Nonpaper {{version}} could not be installed."
   },
   "connect": {
     "google": {
